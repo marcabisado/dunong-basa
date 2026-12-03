@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dunong Basa</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffc626">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, encouraging, made for a tutor and a child sharing one phone.
+   IDEA: a Sunday-school reading card: one big story card, tap words like a pointer finger.
+   PICTURE: the story card itself, big Andika text, with a simple emblem per Bible story.
+   COLOUR and TYPE: jeepney yellow band, plum ink, jeepney red accent; Baloo 2 titles, Andika (built for beginning readers) for text.
+   LAYOUT: one column, controls at thumb height, stacks naturally on phones. */
+:root{color-scheme:light;
+--bg:#ffffff;--ink:#241b2f;--soft:#6b5f78;
+--band:#ffc626;--bandink:#241b2f;
+--red:#d62839;--blue:#2a6fd1;--org:#d96a00;
+--card:#fff9e8;--line:#eadfc4;--err:#ffe1e4;--ok:#e3f4e1}
+@supports (color:light-dark(#000,#fff)){:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#16121c);--ink:light-dark(#241b2f,#f3eef8);--soft:light-dark(#6b5f78,#b9aec6);
+--band:light-dark(#ffc626,#3d3008);--bandink:light-dark(#241b2f,#ffe08a);
+--red:light-dark(#d62839,#ff5a68);--blue:light-dark(#2a6fd1,#7fb0ff);--org:light-dark(#d96a00,#ffab4d);
+--card:light-dark(#fff9e8,#221b2b);--line:light-dark(#eadfc4,#3a3046);--err:light-dark(#ffe1e4,#5a1f27);--ok:light-dark(#e3f4e1,#1f3b22)}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Andika,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+header{background:var(--band);color:var(--bandink);padding:18px max(5vw,16px) 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header h1{font-size:30px;font-weight:800}header p{margin:0;font-size:15px;opacity:.85}
+header .sp{flex:1}
+main{max-width:880px;margin:0 auto;padding:22px max(4vw,14px) 60px}
+button{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:2px solid var(--ink);background:transparent;color:var(--ink);padding:8px 16px;cursor:pointer}
+button.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+button.ghost{border-color:var(--line)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button[disabled]{opacity:.45;cursor:default}
+input,textarea{font:inherit;font-size:16px;min-height:44px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg);color:var(--ink);width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--soft);font-size:15px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px}
+.kids{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));margin:16px 0}
+.kid h3{font-size:24px;margin-bottom:4px}
+.levels{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));margin:16px 0}
+.lv{display:flex;gap:14px;align-items:center;text-align:left;border:2px solid var(--line);background:var(--card);border-radius:18px;padding:14px;min-height:96px}
+.lv svg{flex:none;width:54px;height:54px;color:var(--red)}
+.lv b{font-family:"Baloo 2";font-size:20px;display:block;line-height:1.1}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:12px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-width:84px}.seg button.on{background:var(--ink);color:var(--bg)}
+.story{font-size:clamp(22px,4.6vw,30px);line-height:1.9;margin:14px 0}
+.w{display:inline;padding:2px 3px;border-radius:8px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.w.e{background:var(--err);color:var(--red);text-decoration:line-through;text-decoration-thickness:2px}
+.w.s{text-decoration:underline dotted var(--org);text-decoration-thickness:3px;text-underline-offset:6px}
+.w.after{opacity:.35}.w.end{box-shadow:inset -4px 0 0 var(--blue)}
+.w.hl{background:var(--band);color:var(--bandink)}
+.timer{display:flex;align-items:center;gap:14px;position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2;border-bottom:2px solid var(--line)}
+.clock{font-family:"Baloo 2",system-ui,sans-serif;font-size:44px;font-weight:800;min-width:2.4em;font-variant-numeric:tabular-nums}
+.bar{flex:1;height:14px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--red);transition:width .2s linear}
+.vocab{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.vocab button{border-color:var(--line);background:var(--card);text-align:left}
+.vocab small{display:block;color:var(--soft);font-style:italic}
+.q{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:2px solid var(--line);flex-wrap:wrap}
+.q p{margin:0;flex:1 1 260px;font-size:19px}.q .ans{display:block;color:var(--soft);font-size:15px}
+.q button.on.y{background:var(--ok);border-color:#2e7d32}.q button.on.n{background:var(--err);border-color:var(--red)}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:16px 0}
+.big div{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px}
+.big b{display:block;font-family:"Baloo 2",system-ui,sans-serif;font-size:clamp(34px,7vw,52px);line-height:1}
+.note{border-left:5px solid var(--band);padding:8px 14px;background:var(--card);border-radius:0 12px 12px 0;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.hb{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:14px}.hb span:first-child{width:7em;flex:none;color:var(--soft)}.hb i{display:block;height:16px;background:var(--blue);border-radius:6px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
+.scroll{overflow-x:auto}
+.pill{display:inline-block;font-size:13px;padding:2px 10px;border-radius:99px;font-weight:700;white-space:nowrap}
+.pill.done{background:var(--ok)}.pill.open{background:var(--band);color:var(--bandink)}.pill.locked{background:var(--line);color:var(--soft)}
+button.link{border:0;padding:0;min-height:0;text-align:left;text-decoration:underline;text-underline-offset:3px;font-size:17px}
+.lv[disabled]{opacity:.5}
+
+/* learner mode */
+.fil{display:block;font-style:italic;color:var(--soft);font-size:15px}
+button.who{display:flex;gap:14px;align-items:center;text-align:left;width:100%;border:2px solid var(--line)}
+.who b{display:block;font-size:22px;font-family:"Baloo 2",system-ui,sans-serif}.who .muted{display:block}
+.pic{color:var(--red);display:inline-flex;flex:none}
+.pics{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.pics button{color:var(--red);border-color:var(--line);padding:6px 10px}.pics button.on{border-color:var(--red);background:var(--card);outline:3px solid var(--band)}
+button.next{width:100%;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:12px;text-align:left;padding:18px 20px;margin-top:14px;border-radius:18px}
+button.next span{font-size:24px;font-family:"Baloo 2",system-ui,sans-serif;line-height:1.15}button.next small{grid-row:2;font-weight:400;opacity:.92;font-size:15px}button.next b{grid-row:1/3;grid-column:2;font-size:20px;white-space:nowrap}
+.dots{display:flex;gap:6px;margin:14px 0 4px}.dots i{flex:1;height:8px;border-radius:4px;background:var(--line)}.dots i.d{background:var(--blue)}.dots i.c{background:var(--red)}
+.choices{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}
+.choices button{flex:1 1 28%;font-size:clamp(22px,6.5vw,28px);min-height:72px;border-color:var(--line);background:var(--card);padding:8px 12px}
+.choices.col{flex-direction:column;margin:8px 0}.choices.col button{flex:none}.choices.col button{font-size:18px;min-height:52px;text-align:left}
+.choices button.y{background:var(--ok);border-color:#2e7d32}.choices button.n{background:var(--err);border-color:var(--red)}.choices button.sel{border-color:var(--blue);outline:3px solid var(--blue)}
+.choices button[disabled]{opacity:1;cursor:default}
+.mcq{padding:8px 0;border-bottom:2px solid var(--line)}.mcq p{font-size:19px;margin:6px 0}
+button.wide{width:100%;font-size:19px;margin-top:12px}
+.story.xs .w.hl{background:#fff0b8;background:light-dark(#fff0b8,#4a3b0a)}.story.xs .w.cur{text-decoration:underline 3px var(--red);text-underline-offset:4px}
+.vocab.big3 button{font-size:22px;padding:12px 18px}
+button.spk{min-width:48px;font-size:20px;padding:4px 10px}
+.plant{display:flex;align-items:center;gap:10px;grid-column:span 2}.plant span{font-size:15px}
+.pbar{height:12px;background:var(--line);border-radius:6px;margin-top:8px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--blue)}
+details summary{min-height:32px}
+.card td.muted{white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+@media(max-width:600px){header h1{font-size:26px}.clock{font-size:36px}}
+</style>
+</head>
+<body>
+<header>
+  <svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 10c7-2 13-1 18 3 5-4 11-5 18-3v28c-7-2-13-1-18 3-5-4-11-5-18-3z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M24 13v28" stroke="currentColor" stroke-width="3"/></svg>
+  <div><h1>Bilis at Galing sa Pagbasa</h1><p>Dunong Basa · Bible stories for reading fluency</p></div>
+  <span class="sp"></span><span class="muted" id="sync" style="color:inherit"></span><button id="inst" hidden style="border-color:currentColor;color:inherit">Install app</button>
+</header>
+<main id="app"></main>
+<div class="toast" id="toast"></div>
+<script>
+{
+const ICON={
+1:'<circle cx="34" cy="16" r="6" fill="currentColor"/><path d="M6 40C14 30 20 22 30 18M10 44c6-12 12-20 22-24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>',
+2:'<path d="M4 24s8-12 20-12 20 12 20 12-8 12-20 12S4 24 4 24z" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="24" cy="24" r="6" fill="currentColor"/><path d="M24 2v5M8 7l3 4M40 7l-3 4" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>',
+3:'<ellipse cx="24" cy="26" rx="14" ry="10" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="38" cy="18" r="5" fill="currentColor"/><path d="M16 36v7M30 36v7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>',
+4:'<circle cx="24" cy="24" r="18" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="5 4"/><circle cx="24" cy="25" r="10" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="20" cy="23" r="1.8" fill="currentColor"/><circle cx="28" cy="23" r="1.8" fill="currentColor"/><path d="M21 29h6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>',
+5:'<path d="M24 44V22" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M24 26c-10 0-14-8-14-14 10 0 14 6 14 14zM24 22c0-9 5-15 14-15 0 9-5 15-14 15z" fill="currentColor"/><path d="M8 44h32" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>'};
+const S=[
+{l:1,t:"David and Goliath",r:"1 Samuel 17",x:"David was a small boy. Goliath was a very big man, almost as tall as a basketball ring! David had a sling and five stones. God helped David. The stone hit Goliath, and he fell down.",v:[["sling","panghilagpos"],["stone","bato"],["fell down","bumagsak"]],q:[["Who was the small boy?","David"],["What did David have?","A sling and five stones"],["Who helped David win?","God"]],k:"When do you feel small or afraid? How can God help you?"},
+{l:2,t:"Jesus Heals Bartimaeus",r:"Mark 10:46–52",x:"Bartimaeus was blind. He sat by the road and asked for coins, like some people do near the jeepney stop. One day, Jesus passed by. \"Jesus, help me!\" Bartimaeus shouted. People told him to be quiet, but he shouted louder. Jesus stopped and asked, \"What do you want me to do for you?\" \"I want to see,\" he said. Jesus healed him right away, and Bartimaeus followed Jesus.",v:[["blind","bulag"],["shouted","sumigaw"],["healed","pinagaling"]],q:[["What did Bartimaeus do by the road?","He sat there and asked for coins"],["What did people tell Bartimaeus when he shouted?","To be quiet"],["Why do you think Bartimaeus shouted even louder?","He believed Jesus could help him, so he did not give up"]],k:"Is there something you keep asking God for?"},
+{l:3,t:"Cain and Abel",r:"Genesis 4:1–16",x:"Adam and Eve had two sons, Cain and Abel. Cain was a farmer, like the rice farmers in the province. Abel took care of sheep. One day, both brothers brought gifts to God. Cain brought some of his crops. Abel brought the best of his young sheep. God was pleased with Abel's gift, but not with Cain's. Cain became angry and jealous. God warned him, but Cain did not listen. He attacked his brother in the field, and Abel died. God asked, \"Where is your brother?\" Cain answered, \"Am I my brother's keeper?\" God punished Cain, and he had to leave his home.",v:[["crops","pananim"],["jealous","naiinggit"],["punished","pinarusahan"]],q:[["What work did Cain do, and what work did Abel do?","Cain was a farmer; Abel took care of sheep"],["What gift did Abel bring to God?","The best of his young sheep"],["Why did Cain become angry?","God was pleased with Abel's gift but not his; he was jealous"]],k:"What can you do when you feel jealous of a brother, sister, or friend?"},
+{l:4,t:"Daniel in the Lions' Den",r:"Daniel 6",x:"Daniel loved God. He prayed three times every day, like our lolas who never miss their prayers. Daniel worked for King Darius, who trusted him. Some jealous leaders tricked the king into making a new law: for thirty days, people could pray only to the king. Anyone who disobeyed would be thrown to the lions. Daniel still knelt by his window and prayed to God. The leaders caught him, and the sad king had to throw Daniel into the lions' den. The next morning, the king ran to the den. \"Daniel! Did your God save you?\" Daniel answered, \"My God sent His angel and shut the lions' mouths!\" The happy king told everyone to honor Daniel's God.",v:[["law","batas"],["den","yungib"],["honor","parangalan"]],q:[["How many times a day did Daniel pray?","Three times"],["What did the new law say?","For thirty days, people could pray only to the king"],["How did God save Daniel?","God sent His angel and shut the lions' mouths"]],k:"Is it ever hard to pray or do what is right at home or at school?"},
+{l:5,t:"The Parable of the Sower",r:"Matthew 13:1–23",x:"One day, Jesus told a story to a big crowd. \"A farmer went out to plant seeds, like Lolo planting mongo in his small garden. Some seeds fell on the path, and birds ate them. Some fell on rocky ground. The plants grew fast, but their roots were short, so the hot sun dried them up. Some fell among thorny weeds, and the weeds choked the young plants. But some seeds fell on good soil. They grew strong and gave a harvest thirty, sixty, or even a hundred times more.\" Later, Jesus explained the story. The seed is God's word. Some people hear it but forget it quickly. Some are happy at first but give up when life gets hard. Some let worries and money crowd it out. But people with good soil hear God's word, understand it, and obey it. Their lives bear good fruit.",v:[["seeds","binhi"],["harvest","ani"],["obey","sumunod"]],q:[["Name two places where the seeds fell.","Any two: path, rocky ground, thorny weeds, good soil"],["What is the seed in Jesus's story?","God's word"],["What do people with good soil do?","They hear God's word, understand it, and obey it"]],k:"What can help God's word grow in your heart?"}];
+const MAP={1:[24,'binhi'],2:[46,'binhi'],3:[3,'usbong'],4:[32,'usbong'],5:[41,'usbong']};
+S.forEach(s=>{s.w=s.x.split(/\s+/);[s.n,s.lv]=MAP[s.l]});
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id), app=$('app');
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)};
+const today=()=>new Date().toISOString().slice(0,10);
+const uid=()=>Math.random().toString(36).slice(2,10);
+
+/* ---------- storage: on this phone, with backup to a file ---------- */
+let data={groups:[],children:[],sessions:[]}, V={view:'home'}, run=null;
+try{const s=JSON.parse(localStorage.getItem('bg-data')||'null');if(s&&Array.isArray(s.children)&&Array.isArray(s.sessions))data=s}catch(e){}
+function migrate(d){
+  if(!Array.isArray(d.groups)){d.groups=[];if(d.children.length){const g={id:'g'+Date.now().toString(36),name:'My reading group',open:[1],done:[]};d.groups.push(g);
+    d.children.forEach(c=>{c.group=c.group||g.id;c.level=c.level||'usbong'})}}
+  const M={1:[24,'binhi'],2:[46,'binhi'],3:[3,'usbong'],4:[32,'usbong'],5:[41,'usbong']};
+  d.sessions.forEach(s=>{if(s.lesson==null&&M[s.lvl]){s.lesson=M[s.lvl][0];s.level=M[s.lvl][1]}});
+  d.sessions=d.sessions.filter(s=>((s.rt==='Check'&&s.cp)||(s.lesson>=1&&s.lesson<=48))&&LV_OK(s.level));
+  d.children.forEach(c=>{if(!LV_OK(c.level))c.level='usbong'});return d}
+const LV_OK=k=>k==='binhi'||k==='usbong'||k==='bunga';
+data=migrate(data);
+function save(){try{localStorage.setItem('bg-data',JSON.stringify(data))}catch(e){toast('Could not save on this phone')}}
+const setSync=t=>$('sync').textContent=t;
+setSync('Saved on this phone');
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+function backup(){
+  const blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='dunong-basa-backup-'+today()+'.json';document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Backup file saved');
+}
+function restore(file){
+  const fr=new FileReader();
+  fr.onload=()=>{try{const d=JSON.parse(fr.result);if(!Array.isArray(d.children)||!Array.isArray(d.sessions))throw 0;
+    const kc=new Set(data.children.map(c=>c.id)),ks=new Set(data.sessions.map(s=>s.id));
+    migrate(d);const kg=new Set(data.groups.map(g=>g.id));d.groups.forEach(g=>{if(g&&g.id&&!kg.has(g.id))data.groups.push({id:String(g.id),name:String(g.name||'Group'),open:(g.open||[1]).map(Number),done:(g.done||[]).map(Number)})});
+    d.children.forEach(c=>{if(c&&c.id&&!kc.has(c.id))data.children.push({id:String(c.id),name:String(c.name||'Child'),group:String(c.group),level:c.level})});
+    d.sessions.forEach(s=>{if(s&&s.id&&!ks.has(s.id))data.sessions.push(s)});
+    xmigrate(d);const kl=new Set(data.learners.map(x=>x.id)),kls=new Set(data.lsess.map(x=>x.id));
+    d.learners.forEach(x=>{if(x&&x.id&&!kl.has(x.id))data.learners.push(x)});d.lsess.forEach(x=>{if(x&&x.id&&!kls.has(x.id))data.lsess.push(x)});xmigrate(data);
+    data.sessions.sort((a,b)=>String(a.date).localeCompare(String(b.date)));save();render();toast('Backup restored')}catch(e){toast('That file is not a Dunong backup')}};
+  fr.readAsText(file);
+}
+
+/* ---------- install and offline ---------- */
+let installEvt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;const b=$('inst');if(b)b.hidden=false});
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+window.addEventListener('online',()=>render());window.addEventListener('offline',()=>render());
+
+/* ---------- voice and listening ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const dict=SR?{rec:null,on:false,
+  start(){this.on=true;const r=new SR();r.lang='en-US';r.continuous=true;r.interimResults=false;
+    r.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal&&run&&run.listening)run.heard+=' '+e.results[i][0].transcript};
+    r.onend=()=>{if(this.on){try{r.start()}catch(e){}}};
+    r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){this.on=false;if(run)run.listening=false;toast('Microphone not allowed. Mark errors by tapping.')}};
+    this.rec=r;r.start();return Promise.resolve()},
+  stop(){this.on=false;const r=this.rec;return new Promise(res=>{if(!r)return res();r.onend=()=>res();try{r.stop()}catch(e){res()}setTimeout(res,1500)})}}:null;
+const canListen=()=>!!dict&&navigator.onLine;
+function speak(text,rate){
+  try{const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=rate||0.85;
+    const v=speechSynthesis.getVoices().find(x=>/^en(-|_)/i.test(x.lang));if(v)u.voice=v;
+    speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
+}
+const canSpeak=()=>('speechSynthesis' in window);
+
+/* ---------- matching what was heard to the story ---------- */
+const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
+function lev(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;
+  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+const like=(a,b)=>a===b||(a.length>3&&b.length>3&&lev(a,b)<=Math.max(1,Math.floor(Math.max(a.length,b.length)/4)));
+function align(story,heard){
+  const A=story.map(norm),B=heard.split(/\s+/).map(norm).filter(Boolean),n=A.length,m=B.length;
+  const T=Array.from({length:n+1},()=>new Int16Array(m+1));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)T[i][j]=like(A[i],B[j])?T[i+1][j+1]+1:Math.max(T[i+1][j],T[i][j+1]);
+  const hit=new Set();let i=0,j=0;
+  while(i<n&&j<m){if(like(A[i],B[j])){hit.add(i);i++;j++}else if(T[i+1][j]>=T[i][j+1])i++;else j++}
+  return hit;
+}
+
+/* ---------- the year: 48 lessons, three levels ---------- */
+const LV={binhi:{n:'Binhi',g:'Grades 1–2'},usbong:{n:'Usbong',g:'Grades 3–4'},bunga:{n:'Bunga',g:'Grades 5–6'}};
+const LVK=['binhi','usbong','bunga'];
+const THEMES=['In the Beginning',"God's Promise",'From Prison to Palace','Out of Egypt','Into the Land','Faithful Hearts','Kings and Prophets','Courage in Hard Places','God Keeps His Promise','Follow Me','Stories Jesus Told','Jesus Saves'];
+const L=[["Creation","Gen 1–2"],["Adam and Eve","Gen 3"],["Cain and Abel","Gen 4"],["Noah's Ark","Gen 6–9"],
+["God calls Abraham","Gen 12"],["Isaac is born","Gen 21"],["Jacob's dream","Gen 28"],["Joseph's dreams","Gen 37"],
+["Joseph in Egypt","Gen 39–41"],["Joseph forgives","Gen 42–45"],["Baby Moses","Ex 2"],["The burning bush","Ex 3"],
+["The Passover","Ex 7–12"],["Crossing the Red Sea","Ex 14"],["Manna from heaven","Ex 16"],["The Ten Commandments","Ex 20"],
+["The twelve spies","Num 13–14"],["Rahab helps","Josh 2"],["The walls of Jericho","Josh 6"],["Gideon","Judg 6–7"],
+["Ruth and Naomi","Ruth 1–4"],["Hannah and Samuel","1 Sam 1–3"],["David is chosen","1 Sam 16"],["David and Goliath","1 Sam 17"],
+["David and Jonathan","1 Sam 18–20"],["Solomon asks for wisdom","1 Kgs 3"],["Elijah and the widow","1 Kgs 17"],["Elijah on Mount Carmel","1 Kgs 18"],
+["Naaman is healed","2 Kgs 5"],["Jonah","Jonah 1–3"],["The fiery furnace","Dan 3"],["Daniel in the lions' den","Dan 6"],
+["Queen Esther","Esther 4–7"],["Nehemiah rebuilds","Neh 2–6"],["The angel visits Mary","Luke 1"],["Jesus is born","Luke 2"],
+["The boy Jesus in the temple","Luke 2"],["Jesus is baptized","Matt 3"],["Jesus calls fishermen","Luke 5"],["The wise and foolish builders","Matt 7"],
+["The sower","Matt 13"],["The Good Samaritan","Luke 10"],["The lost son","Luke 15"],["Jesus calms the storm","Mark 4"],
+["Jesus feeds 5,000","John 6"],["Bartimaeus sees","Mark 10"],["Zacchaeus","Luke 19"],["Jesus dies and rises","Luke 23–24"]]
+  .map(([t,r],i)=>({n:i+1,t,r,m:Math.floor(i/4)+1}));
+const story=(n,lv)=>S.find(s=>s.n===n&&s.lv===lv);
+const CP=[['P','Placement check'],['Q1','Check: end of Months 1–3'],['Q2','Check: end of Months 4–6'],['Q3','Check: end of Months 7–9'],['Q4','Check: end of Months 10–12']];
+const CK={P:{
+ binhi:{t:"Jesus Loves the Children",r:"Mark 10:13–16",x:"Moms and dads took their children to Jesus. The helpers said, \"Go away!\" But Jesus said, \"Let the children come to me.\" He held the children in His arms. He prayed for them. Jesus loves children.",q:[["Who took the children to Jesus?","Their moms and dads"],["What did the helpers say?","\"Go away!\""],["What did Jesus do with the children?","He held them in His arms and prayed for them"]]},
+ usbong:{t:"Peter Walks on Water",r:"Matthew 14:22–33",x:"One night, the disciples were in a boat on the lake. The wind was strong, and big waves hit the boat, like a banca in a storm. Then they saw Jesus walking on the water! They were afraid. \"Don't be afraid. It is I,\" Jesus said. Peter said, \"Lord, let me come to you.\" Jesus said, \"Come.\" Peter stepped out and walked on the water. But when he looked at the wind and the waves, he began to sink. \"Lord, save me!\" he cried. Jesus caught his hand.",q:[["Where were the disciples?","In a boat on the lake"],["What did Peter do when Jesus said \"Come\"?","He stepped out and walked on the water"],["Why did Peter begin to sink?","He looked at the wind and the waves and became afraid"]]},
+ bunga:{t:"Paul and Silas in Prison",r:"Acts 16:16–34",x:"Paul and Silas traveled from town to town, telling people about Jesus. In the city of Philippi, some angry men dragged them to the city leaders. The leaders had them beaten and thrown into prison. The jailer locked their feet between heavy wooden blocks. Their backs hurt, but at midnight Paul and Silas were praying and singing hymns to God, and the other prisoners were listening. Suddenly, a strong earthquake shook the prison, stronger than any lindol the jailer had ever felt. All the doors flew open, and everyone's chains fell off. The jailer woke up and was terrified, because a jailer who lost his prisoners would be punished. But Paul shouted, \"Don't be afraid! We are all here!\" The jailer fell down before them and asked, \"What must I do to be saved?\" They answered, \"Believe in the Lord Jesus.\" That same night, the jailer and his whole family believed and were baptized, full of joy.",q:[["What were Paul and Silas doing at midnight?","Praying and singing hymns to God"],["What happened when the earthquake came?","The doors flew open and the chains fell off"],["Why do you think Paul and Silas could sing even in prison?","They trusted God / had joy in God even in hard times"]]}}};
+/* Quarterly check passages (end of Months 3, 6, 9, 12). Read cold; Bible stories not used in the 48 lessons or the placement check. */
+Object.assign(CK,{"Q1": {"binhi": {"t": "The Lost Sheep", "r": "Luke 15:3–7", "x": "A man had one hundred sheep. One little sheep got lost. He looked and looked. At last he found it! He put it on his back. He went home so happy. \"Be glad with me!\" he told his friends.", "q": [["What got lost?", "One little sheep"], ["Where did the man put the sheep?", "On his back"], ["Who did the man tell to be glad with him?", "His friends"]], "mc": [["One little sheep", "His dog", "His hat"], ["On his back", "In a box", "In the river"], ["His friends", "The sheep", "The king"]]}, "usbong": {"t": "Elisha and the Widow's Oil", "r": "2 Kings 4:1–7", "x": "A poor widow cried to Elisha. \"My husband died, and we owe money. The man we owe will take my two sons as slaves!\" Elisha asked, \"What do you have at home?\" \"Only a small jar of oil.\" \"Borrow empty jars from your neighbors,\" said Elisha. She knocked on door after door. She shut her door and poured. Jar after jar filled up! The oil stopped when there were no more jars. She sold the oil and paid what she owed. Her family had enough to live on.", "q": [["Who did the widow ask for help?", "Elisha"], ["What did Elisha tell her to borrow?", "Empty jars"], ["Why did the oil stop?", "There were no more jars to fill"]], "mc": [["Elisha", "The king", "Her sons"], ["Empty jars", "Bags of rice", "Some money"], ["There were no more jars to fill", "She got tired of pouring", "Her sons drank it"]]}, "bunga": {"t": "Peter Is Freed from Prison", "r": "Acts 12:1–17", "x": "King Herod arrested Peter and threw him into prison. Sixteen soldiers guarded him, and he was bound with two chains. Herod planned to put him on trial after the Passover. But the church kept praying hard for Peter. The night before the trial, Peter was sleeping between two soldiers. Suddenly an angel stood beside him, and a light filled the cell. \"Quick, get up!\" the angel said, and the chains fell off Peter's wrists. Peter followed the angel past the guards. The iron gate to the city opened by itself. Then he went to the house of Mary, the mother of John Mark, where many people were praying. He knocked at the gate, like a visitor calling \"Tao po!\" A servant girl named Rhoda came to answer. She was so happy to hear Peter's voice that she ran back to tell everyone. She left him standing outside! Peter kept knocking until they opened the gate. They were amazed! Then Peter told them how the Lord had rescued him.", "q": [["Who came to the gate when Peter knocked?", "Rhoda, a servant girl"], ["Why did Rhoda leave Peter standing outside?", "She was so happy that she ran to tell everyone"], ["The church kept praying for Peter. What can you do when someone you know is in trouble?", "Pray for them and keep on praying"]], "mc": [["Rhoda, a servant girl", "King Herod", "An angel"], ["She was so happy that she ran to tell everyone", "She was afraid of the soldiers", "She did not know who he was"], ["Pray for them and keep on praying", "Forget about them", "Wait for someone else to help"]]}}, "Q2": {"binhi": {"t": "Ten Sick Men", "r": "Luke 17:11–19", "x": "Ten men were very sick. Their skin was sick, so people kept away. \"Jesus, help us!\" they called. Jesus said, \"Go and show the priests.\" On the way, all ten got well! One man ran back to Jesus. \"Thank You!\" he said. The other nine did not come back.", "q": [["How many men were sick?", "Ten"], ["Who did the men call to for help?", "Jesus"], ["What did the one man say to Jesus?", "\"Thank You!\""]], "mc": [["Ten", "Two", "Five"], ["Jesus", "The king", "Their moms"], ["\"Thank You!\"", "\"Go away!\"", "\"Help me!\""]]}, "usbong": {"t": "The Floating Axe Head", "r": "2 Kings 6:1–7", "x": "The prophets who learned from Elisha said, \"Our meeting place is too small. Let us cut trees by the Jordan River and build a bigger place.\" Elisha went with them. While one man was chopping a tree, the iron axe head flew off. Splash! It sank into the river. \"Oh no, master!\" he cried. \"It was borrowed!\" He felt like a boy who lost his neighbor's bolo. Elisha asked, \"Where did it fall?\" The man showed him the spot. Elisha cut a stick and threw it there. The heavy iron floated to the top! \"Pick it up,\" said Elisha. The man reached out and took it.", "q": [["What fell into the river?", "The iron head of an axe"], ["Who threw a stick into the water?", "Elisha"], ["Why was the man so worried?", "The axe was borrowed, not his"]], "mc": [["The iron head of an axe", "A big stone", "Elisha's sandal"], ["Elisha", "A fisherman", "The man who lost the axe"], ["The axe was borrowed, not his", "He could not swim", "The tree was too big"]]}, "bunga": {"t": "Dorcas Lives Again", "r": "Acts 9:36–42", "x": "In the seaside town of Joppa lived a believer named Tabitha. In Greek her name was Dorcas. She was always doing good and helping the poor. She sewed robes and other clothes for the widows in town. She was like a kind neighborhood seamstress who sews school uniforms for families who cannot pay. One day Dorcas became sick and died. Her friends washed her body and laid her in an upstairs room. They heard that the apostle Peter was in Lydda, a town nearby. So they sent two men to beg him, \"Please come at once!\" When Peter arrived, the widows stood around him, crying. They showed him the robes and clothes that Dorcas had made for them. Peter sent them all out of the room. Then he got down on his knees and prayed. Turning toward the body, he said, \"Tabitha, get up.\" She opened her eyes, and when she saw Peter, she sat up. He took her hand and helped her to her feet. Then he called the believers and the widows, and he showed them that she was alive. The news spread all over Joppa, and many people believed in the Lord.", "q": [["What did Dorcas make for the widows?", "Robes and other clothes"], ["Why did the widows show Peter the clothes?", "To show how kind Dorcas had been to them"], ["Dorcas used her sewing to help others. What does this mean for you?", "I can use something I do well to help someone"]], "mc": [["Robes and other clothes", "Bread and fish", "Baskets and mats"], ["To show how kind Dorcas had been to them", "To sell them to Peter", "Because Peter needed a robe"], ["I can use something I do well to help someone", "I should wait until I am grown up", "I should help only if I get paid"]]}}, "Q3": {"binhi": {"t": "The Widow's Two Coins", "r": "Mark 12:41–44", "x": "Jesus sat near the temple offering box. Rich men put in lots of money. Clink, clink, clink! Then a poor woman came. Her husband had died. She put in two small coins. That was all she had. Jesus said, \"She gave more than them all. The rich men have a lot left. She gave all she had.\"", "q": [["What did the rich men put in the box?", "Lots of money"], ["Who put in two small coins?", "A poor woman"], ["What did Jesus say about her?", "She gave more than them all"]], "mc": [["Lots of money", "Rice", "Flowers"], ["A poor woman", "A rich man", "Jesus"], ["She gave more than them all", "She gave too little", "She should go home"]]}, "usbong": {"t": "Mary and Martha", "r": "Luke 10:38–42", "x": "Jesus and His disciples came to a village. A woman named Martha welcomed Him into her home. Soon Martha was busy, busy, busy. There was food to cook, rice to serve, and plates to wash. Her house was as busy as a kitchen on fiesta day. But her sister Mary did not help. Mary sat at Jesus' feet and listened to Him teach. Martha got upset. She went to Jesus. \"Lord, don't You care?\" she said. \"My sister left me to do all the work. Tell her to help me!\" Jesus answered gently, \"Martha, Martha, you are worried and upset about many things. But only one thing is needed. Mary has chosen what is better. It will not be taken away from her.\"", "q": [["Who welcomed Jesus into her home?", "Martha"], ["What did Mary do while Jesus taught?", "She sat at His feet and listened"], ["Why did Martha get upset?", "She was doing all the work alone"]], "mc": [["Martha", "Mary", "A rich man"], ["She sat at His feet and listened", "She cooked the food", "She washed the plates"], ["She was doing all the work alone", "Jesus came late", "There was no rice"]]}, "bunga": {"t": "Josiah, the Boy King", "r": "2 Kings 22–23", "x": "Josiah was only eight years old when he became king of Judah. He was as young as a Grade 3 pupil. The kings before him had worshiped idols and forgotten God. But Josiah did what was right in the eyes of the Lord. When he was older, King Josiah sent his secretary, Shaphan, to the temple. \"Pay the workers who are repairing the house of the Lord,\" he said. While the workers were busy, Hilkiah the high priest found something amazing: the Book of the Law. For many years, the people had not followed what it said. Shaphan brought the scroll to the king and read it aloud. As Josiah listened, he tore his robes in sorrow. \"Our people have not obeyed God's words,\" he said. \"The Lord must be very angry with us.\" But Josiah did more than feel sorry. He called all the people to the temple, from the least to the greatest. Standing by a pillar, he read the whole book to them. Then he made a covenant to follow the Lord with all his heart and soul, and the people promised too. Josiah removed the idols from the land. He also led the people in keeping the Passover, as the book commanded. No Passover like it had been kept since the days of the judges, hundreds of years before.", "q": [["What did Hilkiah find in the temple?", "The Book of the Law"], ["Why did Josiah tear his robes?", "He was sad that the people had not obeyed God"], ["Josiah listened to God's Word and obeyed it. What does this mean for you?", "I can read or listen to the Bible and do what it says"]], "mc": [["The Book of the Law", "A bag of gold", "A lost lamb"], ["He was sad that the people had not obeyed God", "His robe was old", "He was angry at Shaphan"], ["I can read or listen to the Bible and do what it says", "I can keep the Bible on a shelf", "I only need the Bible when I am in trouble"]]}}, "Q4": {"binhi": {"t": "Water from the Rock", "r": "Exodus 17:1–7", "x": "God's people walked in the hot desert. There was no water to drink. The people were thirsty and angry. \"Give us water!\" they yelled at Moses. Moses prayed to God. God said, \"Take your stick. Hit the rock.\" Moses hit the rock. Water came out, like from a big pump! All the people drank. God took care of them.", "q": [["What did the people need?", "Water"], ["Who did Moses pray to?", "God"], ["What did Moses hit with his stick?", "The rock"]], "mc": [["Water", "Bread", "Shoes"], ["God", "The king", "The rock"], ["The rock", "A tree", "The sea"]]}, "usbong": {"t": "Rebekah at the Well", "r": "Genesis 24:1–27", "x": "Abraham sent his oldest servant far away to find a wife for his son, Isaac. He took ten camels and many gifts. In the evening, he stopped at a well near a town. Women came there for water, like the line at a barangay faucet. The servant prayed, \"Lord, show me the right girl. Let her say, 'Drink, and I will water your camels too.'\" Before he finished, a young woman named Rebekah came. She carried a jar on her shoulder. \"Please give me a little water,\" he said. \"Drink, sir,\" she said, and she lowered her jar. Then she said, \"I will get water for your camels too.\" Ten thirsty camels drink a lot! She ran back and forth to the well again and again. Then the servant bowed down. He worshiped the Lord, who had led him on the right way.", "q": [["Who sent the servant to find a wife for Isaac?", "Abraham"], ["What did Rebekah offer to do for the camels?", "Get water for them"], ["Why did the servant worship the Lord?", "God answered his prayer"]], "mc": [["Abraham", "Isaac", "Rebekah"], ["Get water for them", "Feed them bread", "Ride them home"], ["God answered his prayer", "He was tired from the trip", "The camels were full"]]}, "bunga": {"t": "Shipwrecked!", "r": "Acts 27:9–28:2", "x": "Paul was a prisoner on a ship sailing to Rome, where he would stand trial before Caesar. It was late in the year, the season of dangerous storms. Paul warned the officers, \"Men, this voyage will bring great loss to the ship and to our lives.\" But the centurion listened to the captain instead. Soon a wild wind called the Northeaster struck the ship. For many days the crew saw neither sun nor stars. They threw the cargo and even the ship's gear into the sea. It was like the strongest typhoon, and everyone gave up hope of being saved. Then Paul stood up. \"Keep up your courage,\" he said. \"Last night an angel of God told me, 'Do not be afraid, Paul. God has given you the lives of all who sail with you.' I have faith in God that it will happen just as He told me.\" Before dawn, Paul urged everyone to eat. He took bread, gave thanks to God in front of them all, and began to eat. Then all of them were encouraged. There were 276 people on board. At daylight, the ship struck a sandbar and began to break apart. Some people swam, and others floated on planks and pieces of the ship. Everyone reached land safely, just as God had promised. The island was called Malta. The islanders showed them unusual kindness. They built a fire and welcomed everyone, because it was raining and cold.", "q": [["What was the name of the island?", "Malta"], ["Why were the people on the ship encouraged?", "Paul told them God's promise, gave thanks, and ate with them"], ["Paul trusted God's promise in a scary storm. What can you do when you are afraid?", "Pray and remember God's promises"]], "mc": [["Malta", "Rome", "Crete"], ["Paul told them God's promise, gave thanks, and ate with them", "The storm stopped at once", "They could see land right away"], ["Pray and remember God's promises", "Give up hope", "Keep it to myself and worry"]]}}});
+Object.values(CK).forEach(o=>Object.entries(o).forEach(([lv,c])=>{c.lv=lv;c.w=c.x.split(/\s+/)}));
+const GAIN={binhi:[21,30],usbong:[11,16],bunga:[5,9]}; // 12 weeks x avg of the level's two grades, Fuchs et al. 1993 realistic/ambitious
+const REF={binhi:'about 60 WCPM by the end of Grade 1 and 100 by the end of Grade 2',usbong:'about 112 WCPM by the end of Grade 3 and 133 by the end of Grade 4',bunga:'about 146 WCPM by the end of Grades 5 and 6'};
+const EXPR=['Word by word','Two-word phrases','Longer phrases','Reads like talking'];
+const cpName=c=>(CP.find(x=>x[0]===c)||['',c])[1];
+function goals(c){
+  const ch=data.sessions.filter(s=>s.child===c.id&&s.rt==='Check'&&s.level===c.level);
+  if(!ch.length)return null;const base=ch[0],g=GAIN[c.level],k=ch.length;
+  const tgt=i=>({pass:base.wcpm+g[0]*i,best:base.wcpm+g[1]*i});
+  const judge=(s,i)=>{if(i===0)return s.acc<0.9?'hard':'base';const t=tgt(i);
+    if(s.wcpm>=t.best&&s.acc>=0.97&&s.q===3&&(s.expr||0)>=3)return 'best';
+    if(s.wcpm>=t.pass&&s.acc>=0.9&&s.q>=2&&(s.expr||0)>=2)return 'pass';return 'support'};
+  return{base,last:ch[k-1],lastI:k-1,status:judge(ch[k-1],k-1),next:tgt(k),done:new Set(ch.map(s=>s.cp)),tgt};
+}
+const ST={best:['Best goal reached','done'],pass:['On track','open'],support:['Needs support','locked'],base:['Baseline set','open'],hard:['Level may be too hard','locked']};
+
+/* ---------- app state ---------- */
+const go=(view,extra)=>{V=Object.assign({},V,{view,ask:null},extra||{});render();window.scrollTo(0,0)};
+const grp=()=>data.groups.find(g=>g.id===V.group);
+const child=()=>data.children.find(c=>c.id===V.child);
+const status=(g,n)=>g.done.includes(n)?'done':g.open.includes(n)?'open':'locked';
+const current=g=>g.open.filter(n=>!g.done.includes(n)).sort((a,b)=>a-b);
+const pill=s=>`<span class="pill ${s}">${s==='done'?'Done':s==='open'?'Open':'Locked'}</span>`;
+function markDone(g,n){if(!g.done.includes(n))g.done.push(n);const next=L.find(l=>!g.open.includes(l.n));if(next)g.open.push(next.n);save();return next}
+function unlock(g,n){if(!g.open.includes(n))g.open.push(n);save()}
+
+function render(){
+  const f={home,group,plan,lesson,pick,prep,read,questions,result,progress,xhome,xnew,xme,xsess,xplace}[V.view]||home;
+  app.innerHTML=f();
+}
+function home(){
+  return `${modeTabs('g')}<h2 style="font-size:36px;margin-top:14px">Reading groups</h2>
+  <p class="muted">Each group moves through the 48 lessons together. Children in one group can read at different levels.</p>
+  <div class="kids">${data.groups.map(g=>{const cur=current(g),kids=data.children.filter(c=>c.group===g.id).length;
+    return `<div class="card kid"><h3>${esc(g.name)}</h3><p class="muted" style="margin:0 0 12px">${kids} ${kids===1?'child':'children'} · ${cur.length?'Now: Lesson '+cur[0]+', '+esc(L[cur[0]-1].t):'All lessons done'}</p>
+    <button class="pri" data-a="grp" data-id="${g.id}">Open group</button></div>`}).join('')}</div>
+  <form class="card row" id="addgrp" style="max-width:520px"><label for="gn" style="flex:1 1 100%;font-weight:700">Add a reading group</label>
+  <input id="gn" maxlength="40" placeholder="e.g. Saturday group" style="flex:1 1 200px" autocomplete="off"><button class="pri">Add</button></form>
+  <div class="card" style="margin-top:22px"><b>Backup</b><p class="muted" style="margin:4px 0 10px">Everything is saved only on this phone. Save a backup file now and then, especially before changing phones.</p>
+  <div class="row"><button data-a="backup">Save backup file</button><label class="muted" style="display:inline-flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:12px;padding:8px 14px;min-height:44px;cursor:pointer">Restore from file<input type="file" id="rf" accept=".json,application/json" hidden></label></div></div>`;
+}
+function group(){
+  const g=grp(),cur=current(g),kids=data.children.filter(c=>c.group===g.id);
+  return `<button class="ghost" data-a="home">← All groups</button>
+  <h2 style="font-size:34px;margin:16px 0 10px">${esc(g.name)}</h2>
+  ${cur.length?cur.map(n=>`<div class="card" style="margin-bottom:12px"><span class="muted">${n===cur[0]?'This lesson':'Also open'} · Month ${L[n-1].m}: ${THEMES[L[n-1].m-1]}</span>
+    <h3 style="font-size:26px;margin:4px 0">Lesson ${n}: ${esc(L[n-1].t)}</h3><p class="muted" style="margin:0 0 10px">${L[n-1].r}</p>
+    <div class="row"><button data-a="less" data-n="${n}">See the stories</button><button data-a="done" data-n="${n}">${V.ask==='d'+n?'Tap again to confirm':'Mark lesson done'}</button></div></div>`).join('')
+    :'<div class="note">This group has finished all 48 lessons. Galing!</div>'}
+  <p><button class="ghost" data-a="plan">See all 48 lessons</button></p>
+  <h3 style="font-size:24px;margin-top:22px">Children</h3>
+  <div class="kids">${kids.map(c=>{const ss=data.sessions.filter(s=>s.child===c.id),last=ss[ss.length-1];
+    return `<div class="card kid"><h3>${esc(c.name)}</h3><p class="muted" style="margin:0 0 12px">${LV[c.level].n} (${LV[c.level].g})${last?' · Last: '+last.wcpm+' WCPM':''}</p>
+    <div class="row"><button class="pri" data-a="start" data-id="${c.id}">Read</button><button class="ghost" data-a="prog" data-id="${c.id}">Progress</button></div></div>`}).join('')}</div>
+  <form class="card" id="addkid" style="max-width:560px"><label for="kn" style="font-weight:700">Add a child</label>
+  <div class="row" style="margin-top:8px"><input id="kn" maxlength="40" placeholder="First name or nickname" style="flex:1 1 200px" autocomplete="off">
+  <select id="kl" style="font:inherit;font-size:16px;min-height:44px;border:2px solid var(--line);border-radius:12px;padding:8px;background:var(--bg);color:var(--ink)">${LVK.map(k=>`<option value="${k}">${LV[k].n}: ${LV[k].g}</option>`).join('')}</select>
+  <button class="pri">Add</button></div></form>
+  <p style="margin-top:28px"><button class="ghost" data-a="rmgrp">${V.ask==='rmg'?'Tap again to remove this group, its children and their readings':'Remove this group'}</button></p>`;
+}
+function plan(){
+  const g=grp();
+  return `<button class="ghost" data-a="grp" data-id="${g.id}">← ${esc(g.name)}</button>
+  <h2 style="font-size:34px;margin:16px 0 6px">All 48 lessons</h2>
+  <p class="muted">Teachers can open any lesson to prepare. Children can read only open lessons. The next lesson opens when you mark the current one done.</p>
+  ${THEMES.map((th,i)=>`<h3 style="font-size:21px;margin:20px 0 6px">Month ${i+1}: ${th}</h3>
+   <table><tbody>${L.filter(l=>l.m===i+1).map(l=>`<tr><td style="width:3em" class="n">${l.n}</td><td><button class="link" data-a="less" data-n="${l.n}">${esc(l.t)}</button><span class="muted"> · ${l.r}</span></td><td style="text-align:right">${pill(status(g,l.n))}</td></tr>`).join('')}</tbody></table>`).join('')}`;
+}
+function lesson(){
+  const g=grp(),l=L[V.n-1],st=status(g,l.n);
+  return `<button class="ghost" data-a="plan">← All lessons</button>
+  <p class="muted" style="margin:16px 0 4px">Lesson ${l.n} · Month ${l.m}: ${THEMES[l.m-1]} ${pill(st)}</p>
+  <h2 style="font-size:34px">${esc(l.t)}</h2><p class="muted">${l.r}</p>
+  <div class="row">${st==='locked'?`<button class="pri" data-a="unl" data-n="${l.n}">${V.ask==='u'+l.n?'Tap again to unlock now':'Unlock early'}</button><span class="muted">For special days like Christmas. The group's order stays the same.</span>`:st==='open'?`<button data-a="done" data-n="${l.n}">${V.ask==='d'+l.n?'Tap again to confirm':'Mark lesson done'}</button>`:''}</div>
+  ${LVK.map(k=>{const s=story(l.n,k);return `<div class="card" style="margin-top:14px"><b>${LV[k].n}</b> <span class="muted">${LV[k].g}</span>
+    ${s?`<p style="font-size:19px;margin:8px 0">${esc(s.x)}</p><p class="muted" style="margin:0">${s.w.length} words · Words to know: ${s.v.map(v=>esc(v[0])+' ('+esc(v[1])+')').join(', ')}</p>
+      <ol class="muted" style="margin:8px 0 0;padding-left:22px">${s.q.map(q=>`<li>${esc(q[0])} <i>(${esc(q[1])})</i></li>`).join('')}</ol><p class="muted" style="margin:6px 0 0"><b>Talk about it:</b> ${esc(s.k)}</p>`
+      :'<p class="muted" style="margin:8px 0 0">Not written yet.</p>'}</div>`}).join('')}`;
+}
+function pick(){
+  const c=child(),g=grp(),rt=V.rt||'Cold',cur=current(g),rev=g.done.slice().sort((a,b)=>b-a);
+  const card=n=>{const s=story(n,c.level),best=data.sessions.filter(x=>x.child===c.id&&x.lesson===n).reduce((m,x)=>Math.max(m,x.wcpm),0);
+    return `<button class="lv" data-a="lsn" data-n="${n}" ${s?'':'disabled'}><span><span class="muted">Lesson ${n}${s?' · '+s.w.length+' words':''}</span><b>${esc(L[n-1].t)}</b><span class="muted">${!s?'Not written yet for '+LV[c.level].n:best?'Best: '+best+' WCPM':L[n-1].r}</span></span></button>`};
+  return `<button class="ghost" data-a="grp" data-id="${g.id}">← ${esc(g.name)}</button>
+  <h2 style="font-size:34px;margin:16px 0 6px">${esc(c.name)}: choose a story</h2>
+  <p class="muted">Reading at ${LV[c.level].n} (${LV[c.level].g})</p>
+  <div class="row"><span class="muted">This reading is a</span><div class="seg">${['Cold','Hot'].map(x=>`<button class="${x===rt?'on':''}" data-a="rt" data-v="${x}">${x} read</button>`).join('')}</div></div>
+  <p class="muted">Cold read: first try at a new story. Hot read: after practicing it 2–3 times.</p>
+  ${cur.length?`<h3 style="font-size:21px;margin-top:16px">Open now</h3><div class="levels">${cur.map(card).join('')}</div>`:''}
+  ${rev.length?`<h3 style="font-size:21px">Review</h3><div class="levels">${rev.map(card).join('')}</div>`:''}`;
+}
+function prep(){
+  const s=story(V.n,child().level);
+  return `<button class="ghost" data-a="pickback">← Stories</button>
+  <h2 style="font-size:34px;margin:16px 0 4px">${esc(L[V.n-1].t)}</h2><p class="muted">Based on ${L[V.n-1].r} · ${LV[s.lv].n} · ${s.w.length} words · ${V.rt} read</p>
+  <h3 style="font-size:22px;margin-top:18px">Words to know</h3>
+  <p class="muted">Go over these first.${canSpeak()?' Tap a word to hear it.':''}</p>
+  <div class="vocab">${s.v.map(([e,f])=>`<button data-a="say" data-v="${esc(e)}"><b>${esc(e)}</b><small>${esc(f)}</small></button>`).join('')}</div>
+  ${V.rt==='Hot'&&canSpeak()?`<div class="note">For a hot read, let the child listen to the story first, following with a finger.<div class="row" style="margin-top:8px"><button data-a="listen">Listen to the story</button></div></div>`:''}
+  <div class="story">${s.w.map(w=>`<span class="w">${esc(w)}</span>`).join(' ')}</div>
+  <button class="pri" data-a="toread" style="width:100%;font-size:19px">Ready? Start the timed reading</button>`;
+}
+const cur_s=()=>V.check?CK[V.check][child().level]:story(V.n,child().level);
+function read(){
+  const s=cur_s(),r=run;
+  const cls=i=>['w',r.err.has(i)?'e':'',r.sug.has(i)&&!r.err.has(i)?'s':'',r.end!=null&&i>r.end?'after':'',i===r.end?'end':''].join(' ');
+  const auto=canListen();
+  return `<div class="timer"><span class="clock" id="clk">${Math.round(r.secs())}</span><div class="bar"><i id="bar" style="width:${Math.min(100,r.secs()/60*100)}%"></i></div>
+  ${r.state==='ready'?`<button class="pri" data-a="go">Start</button>`:r.state==='on'?`<button class="pri" data-a="stop">Stop</button>`:`<button class="pri" data-a="toq">Next</button>`}</div>
+  ${r.state==='ready'&&V.check?`<div class="note"><b>${cpName(V.check)}: ${esc(cur_s().t)}</b> (${cur_s().r}). Read cold: no practice and no words-to-know first.</div>`:''}
+  ${r.state==='ready'?`<p class="muted">Say: <i>"Basahin mo nang malakas. Kung may salitang hindi mo alam, subukan mo lang."</i> Then press Start. The timer stops by itself at 60 seconds.</p>
+    ${auto?`<label class="row muted" style="gap:8px"><input type="checkbox" id="ac" ${r.auto?'checked':''} style="width:24px;min-height:24px"> Listen while the child reads (beta, needs internet): the app marks words it may not have heard</label>`:(dict?'<p class="muted">Automatic listening needs internet. Mark errors by tapping words.</p>':'<p class="muted">Automatic listening works in Chrome on Android or a computer. Here, mark errors by tapping words.</p>')}`:''}
+  ${r.state==='on'?`<p class="muted">Tap a word when the child misreads or skips it. Tap again to undo.${r.listening?' Listening…':''}</p>`:''}
+  ${r.state==='done'?`<div class="note"><b>${r.mode==='end'?'Tap the last word the child read.':'Check the marks.'}</b> ${r.mode==='end'?'':'Red = error (tap to change).'}
+    ${r.sug.size?` Dotted orange = the app may not have heard it. <button data-a="usesug" style="margin-top:6px">Mark all orange as errors</button>`:''}
+    <div class="row" style="margin-top:8px"><div class="seg"><button class="${r.mode==='err'?'on':''}" data-a="mode" data-v="err">Mark errors</button><button class="${r.mode==='end'?'on':''}" data-a="mode" data-v="end">Last word</button></div></div></div>`:''}
+  <div class="story">${s.w.map((w,i)=>`<span class="${cls(i)}" data-i="${i}">${esc(w)}</span>`).join(' ')}</div>
+  ${r.state!=='ready'?`<p class="muted">${score().read} words read · ${score().errors} errors</p>`:''}`;
+}
+function score(){const r=run,end=r.end==null?cur_s().w.length-1:r.end,read=end+1,errors=[...r.err].filter(i=>i<=end).length,secs=Math.max(1,Math.round(r.secs()));
+  const wcpm=Math.round((read-errors)/secs*60),acc=read?(read-errors)/read:0;return{read,errors,secs,wcpm,acc}}
+function questions(){
+  const s=cur_s(),a=V.qa;
+  return `<h2 style="font-size:32px">Questions</h2><p class="muted">Ask without letting the child look back at the story. Answers in English or Filipino both count.</p>
+  ${s.q.map(([q,ans],i)=>`<div class="q"><p>${i+1}. ${esc(q)}<span class="ans">Answer: ${esc(ans)}</span></p>
+   <button class="${a[i]===1?'on y':''}" data-a="qa" data-i="${i}" data-v="1">✓ Right</button><button class="${a[i]===0?'on n':''}" data-a="qa" data-i="${i}" data-v="0">✗ Not yet</button></div>`).join('')}
+  ${V.check?`<h3 style="font-size:21px;margin-top:18px">Expression</h3><p class="muted" style="margin:2px 0 8px">How did the child sound while reading?</p>
+   <div class="row">${EXPR.map((e,i)=>`<button class="${V.expr===i+1?'on y':''}" data-a="expr" data-v="${i+1}" style="${V.expr===i+1?'background:var(--ok);border-color:#2e7d32':''}">${i+1}. ${e}</button>`).join('')}</div>`
+   :`<div class="note"><b>Talk about it</b> (not scored): ${esc(s.k)}</div>`}
+  <button class="pri" data-a="tores" style="width:100%;margin-top:14px" ${a.some(x=>x==null)||(V.check&&!V.expr)?'disabled':''}>See results</button>`;
+}
+function result(){
+  const R=V.res,c=child(),prev=R.rt==='Check'?null:data.sessions.filter(x=>x.child===c.id&&x.lesson===R.lesson&&x.id!==R.id).pop(),diff=prev?R.wcpm-prev.wcpm:null;
+  const msg=R.acc<0.9?'This story is still hard. Practice it together, then try a hot read.':R.acc<0.95?'Getting there! Read it together once, then try again.':R.q<2?'Good reading! Talk through the story again to build understanding.':'Excellent reading and understanding!';
+  return `<h2 style="font-size:34px">${R.acc>=0.95&&R.q>=2?'Galing, ':'Good work, '}${esc(c.name)}!</h2>
+  <div class="big"><div><b>${R.wcpm}</b>words correct per minute</div><div><b>${Math.round(R.acc*100)}%</b>accuracy</div><div><b>${R.q}/3</b>questions</div></div>
+  ${diff!=null?`<p style="font-size:20px">${diff>0?`▲ ${diff} more than last time on this story`:diff===0?'Same as last time on this story':`${-diff} fewer than last time. That's okay, keep practicing!`}</p>`:''}
+  ${R.secs<10?'<div class="note"><b>Check the timer:</b> this reading took under 10 seconds, so the score may not be right.</div>':''}
+  ${R.rt==='Check'?checkNote(R,c):`<div class="note">${msg}</div>`}
+  <label for="nt" class="muted">Note for the tutor (optional)</label><textarea id="nt" rows="2" maxlength="300"></textarea>
+  <div class="row" style="margin-top:14px"><button class="pri" data-a="savegrp">Save</button><button data-a="saveprog">Save and see progress</button><button class="ghost" data-a="grp" data-id="${V.group}">Don't save</button></div>`;
+}
+function checkNote(R,c){
+  const ch=data.sessions.filter(s=>s.child===c.id&&s.rt==='Check'&&s.level===c.level);
+  if(!ch.length){return R.acc<0.9&&c.level!=='binhi'?`<div class="note"><b>Baseline set.</b> Accuracy was below 90%, so this level may be too hard. Consider a placement check at ${LV[LVK[LVK.indexOf(c.level)-1]].n}.</div>`
+    :`<div class="note"><b>Baseline set: ${R.wcpm} WCPM.</b> At the next check, the passing goal is ${R.wcpm+GAIN[c.level][0]} WCPM and the best goal is ${R.wcpm+GAIN[c.level][1]} WCPM.</div>`}
+  const base=ch[0],i=ch.length,pass=base.wcpm+GAIN[c.level][0]*i,best=base.wcpm+GAIN[c.level][1]*i;
+  const st=R.wcpm>=best&&R.acc>=0.97&&R.q===3&&R.expr>=3?'best':R.wcpm>=pass&&R.acc>=0.9&&R.q>=2&&R.expr>=2?'pass':'support';
+  return `<div class="note"><b>${ST[st][0]}.</b> Goals for this check: passing ${pass} WCPM, best ${best} WCPM (baseline ${base.wcpm}). ${st==='support'?'Plan extra practice time, or read together more often.':st==='pass'?'Keep going!':'Wonderful growth!'}</div>`;
+}
+function goalCard(c){
+  const G=goals(c),nextCp=CP.find(x=>!(G&&G.done.has(x[0])));
+  const chooser=`<p class="muted" style="margin:12px 0 0"><b>Start a check reading</b> (read cold, no practice):</p><div class="row" style="margin-top:6px">${CP.map(([k,n])=>{const ok=CK[k]&&CK[k][c.level];return `<button class="${nextCp&&nextCp[0]===k?'pri':'ghost'}" data-a="chk" data-v="${k}" ${ok?'':'disabled'} title="${ok?'':'Not written yet'}">${n.replace('Check: e','E')}${ok?'':' (not written yet)'}</button>`}).join('')}</div>`;
+  if(!G)return `<div class="card" style="margin:12px 0"><b>Goals</b><p class="muted" style="margin:4px 0 0">No check reading yet at ${LV[c.level].n}. Start with the placement check to set this child's baseline.</p>${chooser}</div>`;
+  return `<div class="card" style="margin:12px 0"><div class="row" style="justify-content:space-between"><b>Goals</b><span class="pill ${ST[G.status][1]}">${ST[G.status][0]}</span></div>
+  <table style="margin-top:6px"><tbody>
+  <tr><td>Baseline</td><td class="n">${G.base.wcpm} WCPM</td><td class="n">${Math.round(G.base.acc*100)}%</td><td class="muted">${G.base.date}</td></tr>
+  ${G.lastI>0?`<tr><td>Latest check</td><td class="n">${G.last.wcpm} WCPM</td><td class="n">${Math.round(G.last.acc*100)}%</td><td class="muted">${G.last.date}</td></tr>`:''}
+  <tr><td>Next: passing</td><td class="n">${G.next.pass} WCPM</td><td class="n">90%+</td><td class="muted">2/3 questions, expression 2+</td></tr>
+  <tr><td>Next: best</td><td class="n">${G.next.best} WCPM</td><td class="n">97%+</td><td class="muted">3/3 questions, expression 3+</td></tr></tbody></table>
+  <p class="muted" style="margin:8px 0 0">Long-term direction: US first-language readers reach ${REF[c.level]}.</p>${chooser}</div>`;
+}
+function suggestion(c){
+  const cold=data.sessions.filter(s=>s.child===c.id&&s.rt==='Cold'&&s.level===c.level).slice(-3);
+  if(cold.length<3)return '';const i=LVK.indexOf(c.level);
+  if(i<2&&cold.every(s=>s.acc>=0.95&&s.q>=2))return `<div class="note"><b>Ready to move up?</b> The last 3 cold reads were 95% or better with at least 2 questions right. <button data-a="setlv" data-v="${LVK[i+1]}" style="margin-top:6px">Move to ${LV[LVK[i+1]].n}</button></div>`;
+  if(i>0&&cold.every(s=>s.acc<0.9))return `<div class="note"><b>Step back for a while?</b> The last 3 cold reads were below 90%. A month at an easier level can build confidence. <button data-a="setlv" data-v="${LVK[i-1]}" style="margin-top:6px">Move to ${LV[LVK[i-1]].n}</button></div>`;
+  return '';
+}
+function progress(){
+  const c=child(),ss=data.sessions.filter(s=>s.child===c.id),max=Math.max(1,...ss.map(s=>s.wcpm));
+  return `<button class="ghost" data-a="grp" data-id="${V.group}">← ${esc(grp().name)}</button>
+  <h2 style="font-size:34px;margin:16px 0 6px">${esc(c.name)}'s progress</h2>
+  <div class="row"><span class="muted">Level</span><div class="seg">${LVK.map(k=>`<button class="${c.level===k?'on':''}" data-a="setlv" data-v="${k}">${LV[k].n}</button>`).join('')}</div></div>
+  ${suggestion(c)}
+  ${goalCard(c)}
+  ${ss.length?`<div class="card" style="margin:12px 0"><b>Words correct per minute, oldest to newest</b>${ss.slice(-12).map(s=>`<div class="hb"><span>${s.date.slice(5)} ${s.rt==='Check'?'Check':'L'+s.lesson+' '+s.rt[0]}</span><i style="width:${s.wcpm/max*70}%"></i><span>${s.wcpm}</span></div>`).join('')}</div>
+  <div class="scroll"><table><thead><tr><th>Date</th><th>Lesson</th><th>Read</th><th class="n">WCPM</th><th class="n">Acc.</th><th class="n">Q</th><th></th></tr></thead><tbody>
+  ${ss.slice().reverse().map(s=>`<tr><td>${s.date}</td><td>${s.rt==='Check'?'<b>'+cpName(s.cp)+'</b>':s.lesson+'. '+esc(L[s.lesson-1].t)} <span class="muted">(${LV[s.level].n})</span></td><td>${s.rt}</td><td class="n">${s.wcpm}</td><td class="n">${Math.round(s.acc*100)}%</td><td class="n">${s.q}/3</td><td><button class="ghost" data-a="del" data-id="${s.id}" aria-label="Delete">${V.ask===s.id?'Sure?':'✕'}</button></td></tr>`).join('')}</tbody></table></div>
+  <div class="row" style="margin-top:14px"><button data-a="copy">Copy rows for the progress tracker</button></div>`:'<p class="muted">No readings yet.</p>'}
+  <p style="margin-top:28px"><button class="ghost" data-a="rmkid">${V.ask==='rmk'?'Tap again to remove '+esc(c.name)+' and all readings':'Remove this child'}</button></p>`;
+}
+
+/* ---------- timing ---------- */
+function newRun(){return{state:'ready',t0:0,el:0,err:new Set(),sug:new Set(),end:null,mode:'err',heard:'',auto:canListen(),
+  secs(){return this.state==='on'?Math.min(60,(performance.now()-this.t0)/1000):this.el}}}
+function tick(){if(!run||run.state!=='on')return;const s=run.secs();const c=$('clk'),b=$('bar');if(c)c.textContent=Math.floor(s);if(b)b.style.width=(s/60*100)+'%';
+  if(s>=60){finish(true);return}requestAnimationFrame(tick)}
+async function finish(timeUp){
+  const r=run;if(r.state!=='on')return;r.el=r.secs();r.state='done';const w=cur_s().w;
+  if(timeUp){r.mode='end';r.end=null;toast('Time! Tap the last word read.')}else r.end=w.length-1;
+  if(r.listening){render();try{await dict.stop()}catch(e){}r.listening=false;
+    const hit=align(w,r.heard);
+    if(hit.size){const last=Math.max(...hit);if(timeUp){r.end=last;r.mode='err'}for(let i=0;i<=(r.end??last);i++)if(!hit.has(i))r.sug.add(i)}}
+  render();
+}
+
+/* ---------- events ---------- */
+app.addEventListener('submit',e=>{e.preventDefault();
+  if(e.target.id==='xnew'){const n=$('xn').value.trim();if(!n){toast('Please type a name');return}const id=uid();
+    data.learners.push({id,name:n,pic:V.np||'star',adult:$('xa').checked,level:null,done:[],lupaDone:[],tries:{},words:{},days:[],cur:null,created:today()});save();go('xme',{lr:id});return}
+  if(e.target.id==='addgrp'){const n=$('gn').value.trim();if(!n)return;data.groups.push({id:uid(),name:n,open:[1],done:[]});save();render();toast('Added '+n)}
+  if(e.target.id==='addkid'){const n=$('kn').value.trim();if(!n)return;data.children.push({id:uid(),name:n,group:V.group,level:$('kl').value});save();render();toast('Added '+n)}});
+app.addEventListener('change',e=>{if(e.target.id==='xbud'&&V.xrun)V.xrun.buddy=e.target.checked;if(e.target.id==='ac')run.auto=e.target.checked;if(e.target.id==='rf'&&e.target.files[0])restore(e.target.files[0])});
+$('inst').addEventListener('click',async()=>{if(!installEvt)return;installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null;$('inst').hidden=true});
+app.addEventListener('click',e=>{
+  const w=e.target.closest('.w[data-i]');
+  if(w&&V.view==='read'&&run.state!=='ready'){const i=+w.dataset.i;
+    if(run.state==='done'&&run.mode==='end'){run.end=i;run.mode='err'}else{run.err.has(i)?run.err.delete(i):run.err.add(i);run.sug.delete(i)}render();return}
+  const xw=e.target.closest('.w[data-x]');
+  if(xw){const m=xw.dataset.m,i=+xw.dataset.x;
+    if(m==='err'&&V.xrun){V.xrun.err.has(i)?V.xrun.err.delete(i):V.xrun.err.add(i);render();return}
+    if(m==='say'){const x=xr(),c=x&&x.cur;const s=c?xstory(c.n,c.lv):null;if(s){xsay(s.w[i].replace(/[^A-Za-z'’-]/g,''),{rate:0.7});if(xstep(x)==='practice'){hard(x,s.w[i]);save()}}return}}
+  const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,v=b.dataset.v,n=+b.dataset.n;
+  if(a.startsWith('x-')){xAct(a,b);return}
+  if(a==='home')go('home');
+  else if(a==='grp')go('group',{group:b.dataset.id});
+  else if(a==='plan')go('plan');
+  else if(a==='less')go('lesson',{n});
+  else if(a==='done'){if(V.ask==='d'+n){const nx=markDone(grp(),n);toast(nx?'Lesson '+nx.n+' is now open':'All lessons done!');go(V.view==='lesson'?'lesson':'group',{n})}else{V.ask='d'+n;render()}}
+  else if(a==='unl'){if(V.ask==='u'+n){unlock(grp(),n);toast('Lesson '+n+' unlocked');go('lesson',{n})}else{V.ask='u'+n;render()}}
+  else if(a==='start')go('pick',{child:b.dataset.id,rt:'Cold',check:null});
+  else if(a==='prog')go('progress',{child:b.dataset.id});
+  else if(a==='rt'){V.rt=v;render()}
+  else if(a==='lsn')go('prep',{n,check:null});
+  else if(a==='chk'){try{speechSynthesis.cancel()}catch(e){}run=newRun();go('read',{check:v,n:null,rt:'Check',expr:null})}
+  else if(a==='expr'){V.expr=+v;render()}
+  else if(a==='pickback')go('pick');
+  else if(a==='say')speak(v,0.75);
+  else if(a==='listen')speak(cur_s().x,0.8);
+  else if(a==='toread'){try{speechSynthesis.cancel()}catch(e){}run=newRun();go('read')}
+  else if(a==='go'){
+    if(run.auto&&canListen()){try{dict.start();run.listening=true}catch(err){run.listening=false}}
+    run.state='on';run.t0=performance.now();render();requestAnimationFrame(tick)}
+  else if(a==='stop')finish(false);
+  else if(a==='mode'){run.mode=v;render()}
+  else if(a==='usesug'){run.sug.forEach(i=>run.err.add(i));run.sug.clear();render()}
+  else if(a==='toq'){if(run.end==null){toast('First tap the last word read.');return}go('questions',{qa:[null,null,null]})}
+  else if(a==='qa'){V.qa[+b.dataset.i]=+v;render()}
+  else if(a==='tores'){const sc=score(),q=V.qa.reduce((m,x)=>m+x,0);
+    V.res={id:uid(),child:V.child,date:today(),lesson:V.check?null:V.n,cp:V.check||undefined,expr:V.check?V.expr:undefined,level:child().level,rt:V.check?'Check':V.rt,read:sc.read,errors:sc.errors,secs:sc.secs,wcpm:sc.wcpm,acc:sc.acc,q,note:''};go('result')}
+  else if(a==='savegrp'||a==='saveprog'){V.res.note=($('nt').value||'').trim();data.sessions.push(V.res);save();toast('Saved');go(a==='savegrp'?'group':'progress',{check:null})}
+  else if(a==='setlv'){const c=child();if(c.level!==v){c.level=v;save();toast(c.name+' now reads at '+LV[v].n)}render()}
+  else if(a==='del'){const id=b.dataset.id;if(V.ask===id){data.sessions=data.sessions.filter(s=>s.id!==id);V.ask=null;save()}else V.ask=id;render()}
+  else if(a==='rmkid'){if(V.ask==='rmk'){data.sessions=data.sessions.filter(s=>s.child!==V.child);data.children=data.children.filter(c=>c.id!==V.child);save();go('group')}else{V.ask='rmk';render()}}
+  else if(a==='rmgrp'){if(V.ask==='rmg'){const ids=new Set(data.children.filter(c=>c.group===V.group).map(c=>c.id));data.sessions=data.sessions.filter(s=>!ids.has(s.child));data.children=data.children.filter(c=>c.group!==V.group);data.groups=data.groups.filter(g=>g.id!==V.group);save();go('home')}else{V.ask='rmg';render()}}
+  else if(a==='backup')backup();
+  else if(a==='copy'){const c=child(),rows=data.sessions.filter(s=>s.child===c.id).map(s=>{const ready=s.acc>=0.95&&s.q>=2?'Yes':'Not yet';if(s.expr)s=Object.assign({},s,{note:('Expression '+s.expr+'/4. '+(s.note||'')).trim()});
+      return [c.name,s.date,LV[s.level].n+(s.rt==='Check'?' · '+cpName(s.cp):' · Lesson '+s.lesson),s.rt,s.read,s.errors,s.secs,s.wcpm,Math.round(s.acc*100)+'%',s.q,ready,s.note||''].map(x=>String(x).replace(/[\t\n]/g,' ')).join('\t')}).join('\n');
+    navigator.clipboard.writeText(rows).then(()=>toast('Copied. Paste into column A of the tracker.')).catch(()=>toast('Copy was blocked here.'))}
+});
+const S1=[{"n": 1, "lv": "binhi", "t": "Creation", "r": "Genesis 1–2", "x": "In the beginning, God made the world. God made the sun and the moon. God made the sea and the fish. God made birds and mango trees. God made a man and a woman. It was all very good!", "v": [["beginning", "simula"], ["world", "mundo"], ["sea", "dagat"]], "q": [["Who made the world?", "God"], ["What did God make for the sea?", "The fish"], ["What did God make with the sun?", "The moon"]], "mc": [["God", "Adam", "The birds"], ["The fish", "The moon", "The trees"], ["The moon", "The fish", "A boat"]], "k": "What is your favorite thing that God made? Why?"}, {"n": 1, "lv": "usbong", "t": "Creation", "r": "Genesis 1–2", "x": "In the beginning, there was only darkness. Then God said, \"Let there be light!\" And there was light. In six days, God made everything. He made the sky, the land, and the sea. He filled the land with plants, from tall coconut trees to kangkong. He filled the sea with fish and the sky with birds. Then God made Adam and Eve to take care of His world. God looked at everything. It was very good! On the seventh day, God rested.", "v": [["darkness", "dilim"], ["filled", "pinuno"], ["rested", "nagpahinga"]], "q": [["What did God say first?", "\"Let there be light!\""], ["What did God do on the seventh day?", "He rested"], ["Why do you think God made people to take care of His world?", "God trusts people to care for what He made"]], "mc": [["\"Let there be light!\"", "\"Go away!\"", "\"Build a boat.\""], ["He rested", "He made the sea", "He made Adam and Eve"], ["God trusts people to care for what He made", "People made the world", "God was too tired to do it"]], "k": "What is your favorite thing that God made? Why?"}, {"n": 1, "lv": "bunga", "t": "Creation", "r": "Genesis 1–2", "x": "In the beginning, before there were any people, animals, or even a single star, there was God. The earth was empty and dark, covered with deep water. Then God spoke: \"Let there be light!\" And light shone in the darkness. Day by day, God created the world with His words. He separated the sky from the waters. He gathered the seas so that dry land appeared, and He covered the land with grass, rice, and fruit trees. He set the sun, moon, and stars in the sky. He filled the seas with fish, from tiny dilis to huge whales, and the air with birds. He made animals of every kind, from carabaos to crickets. Last of all, God made people in His own image. This means they were made to be like Him in special ways: to love, to think, and to care for His world. God looked at everything He had made, and it was very good. On the seventh day, God rested and made that day holy.", "v": [["created", "nilikha"], ["image", "wangis"], ["holy", "banal"]], "q": [["What did God make last of all?", "People"], ["Why do you think God made the land, the food and the animals before He made people?", "So everything people need would be ready"], ["God made you in His image. What is one way you can care for His world this week?", "Any real, small action"]], "mc": [["People", "The stars", "The fish"], ["So everything people need would be ready", "Because people are not important", "Because God forgot about people"], ["Water the plants and keep our place clean", "Throw trash in the canal", "Hurt animals for fun"]], "k": "What is your favorite thing that God made? Why?"}, {"n": 2, "lv": "binhi", "t": "Adam and Eve", "r": "Genesis 2:15–3:24", "x": "God gave Adam and Eve a garden. \"Do not eat from that tree,\" God said. A snake said, \"Eat it!\" Eve ate the fruit. Adam ate it too. They hid from God. But God still loved them.", "v": [["garden", "hardin"], ["snake", "ahas"], ["hid", "nagtago"]], "q": [["Who gave Adam and Eve a garden?", "God"], ["What did the snake say?", "\"Eat it!\""], ["What did Adam and Eve do after they ate?", "They hid from God"]], "mc": [["God", "The snake", "Noah"], ["\"Eat it!\"", "\"Go to sleep!\"", "\"Build a boat!\""], ["They hid from God", "They sang to God", "They planted a tree"]], "k": "Why is it hard to say \"I'm sorry\" when we do something wrong?"}, {"n": 2, "lv": "usbong", "t": "Adam and Eve", "r": "Genesis 2:15–3:24", "x": "God put Adam and Eve in a beautiful garden called Eden. They could eat from every tree except one. \"If you eat from that tree, you will die,\" God warned. A sneaky snake told Eve, \"You will not die. You will be like God!\" The fruit looked sweet, like a ripe mango. Eve ate it and gave some to Adam. Right away, they felt ashamed and hid. Sin had come into God's good world. God sent them out of the garden, but first He made clothes for them.", "v": [["warned", "nagbabala"], ["ashamed", "nahiya"], ["sin", "kasalanan"]], "q": [["What did God warn would happen if they ate from that tree?", "They would die"], ["What did the snake tell Eve?", "\"You will not die. You will be like God!\""], ["Why do you think Adam and Eve hid?", "They felt ashamed after they disobeyed"]], "mc": [["They would die", "They would fly", "They would get rich"], ["\"You will be like God!\"", "\"Do not eat it.\"", "\"Go and pray.\""], ["They felt ashamed after they disobeyed", "They were playing a game", "They were cold"]], "k": "Why is it hard to say \"I'm sorry\" when we do something wrong?"}, {"n": 2, "lv": "bunga", "t": "Adam and Eve", "r": "Genesis 2:15–3:24", "x": "God placed Adam and Eve in the Garden of Eden. They could eat from every tree except one: the tree of the knowledge of good and evil. God warned that eating from it would bring death. One day, the serpent, a crafty snake, asked Eve, \"Did God really say you must not eat from any tree?\" Then it lied: \"You will not die. You will be like God.\" The fruit looked good, so Eve ate it and gave some to Adam, and he ate it too. At once they felt ashamed. When they heard God walking in the garden, they hid. Adam blamed Eve, and Eve blamed the snake, the way children sometimes say, \"Siya po ang nauna!\" This disobedience was the first sin, and it brought pain and death into the world. Yet God made clothes for them from animal skins. He also made a promise: one day, a child of the woman would crush the snake's head. That promise pointed to Jesus.", "v": [["serpent", "ahas"], ["disobedience", "pagsuway"], ["crush", "durugin"]], "q": [["Whom did Adam blame, and whom did Eve blame?", "Adam blamed Eve; Eve blamed the snake"], ["Why do you think God still made clothes for Adam and Eve?", "God still loved and cared for them"], ["When you do something wrong, what can you do instead of hiding or blaming others?", "Tell the truth, say sorry, ask God's forgiveness"]], "mc": [["Adam blamed Eve; Eve blamed the snake", "Adam blamed God; Eve blamed Cain", "Nobody blamed anyone"], ["God still loved and cared for them", "God wanted them to look nice for a party", "God was not sad about their sin"], ["Tell the truth and say sorry", "Hide so no one knows", "Blame someone else"]], "k": "Why is it hard to say \"I'm sorry\" when we do something wrong?"}, {"n": 3, "lv": "binhi", "t": "Cain and Abel", "r": "Genesis 4:1–16", "x": "Cain was a farmer. Abel had sheep. They gave gifts to God. God was glad with Abel's gift. Cain got mad. God said, \"Do what is right.\" But Cain did not listen. He hurt Abel, and Abel died.", "v": [["farmer", "magsasaka"], ["sheep", "tupa"], ["gift", "handog"]], "q": [["Who was the farmer?", "Cain"], ["What did Abel have?", "Sheep"], ["What did God tell Cain?", "\"Do what is right.\""]], "mc": [["Cain", "Abel", "Noah"], ["Sheep", "A boat", "A garden"], ["\"Do what is right.\"", "\"Go away!\"", "\"Eat it!\""]], "k": "What can you do when you feel jealous of a brother, sister or friend?"}, {"n": 3, "lv": "usbong", "t": "Cain and Abel", "r": "Genesis 4:1–16", "x": "Adam and Eve had two sons. Cain grew crops, like the rice farmers in the province. Abel took care of sheep. Both brothers brought gifts to God. Abel gave the best of his young sheep. God was pleased with Abel's gift, but not with Cain's. Cain became very angry. God warned him, \"Do what is right. Sin wants to control you, but you must say no.\" Cain did not listen. He attacked Abel and killed him. God punished Cain, and he had to leave his home.", "v": [["crops", "pananim"], ["angry", "galit"], ["punished", "pinarusahan"]], "q": [["What gift did Abel give to God?", "The best of his young sheep"], ["What did God warn Cain about?", "Sin wants to control him; he must say no"], ["Why do you think Cain became so angry?", "God was pleased with Abel's gift but not with his"]], "mc": [["The best of his young sheep", "Some rice", "A big boat"], ["Sin wants to control him; he must say no", "Rain is coming soon", "A snake will bite him"], ["God was pleased with Abel's gift, not his", "Abel took his crops", "He lost his sheep"]], "k": "What can you do when you feel jealous of a brother, sister or friend?"}, {"n": 3, "lv": "bunga", "t": "Cain and Abel", "r": "Genesis 4:1–16", "x": "Adam and Eve's first two sons were Cain and Abel. Cain was a farmer who worked the soil, and Abel was a shepherd. In time, both brothers brought offerings to the Lord. Cain brought some of his harvest. Abel brought the firstborn of his flock, the very best he had. The Lord was pleased with Abel and his offering, but not with Cain's. The Bible later says that Abel gave his offering by faith. Cain became very angry. The Lord asked him, \"Why are you angry? If you do what is right, you will be accepted. But sin is crouching at your door, like a cat waiting to pounce. You must rule over it.\" Cain did not listen. He led Abel out to the field and killed him. When God asked, \"Where is your brother?\" Cain lied: \"I don't know. Am I my brother's keeper?\" God sent Cain away to be a wanderer. Yet even then, God put a mark on him to protect him.", "v": [["offering", "handog"], ["faith", "pananampalataya"], ["wanderer", "palaboy"]], "q": [["What did Abel bring to the Lord?", "The firstborn of his flock, the very best he had"], ["Why do you think God said sin was like a cat waiting to pounce?", "Sin waits for a chance to catch us, so we must watch out"], ["What can you do when you start to feel angry or jealous?", "Pray, walk away, talk to someone, do what is right"]], "mc": [["The firstborn of his flock, his very best", "Some of his harvest", "Nothing at all"], ["Sin waits for a chance to catch us", "Cats are bad animals", "Cain had a pet cat"], ["Pray, walk away, and do what is right", "Hurt the other person", "Stay angry and keep it secret"]], "k": "What can you do when you feel jealous of a brother, sister or friend?"}, {"n": 4, "lv": "binhi", "t": "Noah's Ark", "r": "Genesis 6–9", "x": "People did bad things. But Noah loved God. God said, \"Make a big boat.\" Noah made the ark. The animals went in. Then it rained and rained! The ark was safe. God put a rainbow in the sky.", "v": [["ark", "arka, malaking barko"], ["rained", "umulan"], ["rainbow", "bahaghari"]], "q": [["Who loved God?", "Noah"], ["What did God tell Noah to make?", "A big boat (the ark)"], ["What did God put in the sky?", "A rainbow"]], "mc": [["Noah", "The bad people", "The snake"], ["A big boat", "A house", "A garden"], ["A rainbow", "A boat", "A tree"]], "k": "Noah obeyed God even when it was hard. What is one thing God wants you to obey this week?"}, {"n": 4, "lv": "usbong", "t": "Noah's Ark", "r": "Genesis 6–9", "x": "The people on earth became very wicked, but Noah loved and obeyed God. God told Noah, \"Build an ark, a huge boat. A flood is coming.\" Noah built it. The animals came in two by two. Noah's family went in, and God shut the door. It rained for forty days and forty nights, longer than any typhoon. Water covered even the mountains, but the ark floated safely. When the land was dry, God put a rainbow in the sky. It was His promise never to flood the whole earth again.", "v": [["wicked", "masama"], ["flood", "baha"], ["promise", "pangako"]], "q": [["How long did it rain?", "Forty days and forty nights"], ["What did the rainbow mean?", "God's promise never to flood the whole earth again"], ["Why do you think God kept Noah and his family safe?", "Noah loved and obeyed God"]], "mc": [["Forty days and forty nights", "One day", "Seven years"], ["God's promise never to flood the whole earth again", "It will rain again tomorrow", "The ark was broken"], ["Noah loved and obeyed God", "Noah was rich", "Noah was the strongest man"]], "k": "Noah obeyed God even when it was hard. What is one thing God wants you to obey this week?"}, {"n": 4, "lv": "bunga", "t": "Noah's Ark", "r": "Genesis 6–9", "x": "Many years after Adam and Eve, the world was full of violence, and God was deeply grieved. But Noah walked faithfully with God. God told Noah, \"Build an ark, a huge wooden boat. I am going to send a flood, but I will keep you, your family, and the animals safe.\" The ark would be about as long as five basketball courts. Noah did everything just as God commanded. When the ark was ready, the animals came in pairs, and Noah's family of eight went inside. Then the Lord shut the door. For forty days the rain poured down, until even the highest mountains were covered. But everyone inside the ark was safe. After many months, Noah sent out a dove. It came back with a fresh olive leaf. The water was going down! When everyone came out, Noah built an altar and worshiped God. God set a rainbow in the clouds as the sign of His covenant, His promise never again to destroy the earth with a flood.", "v": [["grieved", "nagdalamhati"], ["altar", "dambana"], ["covenant", "tipan"]], "q": [["What did the dove bring back?", "A fresh olive leaf"], ["Why do you think Noah obeyed God, even before any rain came?", "He trusted God and walked faithfully with Him"], ["What does the rainbow remind you about God's promises to you?", "God always keeps His promises"]], "mc": [["A fresh olive leaf", "A fish", "A stone"], ["He trusted God and walked with Him", "He liked building boats", "His neighbors told him to"], ["God always keeps His promises", "The rain never stops", "God forgets His promises"]], "k": "Noah obeyed God even when it was hard. What is one thing God wants you to obey this week?"}];
+const MC_OLD={"David and Goliath": [["David", "Goliath", "Abel"], ["A sling and five stones", "A big sword", "A boat"], ["God", "Goliath", "The king's soldiers"]], "Jesus Heals Bartimaeus": [["He sat and asked for coins", "He sold fish", "He drove a jeepney"], ["To be quiet", "To shout louder", "To go home and sleep"], ["He believed Jesus could help him", "He was angry at Jesus", "He liked to sing"]], "Daniel in the Lions' Den": [["Three times", "Once", "Ten times"], ["For thirty days, pray only to the king", "Everyone must feed the lions", "No one may sleep at night"], ["He sent His angel to shut the lions' mouths", "Daniel ran away", "The king hid Daniel"]], "The Parable of the Sower": [["On the path and on rocky ground", "In the sea and in the sky", "In a house and in a boat"], ["God's word", "Money", "Rice"], ["They hear God's word, understand it and obey it", "They forget it quickly", "They give up when life is hard"]]};
+const MC_CK={"binhi": [["Their moms and dads", "The helpers", "The soldiers"], ["\"Go away!\"", "\"Come in!\"", "\"Let's play!\""], ["He held them and prayed for them", "He sent them away", "He gave them money"]], "usbong": [["In a boat on the lake", "In a house", "On a mountain"], ["He stepped out and walked on the water", "He swam back to land", "He stayed in the boat"], ["He looked at the wind and waves and was afraid", "The boat pushed him", "He was too heavy"]], "bunga": [["Praying and singing hymns", "Sleeping", "Trying to escape"], ["The doors flew open and the chains fell off", "The prison fell down", "Nothing happened"], ["They trusted God even in hard times", "They wanted to wake the jailer", "They were bored"]]};
+
+/* ================= LEARNER MODE (self-learning) =================
+   One Next button decides what to do. Placement → lessons by mastery.
+   Scored by the app: tap-answer questions and Find it. Self-reported: words not read. */
+S.push(...S1.map(o=>Object.assign(o,{w:o.x.split(/\s+/)})));
+{const i=S.findIndex(s=>s.n===3&&s.lv==='usbong'&&s.l===3);if(i>=0)S.splice(i,1)}
+S.forEach(s=>{if(!s.mc&&MC_OLD[s.t])s.mc=MC_OLD[s.t]});
+Object.entries(MC_CK).forEach(([lv,mc])=>{if(CK.P[lv])CK.P[lv].mc=mc});
+const XLV=['lupa','binhi','usbong','bunga'];
+const XN={lupa:'Lupa',binhi:'Binhi',usbong:'Usbong',bunga:'Bunga'};
+const XG={lupa:'Words first',binhi:'Grades 1–2',usbong:'Grades 3–4',bunga:'Grades 5–6'};
+const PICS={
+sun:'<circle cx="24" cy="24" r="9" fill="currentColor"/><path d="M24 4v6M24 38v6M4 24h6M38 24h6M10 10l4 4M34 34l4 4M38 10l-4 4M10 38l4-4" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>',
+fish:'<path d="M6 24c8-10 22-12 30 0-8 12-22 10-30 0z" fill="currentColor"/><path d="M36 24l8-7v14z" fill="currentColor"/><circle cx="14" cy="22" r="2" fill="var(--card)"/>',
+bird:'<path d="M6 30c6-2 10-8 18-8 6 0 10 3 12 6l8-2-6 6c-2 6-8 10-16 10-8 0-14-5-16-12z" fill="currentColor"/><circle cx="32" cy="26" r="1.8" fill="var(--card)"/>',
+tree:'<circle cx="24" cy="18" r="12" fill="currentColor"/><path d="M24 26v18" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>',
+star:'<path d="M24 4l6 13 14 1-11 9 4 14-13-8-13 8 4-14L4 18l14-1z" fill="currentColor"/>',
+boat:'<path d="M6 30h36l-6 10H12z" fill="currentColor"/><path d="M24 6v22M24 8l12 18H24" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>',
+heart:'<path d="M24 42S6 30 6 17a9 9 0 0118-3 9 9 0 0118 3c0 13-18 25-18 25z" fill="currentColor"/>',
+flower:'<circle cx="24" cy="14" r="6" fill="currentColor"/><circle cx="14" cy="22" r="6" fill="currentColor"/><circle cx="34" cy="22" r="6" fill="currentColor"/><circle cx="18" cy="32" r="6" fill="currentColor"/><circle cx="30" cy="32" r="6" fill="currentColor"/><circle cx="24" cy="24" r="5" fill="var(--band)"/>'};
+const PICK=Object.keys(PICS);
+const pic=(k,sz)=>`<svg width="${sz||40}" height="${sz||40}" viewBox="0 0 48 48" aria-hidden="true">${PICS[k]||PICS.star}</svg>`;
+const xr=()=>data.learners.find(x=>x.id===V.lr);
+const addDays=(d,n)=>{const t=new Date(d+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const clean=w=>w.toLowerCase().replace(/[^a-z']/g,'').replace(/^'+|'+$/g,'');
+const STOP=new Set(['a','an','the','and','to','of','in','on','it','is','was','he','she','his','her','they','them','but','for','at','as','so','be','i','you','we','with','that','this','by','or','if','did','had','from','not','its']);
+const storyWords=s=>[...new Set(s.w.map(clean))].filter(w=>w.length>=2&&!STOP.has(w));
+const FORM={};S.forEach(s=>s.w.forEach((w,i)=>{const k=clean(w);if(!k)return;if(i===0||/[.!?:]["”']?$/.test(s.w[i-1])||/^["“]/.test(w))return;
+  const f=w.replace(/[^A-Za-z']/g,'').replace(/^'+|'+$/g,'');if(f===k)FORM[k]=k;else if(!(k in FORM))FORM[k]=f}));
+const form=k=>FORM[k]||k;
+const xstory=(n,lv)=>story(n,lv==='lupa'?'binhi':lv);
+const xlessons=lv=>L.filter(l=>{const s=xstory(l.n,lv);return s&&s.mc}).map(l=>l.n);
+const xdone=x=>x.level==='lupa'?x.lupaDone:x.done;
+const xnext=x=>xlessons(x.level).find(n=>!xdone(x).includes(n));
+const hasFil=()=>{try{return speechSynthesis.getVoices().some(v=>/^(fil|tl)/i.test(v.lang))}catch(e){return false}};
+function xsay(text,o){o=o||{};try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=o.lang||'en-US';u.rate=o.rate||0.8;
+  const vs=speechSynthesis.getVoices(),v=vs.find(x=>x.lang.replace('_','-').toLowerCase().startsWith(o.lang?o.lang.slice(0,2).toLowerCase():'en'));if(v)u.voice=v;
+  if(o.onend)u.onend=o.onend;if(o.onboundary)u.onboundary=o.onboundary;speechSynthesis.speak(u);return u}catch(e){if(o.onend)o.onend()}}
+const helpBtn=(en,fil)=>canSpeak()?`<button class="ghost spk" data-a="x-help" data-en="${esc(en)}" data-fil="${esc(fil||'')}" aria-label="Hear the instructions">🔊</button>`:'';
+const sentences=w=>{const out=[];let st=0;w.forEach((t,i)=>{if(/[.!?]["”']?$/.test(t)||i===w.length-1){out.push([st,i]);st=i+1}});return out};
+
+/* ---------- storage ---------- */
+function xmigrate(d){if(!Array.isArray(d.learners))d.learners=[];if(!Array.isArray(d.lsess))d.lsess=[];
+  d.learners.forEach(x=>{x.done=x.done||[];x.lupaDone=x.lupaDone||[];x.tries=x.tries||{};x.words=x.words||{};x.days=x.days||[];if(!XLV.includes(x.level))x.level=null});return d}
+xmigrate(data);
+const xlog=o=>{data.lsess.push(Object.assign({id:uid(),date:today()},o))};
+const xday=x=>{const t=today();if(!x.days.includes(t))x.days.push(t);x.days=x.days.slice(-60)};
+function streak(x){let n=0,d=today();if(!x.days.includes(d))d=addDays(d,-1);while(x.days.includes(d)){n++;d=addDays(d,-1)}return n}
+const dueWords=x=>Object.entries(x.words).filter(([w,o])=>o.d<=today()).map(([w])=>w);
+function hard(x,w){w=clean(w);if(!w||w.length<2)return;x.words[w]={b:1,d:addDays(today(),1)}}
+function known(x,w){const o=x.words[w];if(!o)return;o.b++;if(o.b>4)delete x.words[w];else o.d=addDays(today(),[0,1,3,7,21][o.b])}
+
+/* ---------- find-it rounds ---------- */
+function rounds(targets,pool,k){
+  return targets.slice(0,k).map(t=>{const others=pool.filter(w=>w!==t);
+    const near=shuffle(others).sort((a,b)=>((a[0]===t[0]?0:2)+Math.abs(a.length-t.length))-((b[0]===t[0]?0:2)+Math.abs(b.length-t.length)));
+    const ch=near.slice(0,2);while(ch.length<2)ch.push(['God','good','sun','sea','big','man'].find(w=>w!==t&&!ch.includes(w)));
+    return{t,ch:shuffle([t,...ch]),a:null}})}
+function findRounds(s,k,x){
+  const pool=storyWords(s),voc=s.v.map(v=>clean(v[0])).filter(w=>pool.includes(w));
+  const due=x?dueWords(x).filter(w=>pool.includes(w)):[];
+  const t=[...new Set([...voc,...due,...shuffle(pool)])];return rounds(t,pool,k)}
+function warmRounds(x){
+  const due=shuffle(dueWords(x)).slice(0,4);if(!due.length)return null;
+  const pool=[...new Set([...Object.keys(x.words),...S.flatMap(s=>storyWords(s)).slice(0,400)])];
+  return rounds(due,pool,4)}
+
+/* ---------- placement ---------- */
+const PW=[['God','good','got'],['sun','sea','run'],['made','make','mad'],['big','bag','dig'],['boat','boot','coat'],['tree','three','free']];
+function startPlace(x,from){
+  V.pl=from?{step:'read',lv:from,passed:x.level&&x.level!=='lupa'?x.level:null,res:[]}
+    :canSpeak()?{step:'words',i:0,right:0,r:PW.map(([t,...o])=>({t:t.toLowerCase(),ch:shuffle([t,...o].map(w=>w.toLowerCase())),a:null})),res:[]}
+    :{step:'read',lv:'binhi',passed:null,res:[]};
+  V.xrun=null;go('xplace')}
+
+/* ---------- sessions ---------- */
+function startLesson(x,o){
+  o=o||{};const n=o.n||xnext(x);if(!n){toast('New story soon!');return}
+  const lv=o.lv||x.level,lupa=lv==='lupa',s=xstory(n,lv),retry=!!o.retry||((x.tries[n]||0)>0&&!lupa);
+  const w=warmRounds(x);
+  const steps=lupa?['words','listen','echo','find','done']:retry?['words','listen','practice','hot','quiz','find','talk','done']:['cold','words','listen','practice','hot','quiz','find','talk','done'];
+  if(w&&canSpeak())steps.unshift('warm');
+  if(!canSpeak())['warm','find'].forEach(k=>{const i=steps.indexOf(k);if(i>=0)steps.splice(i,1)});
+  x.cur={n,lv,lupa,retry,easier:!!o.easier,steps,si:0,warm:w?{r:w,i:0}:null,find:{r:findRounds(s,lupa?8:4,x),i:0},q:s.mc?s.mc.map(c=>({o:shuffle(c.map((t,i)=>[t,i===0])),a:null})):[],pr:0,echo:0,started:today()};
+  save();V.xrun=null;go('xsess')}
+function startReview(x){const w=warmRounds(x);if(!w){toast('No review words due today');return}
+  x.cur={review:true,steps:['warm','done'],si:0,warm:{r:w,i:0},q:[],started:today()};save();V.xrun=null;go('xsess')}
+const xstep=x=>x.cur.steps[x.cur.si];
+function nextStep(x){try{speechSynthesis.cancel()}catch(e){}V.xrun=null;V.xplay=false;x.cur.si=Math.min(x.cur.si+1,x.cur.steps.length-1);if(xstep(x)==='done')finishLesson(x);save();render();window.scrollTo(0,0);autoSay(x)}
+function autoSay(x){const c=x.cur;if(!c)return;const st=xstep(x);
+  if(st==='find'||st==='warm'){const R=(st==='find'?c.find:c.warm);const r=R&&R.r[R.i];if(r&&r.a==null)setTimeout(()=>xsay(r.t,{rate:0.7}),250)}}
+function finishLesson(x){
+  const c=x.cur;if(c.rec)return;c.rec=true;xday(x);
+  if(c.review){c.result={review:true,right:c.warm.r.filter(r=>r.a===r.t).length,of:c.warm.r.length};return}
+  const s=xstory(c.n,c.lv),find=c.find.r.filter(r=>r.a===r.t).length,fof=c.find.r.length,q=c.q.filter(z=>z.a!=null&&z.o[z.a][1]).length;
+  if(c.lupa){const ok=find>=Math.ceil(fof*0.75);
+    if(ok&&!x.lupaDone.includes(c.n))x.lupaDone.push(c.n);
+    xlog({learner:x.id,kind:'lupa',lesson:c.n,level:'lupa',find,of:fof});
+    c.result={lupa:true,ok,find,fof};if(ok)x.lastDone=today();return}
+  const base=c.retry?c.hot:c.cold,acc=base?base.acc:0,ok=acc>=0.9&&q>=2&&(!canSpeak()||find>=3);
+  if(c.cold)xlog({learner:x.id,kind:'cold',lesson:c.n,level:c.lv,wcpm:c.cold.wcpm,acc:c.cold.acc,secs:c.cold.secs,q,find,buddy:!!c.cold.buddy});
+  if(c.hot)xlog({learner:x.id,kind:'hot',lesson:c.n,level:c.lv,wcpm:c.hot.wcpm,acc:c.hot.acc,secs:c.hot.secs,q,find,buddy:!!c.hot.buddy});
+  if(ok){if(!x.done.includes(c.n))x.done.push(c.n);delete x.tries[c.n];x.lastDone=today()}else x.tries[c.n]=(x.tries[c.n]||0)+1;
+  c.result={ok,acc,q,find,fof,cold:c.cold,hot:c.hot}}
+
+/* ---------- offers on the learner's home ---------- */
+function offers(x){
+  if(!x.level)return '';
+  const i=XLV.indexOf(x.level),out=[];
+  if(x.level==='lupa'){const ls=data.lsess.filter(s=>s.learner===x.id&&s.kind==='lupa').slice(-2);
+    if(ls.length===2&&ls.every(s=>s.find>=Math.ceil(s.of*7/8)))out.push(`<div class="note"><b>Ready to read a story?</b> You found almost every word in your last two sessions. <span class="fil">Handa ka na bang magbasa ng kuwento?</span><div class="row" style="margin-top:8px"><button class="pri" data-a="x-place" data-v="binhi">Try the Binhi reading check</button></div></div>`)}
+  else{const cold=data.lsess.filter(s=>s.learner===x.id&&s.kind==='cold'&&s.level===x.level).slice(-3);
+    if(cold.length===3&&i<3&&cold.every(s=>s.acc>=0.95&&s.q>=2))out.push(`<div class="note"><b>Ready to move up?</b> Your last 3 first readings were 95% or better, with questions right. <span class="fil">Kaya mo na ang mas mahirap!</span><div class="row" style="margin-top:8px"><button class="pri" data-a="x-lv" data-v="${XLV[i+1]}">Move up to ${XN[XLV[i+1]]}</button></div></div>`);
+    if(cold.length===3&&i>0&&cold.every(s=>s.acc<0.9))out.push(`<div class="note"><b>Want an easier level for a while?</b> Your last 3 first readings were hard. Practicing at ${XN[XLV[i-1]]} for 4 lessons builds strength. <div class="row" style="margin-top:8px"><button data-a="x-lv" data-v="${XLV[i-1]}" data-back="1">Practice at ${XN[XLV[i-1]]}</button></div></div>`);
+    const n=xnext(x);if(n&&(x.tries[n]||0)>=3){const lower=XLV[i-1];
+      out.push(`<div class="note"><b>This story is a hard one.</b> That's okay! Reading it with someone helps a lot: ask a family member or friend to listen.${lower&&lower!=='lupa'&&xstory(n,lower)?`<div class="row" style="margin-top:8px"><button data-a="x-easy">Read the easier version of this story</button></div>`:lower==='lupa'?`<div class="row" style="margin-top:8px"><button data-a="x-easy">Practice this story's words first</button></div>`:''}</div>`)}}
+  if(x.ret&&x.level!==x.ret.lv&&xdone(x).length>=x.ret.after)out.push(`<div class="note"><b>Try ${XN[x.ret.lv]} again?</b> You've practiced 4 lessons at ${XN[x.level]}. <div class="row" style="margin-top:8px"><button class="pri" data-a="x-lv" data-v="${x.ret.lv}">Go back to ${XN[x.ret.lv]}</button></div></div>`);
+  return out.join('')}
+
+/* ---------- growth picture ---------- */
+function plant(n){const st=n===0?0:n<4?1:n<9?2:3,g='#3f9b4b',h=[102,80,56,40][st];
+  return `<svg viewBox="0 0 120 120" width="110" height="110" aria-hidden="true"><path d="M16 106h88" stroke="#8a5a2b" stroke-width="8" stroke-linecap="round"/>
+  ${st===0?'<ellipse cx="60" cy="97" rx="10" ry="7" fill="#8a5a2b"/><path d="M60 92c2-6 6-8 10-8" stroke="'+g+'" stroke-width="3" fill="none" stroke-linecap="round"/>':`<path d="M60 104V${h}" stroke="${g}" stroke-width="5" stroke-linecap="round"/>
+  <path d="M60 90c-4-10-14-14-24-12 2 10 12 14 24 12zM60 84c4-10 14-14 24-12-2 10-12 14-24 12z" fill="${g}"/>`}
+  ${st>=2?`<path d="M60 68c-4-10-14-14-24-12 2 10 12 14 24 12zM60 62c4-10 14-14 24-12-2 10-12 14-24 12z" fill="${g}"/>`:''}
+  ${st===3?`<circle cx="60" cy="34" r="16" fill="${g}"/><circle cx="52" cy="38" r="5" fill="#d62839"/><circle cx="67" cy="30" r="5" fill="#d62839"/><circle cx="64" cy="43" r="5" fill="#d62839"/>`:''}</svg>`}
+const STAGE=n=>n===0?['Seed','a seed in the soil']:n<4?['Sprout','a little sprout']:n<9?['Young plant','growing strong']:['Fruit','bearing fruit'];
+
+/* ---------- views ---------- */
+function xhome(){
+  return `${modeTabs('x')}
+  <h2 style="font-size:34px;margin-top:14px">Who is reading today?</h2>
+  <p class="muted">Each learner has their own path. <span class="fil">Sino ang magbabasa ngayon?</span></p>
+  <div class="kids">${data.learners.map(x=>`<button class="card who" data-a="x-me" data-id="${x.id}"><span class="pic">${pic(x.pic,44)}</span><span><b>${esc(x.name)}</b><span class="muted">${x.level?XN[x.level]+(x.adult?'':' · '+XG[x.level]):'New: start with placement'}</span></span></button>`).join('')}</div>
+  <div class="row" style="margin-top:16px"><button class="pri" data-a="x-new">+ Add a learner</button></div>
+  <p class="muted" style="margin-top:22px">Learner records stay on this phone and are included in the backup file on the Reading groups page.</p>`}
+function modeTabs(on){return `<div class="seg" role="tablist"><button class="${on==='g'?'on':''}" data-a="home">Reading groups</button><button class="${on==='x'?'on':''}" data-a="x-home">Self-learners</button></div>`}
+function xnew(){const p=V.np||PICK[0];
+  return `<button class="ghost" data-a="x-home">← Learners</button>
+  <h2 style="font-size:32px;margin:16px 0 8px">New learner</h2>
+  <form id="xnew" class="card" style="max-width:560px">
+  <label for="xn" style="font-weight:700">Name or nickname</label><input id="xn" maxlength="30" autocomplete="off" style="margin:6px 0 14px">
+  <b>Pick your picture</b> <span class="fil">Pumili ng larawan</span>
+  <div class="pics">${PICK.map(k=>`<button type="button" class="${k===p?'on':''}" data-a="x-pic" data-v="${k}" aria-label="${k}">${pic(k,36)}</button>`).join('')}</div>
+  <label class="row" style="gap:8px;margin:14px 0"><input type="checkbox" id="xa" style="width:24px;min-height:24px"> This learner is a teen or adult (plain look, no cartoon rewards)</label>
+  <button class="pri" style="width:100%">Create and start</button></form>`}
+function xme(){
+  const x=xr();if(!x)return xhome();
+  const n=x.level?xnext(x):null,cnt=x.done.length+(x.level==='lupa'?x.lupaDone.length:0),due=dueWords(x).length;
+  const doneToday=x.lastDone===today()&&!x.cur;
+  const best=data.lsess.filter(s=>s.learner===x.id&&s.kind==='cold'&&s.level===x.level).reduce((m,s)=>Math.max(m,s.wcpm),0);
+  const lbl=!x.level?'Start: find my level':x.cur?(x.cur.review?'Continue review':`Continue: ${esc(L[x.cur.n-1].t)}`):!n?'Review words':doneToday?'Review words':`Lesson ${n}: ${esc(L[n-1].t)}`;
+  const sub=!x.level?'A short reading check, about 5 minutes':x.cur?'Pick up where you stopped':!n?'New stories are coming soon':doneToday?`Today's lesson is done. Galing!`:x.level==='lupa'?'Words first: listen, find and say':`${(x.tries[n]||0)?'Try again: you can do it!':'About 15 minutes'}`;
+  const total=xlessons(x.level||'binhi').length;
+  return `<button class="ghost" data-a="x-home">← Learners</button>
+  <div class="row" style="margin:16px 0 6px;gap:14px"><span class="pic big">${pic(x.pic,56)}</span><div><h2 style="font-size:34px">Hi, ${esc(x.name)}!</h2>
+  <p class="muted" style="margin:2px 0 0">${x.level?`${XN[x.level]}${x.adult?'':' · '+XG[x.level]}`:'Let’s find your starting level.'}</p></div></div>
+  ${offers(x)}
+  <button class="pri next" data-a="x-next"><span>${lbl}</span><small>${sub}</small><b aria-hidden="true">Next →</b></button>
+  ${doneToday&&n?`<p style="margin:8px 0 0"><button class="link" data-a="x-go">Keep going: start Lesson ${n} now</button></p>`:''}
+  ${due&&!x.cur&&!doneToday&&x.level?`<p style="margin:8px 0 0"><button class="link" data-a="x-rev">Practice ${due} review word${due===1?'':'s'} first</button></p>`:''}
+  ${x.level?`<div class="big" style="margin-top:20px">
+   ${x.adult?`<div><b>${cnt}</b>lessons mastered<div class="pbar"><i style="width:${Math.min(100,cnt/Math.max(1,total)*100)}%"></i></div></div>`:`<div class="plant">${plant(cnt)}<span><b style="font-size:30px">${STAGE(cnt)[0]}</b>${cnt} lesson${cnt===1?'':'s'} mastered: your plant is ${STAGE(cnt)[1]}</span></div>`}
+   <div><b>${streak(x)}</b>day${streak(x)===1?'':'s'} in a row</div>
+   ${x.level!=='lupa'?`<div><b>${best||'–'}</b>best first reading (words correct per minute)</div>`:''}</div>`:''}
+  ${xhistory(x)}
+  <details class="card" style="margin-top:18px"><summary style="cursor:pointer;font-weight:700">Settings for ${esc(x.name)}</summary>
+   <div class="row" style="margin-top:12px"><button data-a="x-place">Retake the placement check</button>
+   <button data-a="x-adult">${x.adult?'Use the colourful look':'Use the plain adult look'}</button>
+   ${x.cur?`<button data-a="x-drop">Stop the unfinished lesson</button>`:''}</div>
+   <p class="muted" style="margin:12px 0 6px">Change level by hand</p><div class="seg">${XLV.map(k=>`<button class="${x.level===k?'on':''}" data-a="x-lv" data-v="${k}">${XN[k]}</button>`).join('')}</div>
+   <p style="margin-top:18px"><button class="ghost" data-a="x-rm">${V.ask==='xrm'?'Tap again to remove '+esc(x.name)+' and all their readings':'Remove this learner'}</button></p></details>`}
+function xhistory(x){const ss=data.lsess.filter(s=>s.learner===x.id).slice(-8).reverse();if(!ss.length)return '';
+  return `<div class="card" style="margin-top:14px"><b>Recent readings</b><div class="scroll"><table style="margin-top:6px"><tbody>${ss.map(s=>`<tr><td class="muted">${s.date.slice(5)}</td><td>${s.kind==='place'?'Placement: '+XN[s.level]:s.kind==='lupa'?'Words: Lesson '+s.lesson:'Lesson '+s.lesson+' ('+(s.kind==='cold'?'first read':'last read')+')'}</td><td class="n">${s.wcpm==null?s.find+'/'+s.of+' found':s.wcpm+' wcpm'}</td><td class="n">${s.acc!=null?Math.round(s.acc*100)+'%':''}</td><td class="n">${s.q!=null?s.q+'/3':''}</td></tr>`).join('')}</tbody></table></div></div>`}
+
+/* shared pieces */
+function xstoryHTML(s,mode,err,hl){return `<div class="story xs">${s.w.map((w,i)=>`<span class="w${err&&err.has(i)?' e':''}${hl&&i>=hl[0]&&i<=hl[1]?' hl':''}" data-x="${i}" data-m="${mode}">${esc(w)}</span>`).join(' ')}</div>`}
+function stepHead(x,title,en,fil){const c=x.cur,shown=c.steps.filter(s=>s!=='done'),k=shown.indexOf(xstep(x));
+  return `<div class="row" style="justify-content:space-between"><button class="ghost" data-a="x-exit">← Stop for now</button><span class="muted">${c.review?'Review':c.lupa?'Words first':`Lesson ${c.n}${c.lv!==x.level?' · '+XN[c.lv]:''}`}</span></div>
+  <div class="dots" aria-label="Step ${k+1} of ${shown.length}">${shown.map((s,i)=>`<i class="${i<k?'d':i===k?'c':''}"></i>`).join('')}</div>
+  <div class="row" style="gap:10px;margin:6px 0 2px"><h2 style="font-size:30px;flex:1">${title}</h2>${helpBtn(en,fil)}</div>
+  <p class="muted" style="margin:0 0 12px">${esc(en)}${fil?`<span class="fil">${esc(fil)}</span>`:''}</p>`}
+function xtimer(s,kind){const r=V.xrun||(V.xrun={state:'ready',t0:0,el:0,err:new Set(),buddy:false});
+  const secs=r.state==='on'?(performance.now()-r.t0)/1000:r.el;
+  return `<div class="timer"><span class="clock" id="xclk">${Math.floor(secs)}</span><span class="muted" style="flex:1">seconds</span>
+  ${r.state==='ready'?`<button class="pri" data-a="x-tgo">Start</button>`:r.state==='on'?`<button class="pri" data-a="x-tstop">Done</button>`:`<button class="pri" data-a="x-tnext">Next</button>`}</div>
+  ${r.state==='ready'?`<div class="note">Press <b>Start</b>, then read the whole story out loud. Press <b>Done</b> at the last word. <span class="fil">Basahin nang malakas mula umpisa hanggang dulo.</span></div>`:''}
+  ${r.state==='on'?`<p class="muted">Reading… press Done when you finish the last word.</p>`:''}
+  ${r.state==='done'?`<div class="note"><b>Tap any words you could not read.</b> Tap again to undo. <span class="fil">I-tap ang words na hindi mo nabasa.</span>
+   <label class="row" style="gap:8px;margin-top:8px"><input type="checkbox" id="xbud" ${r.buddy?'checked':''} style="width:24px;min-height:24px"> Someone listened and marked these for me <span class="fil">(may kasamang nakinig)</span></label></div>`:''}
+  ${xstoryHTML(s,r.state==='done'?'err':'none',r.err)}
+  ${r.state==='done'?`<p class="muted">${s.w.length} words · ${r.err.size} not read</p>`:''}`}
+function xfind(R,title,x,en,fil){const r=R.r[R.i];
+  if(!r)return `${stepHead(x,title,en,fil)}<p>All done!</p><button class="pri wide" data-a="x-step">Next</button>`;
+  return `${stepHead(x,title,en,fil)}
+  <p class="muted">Word ${R.i+1} of ${R.r.length}</p>
+  <button class="ghost" data-a="x-say" data-v="${esc(r.t)}" style="font-size:20px">🔊 Hear it again</button>
+  <div class="choices">${r.ch.map(w=>`<button class="${r.a==null?'':w===r.t?'y':w===r.a?'n':''}" data-a="x-pickw" data-v="${esc(w)}" ${r.a!=null?'disabled':''}>${esc(form(w))}</button>`).join('')}</div>
+  ${r.a!=null?`<div class="note">${r.a===r.t?'<b>Tama!</b> That’s right.':`<b>Not yet.</b> The word was <b>${esc(form(r.t))}</b>. It will come back for practice.`}</div><button class="pri wide" data-a="x-fnext">Next</button>`:''}`}
+
+function xsess(){
+  const x=xr();if(!x||!x.cur)return xme();const c=x.cur,st=xstep(x),s=c.review?null:xstory(c.n,c.lv);
+  if(st==='warm')return xfind(c.warm,'Warm-up',x,'Listen to the word, then tap it.','Pakinggan ang salita, tapos i-tap ito.');
+  if(st==='cold')return `${stepHead(x,'First reading','Read this new story out loud once, the best you can.','Basahin ang bagong kuwento nang malakas.')}${xtimer(s,'cold')}`;
+  if(st==='hot')return `${stepHead(x,'Last reading','Read the story once more. See how much you have grown!','Basahin muli. Tingnan kung gaano ka na kabilis!')}${xtimer(s,'hot')}`;
+  if(st==='words')return `${stepHead(x,'Words to know','Tap each word to hear it.','I-tap ang bawat salita para marinig.')}
+   <div class="vocab big3">${s.v.map(([e,f])=>`<button data-a="x-say" data-v="${esc(e)}"><b>${esc(e)}</b><small>${esc(f)}</small></button>`).join('')}</div>
+   <button class="pri wide" data-a="x-step">Next</button>`;
+  if(st==='listen'){const p=V.xplay;return `${stepHead(x,'Listen','Listen to the story. Follow each line with your finger.','Makinig at sundan ng daliri ang bawat linya.')}
+   <div class="row"><button class="pri" data-a="x-play">${p?'⏸ Stop':'▶ Play the story'}</button></div>
+   ${xstoryHTML(s,'none',null,null)}<button class="pri wide" data-a="x-step">Next</button>`}
+  if(st==='practice')return `${stepHead(x,'Practice','Read the story out loud two times. Tap a word you don’t know to hear it.','Basahin nang dalawang beses. I-tap ang salitang hindi mo alam.')}
+   ${xstoryHTML(s,'say')}<div class="row"><button data-a="x-pr">I read it (${c.pr}/2)</button><button class="pri" data-a="x-step" ${c.pr<1?'disabled':''}>Next</button></div>`;
+  if(st==='echo'){const se=sentences(s.w),k=Math.min(c.echo,se.length-1);
+   return `${stepHead(x,'Say it with me','Listen to one line, then say it out loud.','Pakinggan ang isang linya, tapos sabihin ito nang malakas.')}
+   <p class="muted">Line ${k+1} of ${se.length}</p><div class="row"><button data-a="x-line">🔊 Hear this line</button></div>
+   ${xstoryHTML(s,'say',null,se[k])}
+   <div class="row">${k<se.length-1?`<button class="pri" data-a="x-echo">I said it. Next line</button>`:`<button class="pri" data-a="x-step">I said it. Next</button>`}</div>`}
+  if(st==='quiz'){const all=c.q.every(z=>z.a!=null);
+   return `${stepHead(x,'Questions','Tap the best answer. Try not to look back at the story.','I-tap ang pinakamagandang sagot.')}
+   ${s.q.map(([qq],i)=>{const z=c.q[i];return `<div class="mcq"><p>${i+1}. ${esc(qq)} ${canSpeak()?`<button class="ghost spk" data-a="x-say" data-v="${esc(qq)}" aria-label="Hear the question">🔊</button>`:''}</p>
+     <div class="choices col">${z.o.map(([t,ok],j)=>`<button class="${z.a==null?'':ok?'y':z.a===j?'n':''}" data-a="x-ans" data-i="${i}" data-v="${j}" ${z.a!=null?'disabled':''}>${esc(t)}</button>`).join('')}</div>
+     ${z.a!=null&&!z.o[z.a][1]?`<p class="muted">The best answer is: <b>${esc(z.o.find(o=>o[1])[0])}</b></p>`:''}</div>`}).join('')}
+   <button class="pri wide" data-a="x-step" ${all?'':'disabled'}>Next</button>`}
+  if(st==='find')return xfind(c.find,'Find it',x,'Listen to the word, then tap it.','Pakinggan ang salita, tapos i-tap ito.');
+  if(st==='talk')return `${stepHead(x,'Talk about it','Think about this, or talk about it with someone at home.','Pag-isipan ito, o pag-usapan kasama ang pamilya.')}
+   <div class="card" style="font-size:22px">${esc(s.k)}</div><button class="pri wide" data-a="x-step" style="margin-top:14px">Finish</button>`;
+  return xresult(x)}
+function xresult(x){const c=x.cur,R=c.result||{};
+  if(R.review)return `<h2 style="font-size:34px">Review done!</h2><div class="big"><div><b>${R.right}/${R.of}</b>words found</div></div><button class="pri wide" data-a="x-fin">Back to my page</button>`;
+  if(R.lupa)return `<h2 style="font-size:34px">${R.ok?'Galing!':'Good work!'}</h2><div class="big"><div><b>${R.find}/${R.fof}</b>words found</div></div>
+   <div class="note">${R.ok?'You know this week’s words. Next time: a new story’s words.':'Next time we’ll practice these words again. Every try makes you stronger.'}</div><button class="pri wide" data-a="x-fin">Back to my page</button>`;
+  const jump=R.cold&&R.hot?R.hot.wcpm-R.cold.wcpm:null;
+  return `<h2 style="font-size:34px">${R.ok?(x.adult?'Lesson mastered':'Galing! Lesson mastered!'):'Good work! Let’s try again next time.'}</h2>
+  <div class="big">${R.cold?`<div><b>${R.cold.wcpm}</b>first reading (words correct per minute)</div>`:''}${R.hot?`<div><b>${R.hot.wcpm}</b>last reading</div>`:''}
+  <div><b>${Math.round(R.acc*100)}%</b>words read</div><div><b>${R.q}/3</b>questions</div>${R.fof&&canSpeak()?`<div><b>${R.find}/${R.fof}</b>words found</div>`:''}</div>
+  ${jump!=null?`<p style="font-size:20px">${jump>0?`▲ ${jump} more words per minute than your first reading! <span class="fil">Mas mabilis ka na!</span>`:'You practiced hard today. Speed will come!'}</p>`:''}
+  <div class="note">${R.ok?(c.easier?'You mastered the easier version, so this lesson counts as done.':'The next lesson opens tomorrow. Come back and read again!'):`To master a lesson: read ${R.acc<0.9?'<b>at least 9 of every 10 words</b>':'9 of every 10 words'}, get ${R.q<2?'<b>2 of 3 questions</b>':'2 of 3 questions'}${canSpeak()?`, and find ${R.find<3?'<b>3 of 4 words</b>':'3 of 4 words'}`:''}. Next time you’ll start from Listen.`}</div>
+  <button class="pri wide" data-a="x-fin">Back to my page</button>`}
+
+function xplace(){
+  const x=xr(),P=V.pl;if(!x||!P)return xme();
+  const head=(t,en,fil)=>`<div class="row" style="justify-content:space-between"><button class="ghost" data-a="x-me" data-id="${x.id}">← Stop</button><span class="muted">Placement check</span></div>
+   <div class="row" style="gap:10px;margin:10px 0 2px"><h2 style="font-size:30px;flex:1">${t}</h2>${helpBtn(en,fil)}</div><p class="muted" style="margin:0 0 12px">${esc(en)}<span class="fil">${esc(fil)}</span></p>`;
+  if(P.step==='words'){const r=P.r[P.i];
+    return `${head('Find the word','Listen to the word, then tap it.','Pakinggan ang salita, tapos i-tap ito.')}
+    <p class="muted">Word ${P.i+1} of ${P.r.length}</p><button class="ghost" data-a="x-say" data-v="${r.t}" style="font-size:20px">🔊 Hear it again</button>
+    <div class="choices">${r.ch.map(w=>`<button data-a="x-pw" data-v="${w}">${esc(form(w))}</button>`).join('')}</div>`}
+  const s=CK.P[P.lv];
+  if(P.step==='read')return `${head(`Read: ${esc(s.t)}`,'Read this story out loud once, the best you can.','Basahin ang kuwento nang malakas.')}${xtimer(s,'place')}`;
+  if(P.step==='quiz'){const all=P.q.every(z=>z.a!=null);
+    return `${head('Questions','Tap the best answer.','I-tap ang pinakamagandang sagot.')}
+    ${s.q.map(([qq],i)=>{const z=P.q[i];return `<div class="mcq"><p>${i+1}. ${esc(qq)} ${canSpeak()?`<button class="ghost spk" data-a="x-say" data-v="${esc(qq)}" aria-label="Hear the question">🔊</button>`:''}</p>
+      <div class="choices col">${z.o.map(([t],j)=>`<button class="${z.a===j?'sel':''}" data-a="x-pans" data-i="${i}" data-v="${j}">${esc(t)}</button>`).join('')}</div></div>`}).join('')}
+    <button class="pri wide" data-a="x-pdone" ${all?'':'disabled'}>Next</button>`}
+  return xme()}
+function placeEnd(x,lv){const P=V.pl;x.level=lv;x.cur=null;
+  if(lv==='lupa')toast('Let’s start with words!');else toast('Your level: '+XN[lv]);
+  save();V.pl=null;go('xme')}
+
+/* ---------- learner actions ---------- */
+function xAct(a,b){
+  const v=b.dataset.v,x=xr();
+  if(a==='x-home'){try{speechSynthesis.cancel()}catch(e){}go('xhome');return}
+  if(a==='x-new'){V.np=PICK[Math.floor(Math.random()*PICK.length)];go('xnew');return}
+  if(a==='x-pic'){V.np=v;document.querySelectorAll('.pics button').forEach(e=>e.classList.toggle('on',e.dataset.v===v));return}
+  if(a==='x-me'){try{speechSynthesis.cancel()}catch(e){}V.pl=null;go('xme',{lr:b.dataset.id||V.lr});return}
+  if(a==='x-help'){const fil=b.dataset.fil;if(fil&&hasFil())xsay(fil,{lang:'fil-PH',rate:0.9});else xsay(b.dataset.en,{rate:0.9});return}
+  if(a==='x-say'){xsay(v,{rate:0.7});return}
+  if(!x)return;
+  if(a==='x-next'){if(!x.level)return startPlace(x);if(x.cur){go('xsess');autoSay(x);return}
+    const n=xnext(x);if(!n||x.lastDone===today()){if(dueWords(x).length)startReview(x);else toast(n?'Today’s lesson is done. See you tomorrow!':'New stories are coming soon!');return}
+    startLesson(x);autoSay(x);return}
+  if(a==='x-go'){startLesson(x);autoSay(x);return}
+  if(a==='x-rev'){startReview(x);autoSay(x);return}
+  if(a==='x-easy'){const n=xnext(x),i=XLV.indexOf(x.level),lower=XLV[i-1];startLesson(x,{n,lv:lower,easier:lower!=='lupa'});return}
+  if(a==='x-place'){startPlace(x,v||null);return}
+  if(a==='x-lv'){if(b.dataset.back)x.ret={lv:x.level,after:xdone(Object.assign({},x,{level:v})).length+4};else if(x.ret&&v===x.ret.lv)x.ret=null;
+    x.level=v;x.cur=null;save();toast(x.name+' now reads at '+XN[v]);render();return}
+  if(a==='x-adult'){x.adult=!x.adult;save();render();return}
+  if(a==='x-drop'){x.cur=null;save();render();return}
+  if(a==='x-rm'){if(V.ask==='xrm'){data.lsess=data.lsess.filter(s=>s.learner!==x.id);data.learners=data.learners.filter(l=>l.id!==x.id);save();go('xhome')}else{V.ask='xrm';render()}return}
+  if(a==='x-exit'){try{speechSynthesis.cancel()}catch(e){}V.xplay=false;save();go('xme');return}
+  if(a==='x-fin'){x.cur=null;save();go('xme');return}
+  if(a==='x-step'){nextStep(x);return}
+  /* timer, shared by placement and sessions */
+  if(a==='x-tgo'){const r=V.xrun;r.state='on';r.t0=performance.now();clearInterval(xAct.h);xAct.h=setInterval(()=>{const e=$('xclk');if(!V.xrun||V.xrun.state!=='on'){clearInterval(xAct.h);return}if(e)e.textContent=Math.floor((performance.now()-V.xrun.t0)/1000)},250);render();return}
+  if(a==='x-tstop'){const r=V.xrun;r.el=(performance.now()-r.t0)/1000;r.state='done';clearInterval(xAct.h);render();return}
+  if(a==='x-tnext'){const r=V.xrun,P=V.view==='xplace'?V.pl:null,s=P?CK.P[P.lv]:xstory(x.cur.n,x.cur.lv),N=s.w.length,secs=Math.max(1,Math.round(r.el)),e=r.err.size;
+    const res={wcpm:Math.round((N-e)/secs*60),acc:(N-e)/N,secs,errors:e,buddy:r.buddy};
+    if(r.el<N/8){toast('That was very fast. Please read every word out loud, then press Done.');r.state='ready';r.err.clear();render();return}
+    r.err.forEach(i=>hard(x,s.w[i]));
+    if(P){P.read=res;P.step='quiz';P.q=s.mc.map(c=>({o:shuffle(c.map((t,i)=>[t,i===0])),a:null}));V.xrun=null;save();render();window.scrollTo(0,0);return}
+    const st=xstep(x);x.cur[st]=res;nextStep(x);return}
+  /* placement */
+  if(a==='x-pw'){const P=V.pl,r=P.r[P.i];r.a=v;if(v===r.t)P.right++;P.i++;
+    if(P.i>=P.r.length){if(P.right<4){xlog({learner:x.id,kind:'place',level:'lupa',find:P.right,of:P.r.length});return placeEnd(x,'lupa')}P.step='read';P.lv='binhi';V.xrun=null;render();return}
+    render();setTimeout(()=>{const r=V.pl&&V.pl.r&&V.pl.r[V.pl.i];if(r)xsay(r.t,{rate:0.7})},200);return}
+  if(a==='x-pans'){V.pl.q[+b.dataset.i].a=+v;render();return}
+  if(a==='x-pdone'){const P=V.pl,q=P.q.filter(z=>z.o[z.a][1]).length,ok=P.read.acc>=0.9&&q>=2;
+    xlog({learner:x.id,kind:'place',level:P.lv,wcpm:P.read.wcpm,acc:P.read.acc,secs:P.read.secs,q,buddy:!!P.read.buddy});
+    if(ok){P.passed=P.lv;const nx=XLV[XLV.indexOf(P.lv)+1];if(nx&&CK.P[nx]){P.lv=nx;P.step='read';V.xrun=null;toast('Great! Let’s try the next story.');render();window.scrollTo(0,0);return}}
+    return placeEnd(x,P.passed||'lupa')}
+  /* session steps */
+  const c=x.cur;if(!c)return;
+  if(a==='x-pickw'){const R=xstep(x)==='warm'?c.warm:c.find,r=R.r[R.i];if(r.a!=null)return;r.a=v;
+    if(v===r.t){if(xstep(x)==='warm'||x.words[r.t])known(x,r.t)}else hard(x,r.t);save();render();return}
+  if(a==='x-fnext'){const R=xstep(x)==='warm'?c.warm:c.find;R.i++;if(R.i>=R.r.length){nextStep(x);return}save();render();autoSay(x);return}
+  if(a==='x-ans'){const z=c.q[+b.dataset.i];if(z.a!=null)return;z.a=+v;save();render();return}
+  if(a==='x-pr'){c.pr=Math.min(2,c.pr+1);save();render();return}
+  if(a==='x-echo'){c.echo++;save();render();lineSay(x);return}
+  if(a==='x-line'){lineSay(x);return}
+  if(a==='x-play'){if(V.xplay){V.xplay=false;try{speechSynthesis.cancel()}catch(e){}hl(null);render();return}V.xplay=true;render();playStory(xstory(c.n,c.lv));return}
+}
+function hl(r){document.querySelectorAll('.story.xs .w').forEach(e=>{const i=+e.dataset.x;e.classList.toggle('hl',!!r&&i>=r[0]&&i<=r[1]);e.classList.remove('cur')})}
+function playStory(s){const se=sentences(s.w);let k=0;const tok=(playStory.tok=(playStory.tok||0)+1);
+  const nx=()=>{if(tok!==playStory.tok||!V.xplay)return;if(k>=se.length){V.xplay=false;hl(null);render();return}
+    const [a,b]=se[k],txt=s.w.slice(a,b+1).join(' '),starts=[];let p=0;s.w.slice(a,b+1).forEach(w=>{starts.push(p);p+=w.length+1});hl(se[k]);
+    xsay(txt,{rate:0.8,onboundary:e=>{if(e.name&&e.name!=='word')return;let j=starts.length-1;while(j>0&&starts[j]>e.charIndex)j--;
+      document.querySelectorAll('.story.xs .w').forEach(el=>el.classList.toggle('cur',+el.dataset.x===a+j))},onend:()=>{k++;setTimeout(nx,150)}})};
+  nx()}
+function lineSay(x){const c=x.cur,s=xstory(c.n,c.lv),se=sentences(s.w),k=Math.min(c.echo,se.length-1);xsay(s.w.slice(se[k][0],se[k][1]+1).join(' '),{rate:0.75})}
+
+render();
+}
+
+</script>
+</body>
+</html>
