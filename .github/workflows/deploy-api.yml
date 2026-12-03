@@ -40,3 +40,13 @@ jobs:
         env:
           DUNONG_ADMIN_KEY: ${{ secrets.DUNONG_ADMIN_KEY }}
         run: printf '%s' "$DUNONG_ADMIN_KEY" | npx wrangler secret put ADMIN_KEY
+      - name: Check it works (read-only)
+        env:
+          DUNONG_ADMIN_KEY: ${{ secrets.DUNONG_ADMIN_KEY }}
+        run: |
+          sleep 10
+          curl -fsS https://api.dunong.org/v1 | grep -q '"ok":true'
+          code=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $DUNONG_ADMIN_KEY" https://api.dunong.org/v1/admin/orgs)
+          echo "admin list: $code"; test "$code" = 200
+          curl -sS -o /dev/null -D - -X OPTIONS -H 'Origin: https://basa.dunong.org' https://api.dunong.org/v1/join | grep -qi 'access-control-allow-origin: https://basa.dunong.org'
+          echo "All checks passed"
