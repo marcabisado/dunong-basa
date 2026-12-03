@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dunong Basa</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#ffc626">
+<meta name="theme-color" content="#63cccb">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,18 +14,20 @@
 /* VOICE: warm, encouraging, made for a tutor and a child sharing one phone.
    IDEA: a Sunday-school reading card: one big story card, tap words like a pointer finger.
    PICTURE: the story card itself, big Andika text, with a simple emblem per Bible story.
-   COLOUR and TYPE: jeepney yellow band, plum ink, jeepney red accent; Baloo 2 titles, Andika (built for beginning readers) for text.
+   COLOUR and TYPE: aqua band (#63cccb), deep-teal ink and buttons, coral accent (red kept only for reading errors); Baloo 2 titles, Andika (built for beginning readers) for text.
    LAYOUT: one column, controls at thumb height, stacks naturally on phones. */
 :root{color-scheme:light;
---bg:#ffffff;--ink:#241b2f;--soft:#6b5f78;
---band:#ffc626;--bandink:#241b2f;
---red:#d62839;--blue:#2a6fd1;--org:#d96a00;
---card:#fff9e8;--line:#eadfc4;--err:#ffe1e4;--ok:#e3f4e1}
+--bg:#ffffff;--ink:#153235;--soft:#557378;
+--band:#63cccb;--bandink:#0d2e30;
+--pri:#0b6e6c;--prink:#ffffff;--coral:#e4603f;
+--red:#c8323f;--blue:#2b6cb0;--org:#c96400;
+--card:#effaf9;--line:#c9e9e8;--err:#ffe1e4;--ok:#e3f4e1;--hl:#d6f3f2}
 @supports (color:light-dark(#000,#fff)){:root{color-scheme:light dark;
---bg:light-dark(#ffffff,#16121c);--ink:light-dark(#241b2f,#f3eef8);--soft:light-dark(#6b5f78,#b9aec6);
---band:light-dark(#ffc626,#3d3008);--bandink:light-dark(#241b2f,#ffe08a);
---red:light-dark(#d62839,#ff5a68);--blue:light-dark(#2a6fd1,#7fb0ff);--org:light-dark(#d96a00,#ffab4d);
---card:light-dark(#fff9e8,#221b2b);--line:light-dark(#eadfc4,#3a3046);--err:light-dark(#ffe1e4,#5a1f27);--ok:light-dark(#e3f4e1,#1f3b22)}}
+--bg:light-dark(#ffffff,#0f1a1b);--ink:light-dark(#153235,#e5f5f4);--soft:light-dark(#557378,#9fbcbe);
+--band:light-dark(#63cccb,#1b4a49);--bandink:light-dark(#0d2e30,#c4f1f0);
+--pri:light-dark(#0b6e6c,#63cccb);--prink:light-dark(#ffffff,#062424);--coral:light-dark(#e4603f,#ff9478);
+--red:light-dark(#c8323f,#ff5a68);--blue:light-dark(#2b6cb0,#7fb0ff);--org:light-dark(#c96400,#ffab4d);
+--card:light-dark(#effaf9,#142526);--line:light-dark(#c9e9e8,#28403f);--err:light-dark(#ffe1e4,#5a1f27);--ok:light-dark(#e3f4e1,#1f3b22);--hl:light-dark(#d6f3f2,#1b4a49)}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Andika,system-ui,sans-serif;overflow-x:clip}
@@ -33,9 +35,10 @@ h1,h2,h3{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.05;margin:0;te
 header{background:var(--band);color:var(--bandink);padding:18px max(5vw,16px) 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 header h1{font-size:30px;font-weight:800}header p{margin:0;font-size:15px;opacity:.85}
 header .sp{flex:1}
+header #back{border-color:currentColor;color:inherit;min-height:40px;padding:6px 12px;font-weight:700}
 main{max-width:880px;margin:0 auto;padding:22px max(4vw,14px) 60px}
 button{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:2px solid var(--ink);background:transparent;color:var(--ink);padding:8px 16px;cursor:pointer}
-button.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+button.pri{background:var(--pri);border-color:var(--pri);color:var(--prink);font-weight:700}
 button.ghost{border-color:var(--line)}
 button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 button[disabled]{opacity:.45;cursor:default}
@@ -47,7 +50,7 @@ input,textarea{font:inherit;font-size:16px;min-height:44px;border:2px solid var(
 .kid h3{font-size:24px;margin-bottom:4px}
 .levels{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));margin:16px 0}
 .lv{display:flex;gap:14px;align-items:center;text-align:left;border:2px solid var(--line);background:var(--card);border-radius:18px;padding:14px;min-height:96px}
-.lv svg{flex:none;width:54px;height:54px;color:var(--red)}
+.lv svg{flex:none;width:54px;height:54px;color:var(--coral)}
 .lv b{font-family:"Baloo 2";font-size:20px;display:block;line-height:1.1}
 .seg{display:inline-flex;border:2px solid var(--ink);border-radius:12px;overflow:hidden}
 .seg button{border:0;border-radius:0;min-width:84px}.seg button.on{background:var(--ink);color:var(--bg)}
@@ -59,7 +62,7 @@ input,textarea{font:inherit;font-size:16px;min-height:44px;border:2px solid var(
 .w.hl{background:var(--band);color:var(--bandink)}
 .timer{display:flex;align-items:center;gap:14px;position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2;border-bottom:2px solid var(--line)}
 .clock{font-family:"Baloo 2",system-ui,sans-serif;font-size:44px;font-weight:800;min-width:2.4em;font-variant-numeric:tabular-nums}
-.bar{flex:1;height:14px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--red);transition:width .2s linear}
+.bar{flex:1;height:14px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--pri);transition:width .2s linear}
 .vocab{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
 .vocab button{border-color:var(--line);background:var(--card);text-align:left}
 .vocab small{display:block;color:var(--soft);font-style:italic}
@@ -83,11 +86,11 @@ button.link{border:0;padding:0;min-height:0;text-align:left;text-decoration:unde
 .fil{display:block;font-style:italic;color:var(--soft);font-size:15px}
 button.who{display:flex;gap:14px;align-items:center;text-align:left;width:100%;border:2px solid var(--line)}
 .who b{display:block;font-size:22px;font-family:"Baloo 2",system-ui,sans-serif}.who .muted{display:block}
-.pic{color:var(--red);display:inline-flex;flex:none}
-.pics{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.pics button{color:var(--red);border-color:var(--line);padding:6px 10px}.pics button.on{border-color:var(--red);background:var(--card);outline:3px solid var(--band)}
+.pic{color:var(--coral);display:inline-flex;flex:none}
+.pics{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.pics button{color:var(--coral);border-color:var(--line);padding:6px 10px}.pics button.on{border-color:var(--pri);background:var(--card);outline:3px solid var(--band)}
 button.next{width:100%;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:12px;text-align:left;padding:18px 20px;margin-top:14px;border-radius:18px}
 button.next span{font-size:24px;font-family:"Baloo 2",system-ui,sans-serif;line-height:1.15}button.next small{grid-row:2;font-weight:400;opacity:.92;font-size:15px}button.next b{grid-row:1/3;grid-column:2;font-size:20px;white-space:nowrap}
-.dots{display:flex;gap:6px;margin:14px 0 4px}.dots i{flex:1;height:8px;border-radius:4px;background:var(--line)}.dots i.d{background:var(--blue)}.dots i.c{background:var(--red)}
+.dots{display:flex;gap:6px;margin:14px 0 4px}.dots i{flex:1;height:8px;border-radius:4px;background:var(--line)}.dots i.d{background:var(--blue)}.dots i.c{background:var(--coral)}
 .choices{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}
 .choices button{flex:1 1 28%;font-size:clamp(22px,6.5vw,28px);min-height:72px;border-color:var(--line);background:var(--card);padding:8px 12px}
 .choices.col{flex-direction:column;margin:8px 0}.choices.col button{flex:none}.choices.col button{font-size:18px;min-height:52px;text-align:left}
@@ -95,7 +98,7 @@ button.next span{font-size:24px;font-family:"Baloo 2",system-ui,sans-serif;line-
 .choices button[disabled]{opacity:1;cursor:default}
 .mcq{padding:8px 0;border-bottom:2px solid var(--line)}.mcq p{font-size:19px;margin:6px 0}
 button.wide{width:100%;font-size:19px;margin-top:12px}
-.story.xs .w.hl{background:#fff0b8;background:light-dark(#fff0b8,#4a3b0a)}.story.xs .w.cur{text-decoration:underline 3px var(--red);text-underline-offset:4px}
+.story.xs .w.hl{background:var(--hl)}.story.xs .w.cur{text-decoration:underline 3px var(--coral);text-underline-offset:4px}
 .vocab.big3 button{font-size:22px;padding:12px 18px}
 button.spk{min-width:48px;font-size:20px;padding:4px 10px}
 .plant{display:flex;align-items:center;gap:10px;grid-column:span 2}.plant span{font-size:15px}
@@ -108,6 +111,7 @@ details summary{min-height:32px}
 </head>
 <body>
 <header>
+  <button id="back" hidden aria-label="Back">← Back</button>
   <svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 10c7-2 13-1 18 3 5-4 11-5 18-3v28c-7-2-13-1-18 3-5-4-11-5-18-3z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M24 13v28" stroke="currentColor" stroke-width="3"/></svg>
   <div><h1>Bilis at Galing sa Pagbasa</h1><p>Dunong Basa · Bible stories for reading fluency</p></div>
   <span class="sp"></span><span class="muted" id="sync" style="color:inherit"></span><button id="inst" hidden style="border-color:currentColor;color:inherit">Install app</button>
@@ -132,6 +136,7 @@ const MAP={1:[24,'binhi'],2:[46,'binhi'],3:[3,'usbong'],4:[32,'usbong'],5:[41,'u
 S.forEach(s=>{s.w=s.x.split(/\s+/);[s.n,s.lv]=MAP[s.l]});
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id), app=$('app');
+$('back').addEventListener('click',()=>{if(history.state&&history.state.d>0)history.back();else goBack()});
 const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)};
 const today=()=>new Date().toISOString().slice(0,10);
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -249,7 +254,23 @@ function goals(c){
 const ST={best:['Best goal reached','done'],pass:['On track','open'],support:['Needs support','locked'],base:['Baseline set','open'],hard:['Level may be too hard','locked']};
 
 /* ---------- app state ---------- */
-const go=(view,extra)=>{V=Object.assign({},V,{view,ask:null},extra||{});render();window.scrollTo(0,0)};
+/* back navigation: every screen change is a step the phone's back button (or the Back button in the header) can undo */
+const HS=[], FLOW=['read','questions','result'];
+const sameScreen=(a,b)=>a.view===b.view&&a.child===b.child&&a.group===b.group&&a.n===b.n&&a.lr===b.lr&&a.check===b.check;
+const go=(view,extra)=>{const prev=V;V=Object.assign({},V,{view,ask:null},extra||{});
+  if(!sameScreen(prev,V)){HS.push(prev);try{history.pushState({d:HS.length},'')}catch(e){}}
+  render();window.scrollTo(0,0)};
+function stopActivity(){try{speechSynthesis.cancel()}catch(e){}
+  if(run&&run.state==='on'){if(dict)dict.stop();run=newRun()}
+  if(V.xrun){V.xrun.state='ready';V.xrun=null}V.xplay=false}
+function goBack(){if(!HS.length){V={view:'home'};render();return}
+  stopActivity();const from=V.view;let to=HS.pop();
+  /* after a reading is saved, Back skips its reading, questions and results screens */
+  while(HS.length&&FLOW.includes(to.view)&&!FLOW.includes(from))to=HS.pop();
+  if(FLOW.includes(to.view)&&!FLOW.includes(from))to={view:'home'};
+  V=Object.assign({},to,{ask:null,xrun:null});render();window.scrollTo(0,0)}
+addEventListener('popstate',goBack);
+try{history.replaceState({d:0},'')}catch(e){}
 const grp=()=>data.groups.find(g=>g.id===V.group);
 const child=()=>data.children.find(c=>c.id===V.child);
 const status=(g,n)=>g.done.includes(n)?'done':g.open.includes(n)?'open':'locked';
@@ -261,6 +282,7 @@ function unlock(g,n){if(!g.open.includes(n))g.open.push(n);save()}
 function render(){
   const f={home,group,plan,lesson,pick,prep,read,questions,result,progress,xhome,xnew,xme,xsess,xplace}[V.view]||home;
   app.innerHTML=f();
+  const bk=$('back');if(bk)bk.hidden=!HS.length||V.view==='home';
 }
 function home(){
   return `${modeTabs('g')}<h2 style="font-size:36px;margin-top:14px">Reading groups</h2>
