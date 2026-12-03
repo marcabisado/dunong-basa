@@ -869,6 +869,9 @@ async function trySync(force){const s=SY();if(!s||syncing||s.state==='revoked'||
     sessions:data.sessions.filter(x=>!x.up).map(x=>({id:x.id,child:x.child,date:x.date,rt:x.rt,cp:x.cp,lesson:x.lesson,level:x.level,read:x.read,errors:x.errors,secs:x.secs,wcpm:x.wcpm,acc:x.acc,q:x.q,expr:x.expr})),
     have:data.sessions.map(x=>x.id)};
   try{const r=await api('/sync',{body,token:s.token});const ok=new Set(r.saved);data.sessions.forEach(x=>{if(ok.has(x.id))x.up=1});
+    if(r.erased&&r.erased.length){const er=new Set(r.erased),names=data.children.filter(c=>er.has(c.id)).map(c=>c.name);
+      data.children=data.children.filter(c=>!er.has(c.id));data.sessions=data.sessions.filter(x=>!er.has(x.child));
+      if(names.length)toast('Removed at your coordinator\'s request: '+names.join(', '))}
     s.last=r.at;s.org=r.org||s.org;s.state='ok';saveKeys();saveLocal()}
   catch(e){if(e.status===401||e.status===403){s.state='revoked';saveKeys()}}
   finally{syncing=false;showSync();if(V.view==='org')render()}}
@@ -942,15 +945,17 @@ function coordV(){const S=V.cs;
     <p class="muted" style="margin:4px 0 8px">Tutors type this code in the app under <i>Church or school</i>. Making a new code stops new tutors from joining with the old one; tutors already joined keep working.</p>
     <div class="row"><button class="pri" data-a="o-dl">Download spreadsheet (CSV)</button><button class="ghost" data-a="o-newcode">${V.ask==='nc'?'Tap again to make a new code':'Make a new code'}</button></div></div>
   <h3 style="font-size:24px;margin-top:18px">Children</h3>
-  <div class="scroll"><table><thead><tr><th>Child</th><th>Level</th><th>Tutor · group</th><th class="n">Latest check</th><th>Status</th><th class="n">Readings</th><th>Last</th></tr></thead><tbody>
+  <div class="scroll"><table><thead><tr><th>Child</th><th>Level</th><th>Tutor · group</th><th class="n">Latest check</th><th>Status</th><th class="n">Readings</th><th>Last</th><th></th></tr></thead><tbody>
   ${rows.map(r=>`<tr><td><b>${esc(r.c.name)}</b></td><td>${LV[r.c.level].n}</td><td class="muted">${esc(r.t?r.t.name:'?')}${r.g?' · '+esc(r.g.name)+(r.g.lesson?' (L'+r.g.lesson+')':''):''}</td>
     <td class="n">${r.gl?r.gl.last.wcpm+' WCPM':'–'}</td><td>${r.gl?`<span class="pill ${ST[r.gl.status][1]}">${ST[r.gl.status][0]}</span>`:'<span class="muted">No check yet</span>'}</td>
-    <td class="n">${r.n?r.n.n:0}</td><td class="muted">${r.n?r.n.last:''}</td></tr>`).join('')||'<tr><td colspan="7" class="muted">No children yet. They appear here once a tutor joins and saves readings.</td></tr>'}</tbody></table></div>
+    <td class="n">${r.n?r.n.n:0}</td><td class="muted">${r.n?r.n.last:''}</td>
+    <td><button class="ghost" data-a="o-erase" data-id="${esc(r.c.id)}" aria-label="Delete ${esc(r.c.name)}'s records" style="${V.ask==='e'+r.c.id?'border-color:var(--red);color:var(--red);font-weight:700':''}">${V.ask==='e'+r.c.id?'Tap again to delete for good':'Delete records'}</button></td></tr>`).join('')||'<tr><td colspan="8" class="muted">No children yet. They appear here once a tutor joins and saves readings.</td></tr>'}</tbody></table></div>
   <h3 style="font-size:24px;margin-top:22px">Tutors</h3>
   <div class="scroll"><table><thead><tr><th>Tutor</th><th>Joined</th><th>Last sent</th><th></th></tr></thead><tbody>
   ${S.tutors.map(t=>`<tr><td><b>${esc(t.name)}</b>${t.active?'':' <span class="pill locked">Removed</span>'}</td><td class="muted">${ago(t.created_at)}</td><td class="muted">${ago(t.last_seen)}</td>
     <td><button class="ghost" data-a="o-tutor" data-id="${esc(t.id)}" data-v="${t.active?0:1}">${t.active?(V.ask==='t'+t.id?'Tap again to remove':'Remove access'):'Give access again'}</button></td></tr>`).join('')||'<tr><td colspan="4" class="muted">No tutors yet.</td></tr>'}</tbody></table></div>
-  <p class="muted" style="margin-top:16px">Status uses each child's check readings at their current level, with the same goals as the app. Removing a tutor's access stops their phone from sending; their past readings stay.</p>`}
+  <p class="muted" style="margin-top:16px">Status uses each child's check readings at their current level, with the same goals as the app. Removing a tutor's access stops their phone from sending; their past readings stay.</p>
+  <div class="note"><b>Deleting a child's records</b> (for example, when a parent asks) erases all their readings here for good, and removes the child from the tutor's phone the next time it connects. This cannot be undone. Records are also erased automatically one year after a child leaves: when a tutor removes them from the app, or when no reading has been saved for them for a year.</div>`}
 
 /* admin: basa.dunong.org/#admin */
 const AKEY=()=>{try{return sessionStorage.getItem('dunong-admin')||''}catch(e){return ''}};
@@ -1004,6 +1009,7 @@ app.addEventListener('click',async e=>{const b=e.target.closest('button[data-a^=
       const m=/filename="([^"]+)"/.exec(r.headers.get('Content-Disposition')||'');l.href=URL.createObjectURL(blob);l.download=m?m[1]:'dunong-basa.csv';document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(l.href);l.remove()},1000)}
     else if(a==='o-newcode'){if(V.ask!=='nc'){V.ask='nc';render();return}V.ask=null;const r=await api('/coord/newcode',{body:{},token:COORD.token});toast('New code: '+r.code);loadCoord()}
     else if(a==='o-tutor'){if(v==='0'&&V.ask!=='t'+id){V.ask='t'+id;render();return}V.ask=null;await api('/coord/tutor',{body:{id,active:v==='1'},token:COORD.token});loadCoord()}
+    else if(a==='o-erase'){if(V.ask!=='e'+id){V.ask='e'+id;render();return}V.ask=null;await api('/coord/erase',{body:{child:id},token:COORD.token});toast('Records deleted');loadCoord()}
     else if(a==='o-areload')loadAdmin();
     else if(a==='o-aout'){try{sessionStorage.removeItem('dunong-admin')}catch(x){}V.as=null;V.grant=null;render()}
     else if(a==='o-copy'){const t=$('gmsg').textContent;navigator.clipboard.writeText(t).then(()=>toast('Copied')).catch(()=>toast('Copy was blocked here; select the text instead'))}

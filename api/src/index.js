@@ -124,6 +124,7 @@ async function sync(req, env) {
   if (!tu) return fail(req, 'not joined', 401);
   if (!tu.active || tu.status !== 'active') return fail(req, 'access removed', 403);
   const b = await body(req), ts = now(), org = tu.org_id, stmts = [];
+  const gone = new Set((await env.DB.prepare('SELECT child_id FROM erased WHERE org_id=?').bind(org).all()).results.map(r => r.child_id));
   const groups = Array.isArray(b.groups) ? b.groups.slice(0, 200) : [];
   const children = Array.isArray(b.children) ? b.children.slice(0, 2000) : [];
   const sessions = Array.isArray(b.sessions) ? b.sessions.slice(0, 2000) : [];
@@ -134,14 +135,15 @@ async function sync(req, env) {
       .bind(org, id, tu.id, str(g.name, 60) || 'Group', int(g.lesson), ts));
   }
   for (const c of children) {
-    const id = str(c.id, 40); if (!id) continue;
-    stmts.push(env.DB.prepare(`INSERT INTO children(org_id,id,tutor_id,group_id,name,level,removed,updated_at) VALUES(?,?,?,?,?,?,0,?)
+    const id = str(c.id, 40); if (!id || gone.has(id)) continue;
+    stmts.push(env.DB.prepare(`INSERT INTO children(org_id,id,tutor_id,group_id,name,level,removed,updated_at,created_at) VALUES(?,?,?,?,?,?,0,?,?)
       ON CONFLICT(org_id,id) DO UPDATE SET tutor_id=excluded.tutor_id,group_id=excluded.group_id,name=excluded.name,level=excluded.level,removed=0,updated_at=excluded.updated_at`)
-      .bind(org, id, tu.id, str(c.group, 40), str(c.name, 40) || 'Child', LEVELS.includes(c.level) ? c.level : 'usbong', ts));
+      .bind(org, id, tu.id, str(c.group, 40), str(c.name, 40) || 'Child', LEVELS.includes(c.level) ? c.level : 'usbong', ts, ts));
   }
   const saved = [];
   for (const s of sessions) {
     const id = str(s.id, 40); if (!id || !s.child) continue;
+    if (gone.has(str(s.child, 40))) { saved.push(id); continue; }
     const kind = s.rt === 'Check' ? 'check' : 'lesson';
     stmts.push(env.DB.prepare(`INSERT INTO readings(org_id,id,tutor_id,child_id,date,kind,lesson,cp,level,rt,words,errors,secs,wcpm,acc,q,expr,removed,received_at)
       VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,?)
@@ -156,16 +158,17 @@ async function sync(req, env) {
   if (Array.isArray(b.have)) {
     const have = new Set(b.have.map(x => str(x, 40)));
     const mine = await env.DB.prepare(`SELECT id FROM readings WHERE org_id=? AND tutor_id=? AND removed=0`).bind(org, tu.id).all();
-    for (const r of mine.results) if (!have.has(r.id)) stmts.push(env.DB.prepare(`UPDATE readings SET removed=1 WHERE org_id=? AND id=?`).bind(org, r.id));
+    for (const r of mine.results) if (!have.has(r.id)) stmts.push(env.DB.prepare(`UPDATE readings SET removed=1, received_at=? WHERE org_id=? AND id=?`).bind(ts, org, r.id));
     const kids = new Set(children.map(c => str(c.id, 40))), grs = new Set(groups.map(g => str(g.id, 40)));
     const myKids = await env.DB.prepare(`SELECT id FROM children WHERE org_id=? AND tutor_id=? AND removed=0`).bind(org, tu.id).all();
-    for (const r of myKids.results) if (!kids.has(r.id)) stmts.push(env.DB.prepare(`UPDATE children SET removed=1 WHERE org_id=? AND id=?`).bind(org, r.id));
+    for (const r of myKids.results) if (!kids.has(r.id)) stmts.push(env.DB.prepare(`UPDATE children SET removed=1, updated_at=? WHERE org_id=? AND id=?`).bind(ts, org, r.id));
     const myGr = await env.DB.prepare(`SELECT id FROM groups_ WHERE org_id=? AND tutor_id=? AND removed=0`).bind(org, tu.id).all();
     for (const r of myGr.results) if (!grs.has(r.id)) stmts.push(env.DB.prepare(`UPDATE groups_ SET removed=1 WHERE org_id=? AND id=?`).bind(org, r.id));
   }
   stmts.push(env.DB.prepare(`UPDATE tutors SET last_seen=? WHERE id=?`).bind(ts, tu.id));
   for (let i = 0; i < stmts.length; i += 90) await env.DB.batch(stmts.slice(i, i + 90));
-  return json(req, { ok: true, saved, org: tu.org, at: ts });
+  const erased = children.map(c => str(c.id, 40)).filter(id => gone.has(id));
+  return json(req, { ok: true, saved, erased, org: tu.org, at: ts });
 }
 
 async function me(req, env) {
@@ -239,6 +242,40 @@ async function coordNewCode(req, env, url) {
   return json(req, { ok: true, code });
 }
 
+async function coordErase(req, env, url) {
+  const co = await asCoord(req, env, url);
+  if (!co) return fail(req, 'Please sign in again.', 401);
+  const b = await body(req), id = str(b.child, 40);
+  if (!id) return fail(req, 'Which child?');
+  await eraseChild(env, co.org_id, id);
+  return json(req, { ok: true });
+}
+async function eraseChild(env, org, id) {
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM readings WHERE org_id=? AND child_id=?').bind(org, id),
+    env.DB.prepare('DELETE FROM children WHERE org_id=? AND id=?').bind(org, id),
+    env.DB.prepare('INSERT OR REPLACE INTO erased(org_id,child_id,erased_at) VALUES(?,?,?)').bind(org, id, now()),
+  ]);
+}
+
+/* Daily clean-up. A child has left when a tutor removed them from the app, or when no reading
+   has been saved for them for a year. One year after leaving, their records are erased. */
+async function cleanup(env) {
+  const yearAgo = new Date(Date.now() - 365 * 864e5).toISOString(), monthAgo = new Date(Date.now() - 30 * 864e5).toISOString();
+  const left = await env.DB.prepare(`SELECT c.org_id, c.id FROM children c
+    WHERE (c.removed=1 AND c.updated_at < ?)
+       OR (COALESCE(c.created_at, c.updated_at) < ? AND COALESCE((SELECT MAX(r.date) FROM readings r WHERE r.org_id=c.org_id AND r.child_id=c.id AND r.removed=0), '0000') < ?)`)
+    .bind(yearAgo, yearAgo, yearAgo.slice(0, 10)).all();
+  for (const c of left.results) await eraseChild(env, c.org_id, c.id);
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM readings WHERE removed=1 AND received_at < ?').bind(monthAgo),   // readings a tutor deleted
+    env.DB.prepare('DELETE FROM groups_ WHERE removed=1 AND updated_at < ?').bind(yearAgo),
+    env.DB.prepare('DELETE FROM sessions_ WHERE expires_at < ?').bind(now()),
+    env.DB.prepare('DELETE FROM attempts WHERE until < ?').bind(now()),
+  ]);
+  return left.results.length;
+}
+
 async function freshCode(env) {
   for (;;) {
     const c = rand(6);
@@ -280,6 +317,7 @@ async function adminAct(req, env) {
 }
 
 export default {
+  async scheduled(event, env, ctx) { ctx.waitUntil(cleanup(env)); },
   async fetch(req, env) {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
     const url = new URL(req.url), p = url.pathname.replace(/\/+$/, '');
@@ -292,6 +330,7 @@ export default {
         if (p === '/v1/coord/login') return await coordLogin(req, env);
         if (p === '/v1/coord/tutor') return await coordTutor(req, env, url);
         if (p === '/v1/coord/newcode') return await coordNewCode(req, env, url);
+        if (p === '/v1/coord/erase') return await coordErase(req, env, url);
         if (p === '/v1/admin/act') return await adminAct(req, env);
       }
       if (req.method === 'GET') {
