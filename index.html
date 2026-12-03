@@ -367,15 +367,17 @@ function read(){
   ${r.state==='ready'&&V.check?`<div class="note"><b>${cpName(V.check)}: ${esc(cur_s().t)}</b> (${cur_s().r}). Read cold: no practice and no words-to-know first.</div>`:''}
   ${r.state==='ready'?`<p class="muted">Say: <i>"Basahin mo nang malakas. Kung may salitang hindi mo alam, subukan mo lang."</i> Then press Start. The timer stops by itself at 60 seconds.</p>
     ${auto?`<label class="row muted" style="gap:8px"><input type="checkbox" id="ac" ${r.auto?'checked':''} style="width:24px;min-height:24px"> Listen while the child reads (beta, needs internet): the app marks words it may not have heard</label>`:(dict?'<p class="muted">Automatic listening needs internet. Mark errors by tapping words.</p>':'<p class="muted">Automatic listening works in Chrome on Android or a computer. Here, mark errors by tapping words.</p>')}`:''}
-  ${r.state==='on'?`<p class="muted">Tap a word when the child misreads or skips it. Tap again to undo.${r.listening?' Listening…':''}</p>`:''}
+  ${r.state==='on'?`<p class="muted">Tap a word when the child misreads or skips it. Tap again to undo. If the child says a word that is not in the story, tap <b>+ Added a word</b>.${r.listening?' Listening…':''}</p>`:''}
+  ${r.state==='on'||(r.state==='done'&&r.mode==='err')?`<div class="row" style="margin:8px 0"><button data-a="ins" data-v="1">+ Added a word</button>${r.ins?`<span style="font-weight:700">${r.ins} added</span><button class="ghost" data-a="ins" data-v="-1">Undo</button>`:''}</div>`:''}
   ${r.state==='done'?`<div class="note"><b>${r.mode==='end'?'Tap the last word the child read.':'Check the marks.'}</b> ${r.mode==='end'?'':'Red = error (tap to change).'}
     ${r.sug.size?` Dotted orange = the app may not have heard it. <button data-a="usesug" style="margin-top:6px">Mark all orange as errors</button>`:''}
     <div class="row" style="margin-top:8px"><div class="seg"><button class="${r.mode==='err'?'on':''}" data-a="mode" data-v="err">Mark errors</button><button class="${r.mode==='end'?'on':''}" data-a="mode" data-v="end">Last word</button></div></div></div>`:''}
   <div class="story">${s.w.map((w,i)=>`<span class="${cls(i)}" data-i="${i}">${esc(w)}</span>`).join(' ')}</div>
-  ${r.state!=='ready'?`<p class="muted">${score().read} words read · ${score().errors} errors</p>`:''}`;
+  ${r.state!=='ready'?`<p class="muted">${score().read} words read · ${score().errors} errors${r.ins?` · ${r.ins} added`:''}</p>`:''}`;
 }
 function score(){const r=run,end=r.end==null?cur_s().w.length-1:r.end,read=end+1,errors=[...r.err].filter(i=>i<=end).length,secs=Math.max(1,Math.round(r.secs()));
-  const wcpm=Math.round((read-errors)/secs*60),acc=read?(read-errors)/read:0;return{read,errors,secs,wcpm,acc}}
+  /* An added word counts as a miscue for accuracy (Phil-IRI), but not against words correct per minute (fluency norms). */
+  const ins=r.ins||0,wcpm=Math.round((read-errors)/secs*60),acc=read?Math.max(0,read-errors-ins)/read:0;return{read,errors,ins,secs,wcpm,acc}}
 function questions(){
   const s=cur_s(),a=V.qa;
   return `<h2 style="font-size:32px">Questions</h2><p class="muted">Ask without letting the child look back at the story. Answers in English or Filipino both count.</p>
@@ -391,6 +393,7 @@ function result(){
   const msg=R.acc<0.9?'This story is still hard. Practice it together, then try a hot read.':R.acc<0.95?'Getting there! Read it together once, then try again.':R.q<2?'Good reading! Talk through the story again to build understanding.':'Excellent reading and understanding!';
   return `<h2 style="font-size:34px">${R.acc>=0.95&&R.q>=2?'Galing, ':'Good work, '}${esc(c.name)}!</h2>
   <div class="big"><div><b>${R.wcpm}</b>words correct per minute</div><div><b>${Math.round(R.acc*100)}%</b>accuracy</div><div><b>${R.q}/3</b>questions</div></div>
+  ${R.ins?`<p class="muted" style="margin-top:-4px">Includes ${R.ins} added word${R.ins>1?'s':''}: added words lower accuracy, but not words correct per minute.</p>`:''}
   ${diff!=null?`<p style="font-size:20px">${diff>0?`▲ ${diff} more than last time on this story`:diff===0?'Same as last time on this story':`${-diff} fewer than last time. That's okay, keep practicing!`}</p>`:''}
   ${R.secs<10?'<div class="note"><b>Check the timer:</b> this reading took under 10 seconds, so the score may not be right.</div>':''}
   ${R.rt==='Check'?checkNote(R,c):`<div class="note">${msg}</div>`}
@@ -439,7 +442,7 @@ function progress(){
 }
 
 /* ---------- timing ---------- */
-function newRun(){return{state:'ready',t0:0,el:0,err:new Set(),sug:new Set(),end:null,mode:'err',heard:'',auto:canListen(),
+function newRun(){return{state:'ready',t0:0,el:0,err:new Set(),sug:new Set(),end:null,mode:'err',heard:'',ins:0,auto:canListen(),
   secs(){return this.state==='on'?Math.min(60,(performance.now()-this.t0)/1000):this.el}}}
 function tick(){if(!run||run.state!=='on')return;const s=run.secs();const c=$('clk'),b=$('bar');if(c)c.textContent=Math.floor(s);if(b)b.style.width=(s/60*100)+'%';
   if(s>=60){finish(true);return}requestAnimationFrame(tick)}
@@ -491,18 +494,19 @@ app.addEventListener('click',e=>{
     run.state='on';run.t0=performance.now();render();requestAnimationFrame(tick)}
   else if(a==='stop')finish(false);
   else if(a==='mode'){run.mode=v;render()}
+  else if(a==='ins'){run.ins=Math.max(0,(run.ins||0)+(+v));render()}
   else if(a==='usesug'){run.sug.forEach(i=>run.err.add(i));run.sug.clear();render()}
   else if(a==='toq'){if(run.end==null){toast('First tap the last word read.');return}go('questions',{qa:[null,null,null]})}
   else if(a==='qa'){V.qa[+b.dataset.i]=+v;render()}
   else if(a==='tores'){const sc=score(),q=V.qa.reduce((m,x)=>m+x,0);
-    V.res={id:uid(),child:V.child,date:today(),lesson:V.check?null:V.n,cp:V.check||undefined,expr:V.check?V.expr:undefined,level:child().level,rt:V.check?'Check':V.rt,read:sc.read,errors:sc.errors,secs:sc.secs,wcpm:sc.wcpm,acc:sc.acc,q,note:''};go('result')}
+    V.res={id:uid(),child:V.child,date:today(),lesson:V.check?null:V.n,cp:V.check||undefined,expr:V.check?V.expr:undefined,level:child().level,rt:V.check?'Check':V.rt,read:sc.read,errors:sc.errors,ins:sc.ins||undefined,secs:sc.secs,wcpm:sc.wcpm,acc:sc.acc,q,note:''};go('result')}
   else if(a==='savegrp'||a==='saveprog'){V.res.note=($('nt').value||'').trim();data.sessions.push(V.res);save();toast('Saved');go(a==='savegrp'?'group':'progress',{check:null})}
   else if(a==='setlv'){const c=child();if(c.level!==v){c.level=v;save();toast(c.name+' now reads at '+LV[v].n)}render()}
   else if(a==='del'){const id=b.dataset.id;if(V.ask===id){data.sessions=data.sessions.filter(s=>s.id!==id);V.ask=null;save()}else V.ask=id;render()}
   else if(a==='rmkid'){if(V.ask==='rmk'){data.sessions=data.sessions.filter(s=>s.child!==V.child);data.children=data.children.filter(c=>c.id!==V.child);save();go('group')}else{V.ask='rmk';render()}}
   else if(a==='rmgrp'){if(V.ask==='rmg'){const ids=new Set(data.children.filter(c=>c.group===V.group).map(c=>c.id));data.sessions=data.sessions.filter(s=>!ids.has(s.child));data.children=data.children.filter(c=>c.group!==V.group);data.groups=data.groups.filter(g=>g.id!==V.group);save();go('home')}else{V.ask='rmg';render()}}
   else if(a==='backup')backup();
-  else if(a==='copy'){const c=child(),rows=data.sessions.filter(s=>s.child===c.id).map(s=>{const ready=s.acc>=0.95&&s.q>=2?'Yes':'Not yet';if(s.expr)s=Object.assign({},s,{note:('Expression '+s.expr+'/4. '+(s.note||'')).trim()});
+  else if(a==='copy'){const c=child(),rows=data.sessions.filter(s=>s.child===c.id).map(s=>{const ready=s.acc>=0.95&&s.q>=2?'Yes':'Not yet';if(s.ins)s=Object.assign({},s,{note:('Added words: '+s.ins+'. '+(s.note||'')).trim()});if(s.expr)s=Object.assign({},s,{note:('Expression '+s.expr+'/4. '+(s.note||'')).trim()});
       return [c.name,s.date,LV[s.level].n+(s.rt==='Check'?' · '+cpName(s.cp):' · Lesson '+s.lesson),s.rt,s.read,s.errors,s.secs,s.wcpm,Math.round(s.acc*100)+'%',s.q,ready,s.note||''].map(x=>String(x).replace(/[\t\n]/g,' ')).join('\t')}).join('\n');
     navigator.clipboard.writeText(rows).then(()=>toast('Copied. Paste into column A of the tracker.')).catch(()=>toast('Copy was blocked here.'))}
 });
@@ -866,7 +870,7 @@ async function trySync(force){const s=SY();if(!s||syncing||s.state==='revoked'||
   const cur=g=>{const o=current(g);return o.length?o[0]:null};
   const body={groups:data.groups.map(g=>({id:g.id,name:g.name,lesson:cur(g)})),
     children:data.children.map(c=>({id:c.id,name:c.name,group:c.group,level:c.level})),
-    sessions:data.sessions.filter(x=>!x.up).map(x=>({id:x.id,child:x.child,date:x.date,rt:x.rt,cp:x.cp,lesson:x.lesson,level:x.level,read:x.read,errors:x.errors,secs:x.secs,wcpm:x.wcpm,acc:x.acc,q:x.q,expr:x.expr})),
+    sessions:data.sessions.filter(x=>!x.up).map(x=>({id:x.id,child:x.child,date:x.date,rt:x.rt,cp:x.cp,lesson:x.lesson,level:x.level,read:x.read,errors:x.errors,ins:x.ins||0,secs:x.secs,wcpm:x.wcpm,acc:x.acc,q:x.q,expr:x.expr})),
     have:data.sessions.map(x=>x.id)};
   try{const r=await api('/sync',{body,token:s.token});const ok=new Set(r.saved);data.sessions.forEach(x=>{if(ok.has(x.id))x.up=1});
     if(r.erased&&r.erased.length){const er=new Set(r.erased),names=data.children.filter(c=>er.has(c.id)).map(c=>c.name);

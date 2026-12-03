@@ -145,13 +145,13 @@ async function sync(req, env) {
     const id = str(s.id, 40); if (!id || !s.child) continue;
     if (gone.has(str(s.child, 40))) { saved.push(id); continue; }
     const kind = s.rt === 'Check' ? 'check' : 'lesson';
-    stmts.push(env.DB.prepare(`INSERT INTO readings(org_id,id,tutor_id,child_id,date,kind,lesson,cp,level,rt,words,errors,secs,wcpm,acc,q,expr,removed,received_at)
-      VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,?)
+    stmts.push(env.DB.prepare(`INSERT INTO readings(org_id,id,tutor_id,child_id,date,kind,lesson,cp,level,rt,words,errors,secs,wcpm,acc,q,expr,ins,removed,received_at)
+      VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,?)
       ON CONFLICT(org_id,id) DO UPDATE SET tutor_id=excluded.tutor_id,child_id=excluded.child_id,date=excluded.date,kind=excluded.kind,lesson=excluded.lesson,cp=excluded.cp,
-        level=excluded.level,rt=excluded.rt,words=excluded.words,errors=excluded.errors,secs=excluded.secs,wcpm=excluded.wcpm,acc=excluded.acc,q=excluded.q,expr=excluded.expr,removed=0,received_at=excluded.received_at`)
+        level=excluded.level,rt=excluded.rt,words=excluded.words,errors=excluded.errors,secs=excluded.secs,wcpm=excluded.wcpm,acc=excluded.acc,q=excluded.q,expr=excluded.expr,ins=excluded.ins,removed=0,received_at=excluded.received_at`)
       .bind(org, id, tu.id, str(s.child, 40), str(s.date, 10), kind, int(s.lesson), s.cp ? str(s.cp, 4) : null,
         LEVELS.includes(s.level) ? s.level : 'usbong', str(s.rt, 10), int(s.read), int(s.errors), int(s.secs), int(s.wcpm),
-        Number.isFinite(+s.acc) ? Math.max(0, Math.min(1, +s.acc)) : null, int(s.q), int(s.expr), ts));
+        Number.isFinite(+s.acc) ? Math.max(0, Math.min(1, +s.acc)) : null, int(s.q), int(s.expr), int(s.ins) || 0, ts));
     saved.push(id);
   }
   // What this phone no longer has (deleted readings, removed children or groups) is marked removed, not erased.
@@ -212,15 +212,15 @@ async function coordExport(req, env, url) {
   const co = await asCoord(req, env, url);
   if (!co) return fail(req, 'Please sign in again.', 401);
   const r = await env.DB.prepare(`SELECT r.date, t.name AS tutor, g.name AS grp, c.name AS child, r.level, r.kind, r.lesson, r.cp, r.rt,
-      r.words, r.errors, r.secs, r.wcpm, r.acc, r.q, r.expr
+      r.words, r.errors, r.ins, r.secs, r.wcpm, r.acc, r.q, r.expr
     FROM readings r LEFT JOIN tutors t ON t.id=r.tutor_id LEFT JOIN children c ON c.org_id=r.org_id AND c.id=r.child_id
     LEFT JOIN groups_ g ON g.org_id=c.org_id AND g.id=c.group_id
     WHERE r.org_id=? AND r.removed=0 ORDER BY r.date, c.name`).bind(co.org_id).all();
   const CP = { P: 'Placement check', Q1: 'Check, end of Months 1-3', Q2: 'Check, end of Months 4-6', Q3: 'Check, end of Months 7-9', Q4: 'Check, end of Months 10-12' };
   const esc = v => { const s = v == null ? '' : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
-  const rows = [['Date', 'Tutor', 'Group', 'Child', 'Level', 'Reading', 'Type', 'Words read', 'Errors', 'Seconds', 'WCPM', 'Accuracy %', 'Questions right (of 3)', 'Expression (1-4)']];
+  const rows = [['Date', 'Tutor', 'Group', 'Child', 'Level', 'Reading', 'Type', 'Words read', 'Errors', 'Added words', 'Seconds', 'WCPM', 'Accuracy %', 'Questions right (of 3)', 'Expression (1-4)']];
   for (const x of r.results) rows.push([x.date, x.tutor, x.grp, x.child, x.level, x.kind === 'check' ? CP[x.cp] || 'Check' : 'Lesson ' + x.lesson, x.rt,
-    x.words, x.errors, x.secs, x.wcpm, x.acc == null ? '' : Math.round(x.acc * 100), x.q, x.expr == null ? '' : x.expr]);
+    x.words, x.errors, x.ins || 0, x.secs, x.wcpm, x.acc == null ? '' : Math.round(x.acc * 100), x.q, x.expr == null ? '' : x.expr]);
   const csv = '﻿' + rows.map(r => r.map(esc).join(',')).join('\r\n');
   const fname = 'dunong-basa-' + co.name.replace(/[^A-Za-z0-9]+/g, '-').slice(0, 40) + '-' + now().slice(0, 10) + '.csv';
   return new Response(csv, { headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="${fname}"`, 'Cache-Control': 'no-store', ...cors(req) } });
