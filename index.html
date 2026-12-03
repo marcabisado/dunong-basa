@@ -153,7 +153,8 @@ function migrate(d){
   d.children.forEach(c=>{if(!LV_OK(c.level))c.level='usbong'});return d}
 const LV_OK=k=>k==='binhi'||k==='usbong'||k==='bunga';
 data=migrate(data);
-function save(){try{localStorage.setItem('bg-data',JSON.stringify(data))}catch(e){toast('Could not save on this phone')}}
+function save(){try{localStorage.setItem('bg-data',JSON.stringify(data))}catch(e){toast('Could not save on this phone')}
+  try{showSync();scheduleSync()}catch(e){}}
 const setSync=t=>$('sync').textContent=t;
 setSync('Saved on this phone');
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
@@ -280,7 +281,7 @@ function markDone(g,n){if(!g.done.includes(n))g.done.push(n);const next=L.find(l
 function unlock(g,n){if(!g.open.includes(n))g.open.push(n);save()}
 
 function render(){
-  const f={home,group,plan,lesson,pick,prep,read,questions,result,progress,xhome,xnew,xme,xsess,xplace}[V.view]||home;
+  const f={home,group,plan,lesson,pick,prep,read,questions,result,progress,xhome,xnew,xme,xsess,xplace,org,apply:applyV,coordin:coordinV,coord:coordV,admin:adminV}[V.view]||home;
   app.innerHTML=f();
   const bk=$('back');if(bk)bk.hidden=!HS.length||V.view==='home';
 }
@@ -309,7 +310,7 @@ function group(){
     return `<div class="card kid"><h3>${esc(c.name)}</h3><p class="muted" style="margin:0 0 12px">${LV[c.level].n} (${LV[c.level].g})${last?' · Last: '+last.wcpm+' WCPM':''}</p>
     <div class="row"><button class="pri" data-a="start" data-id="${c.id}">Read</button><button class="ghost" data-a="prog" data-id="${c.id}">Progress</button></div></div>`}).join('')}</div>
   <form class="card" id="addkid" style="max-width:560px"><label for="kn" style="font-weight:700">Add a child</label>
-  <div class="row" style="margin-top:8px"><input id="kn" maxlength="40" placeholder="First name or nickname" style="flex:1 1 200px" autocomplete="off">
+  <div class="row" style="margin-top:8px"><input id="kn" maxlength="40" placeholder="First name and last initial, e.g. Ben R." style="flex:1 1 200px" autocomplete="off">
   <select id="kl" style="font:inherit;font-size:16px;min-height:44px;border:2px solid var(--line);border-radius:12px;padding:8px;background:var(--bg);color:var(--ink)">${LVK.map(k=>`<option value="${k}">${LV[k].n}: ${LV[k].g}</option>`).join('')}</select>
   <button class="pri">Add</button></div></form>
   <p style="margin-top:28px"><button class="ghost" data-a="rmgrp">${V.ask==='rmg'?'Tap again to remove this group, its children and their readings':'Remove this group'}</button></p>`;
@@ -647,7 +648,7 @@ function xhome(){
   <div class="kids">${data.learners.map(x=>`<button class="card who" data-a="x-me" data-id="${x.id}"><span class="pic">${pic(x.pic,44)}</span><span><b>${esc(x.name)}</b><span class="muted">${x.level?XN[x.level]+(x.adult?'':' · '+XG[x.level]):'New: start with placement'}</span></span></button>`).join('')}</div>
   <div class="row" style="margin-top:16px"><button class="pri" data-a="x-new">+ Add a learner</button></div>
   <p class="muted" style="margin-top:22px">Learner records stay on this phone and are included in the backup file on the Reading groups page.</p>`}
-function modeTabs(on){return `<div class="seg" role="tablist"><button class="${on==='g'?'on':''}" data-a="home">Reading groups</button><button class="${on==='x'?'on':''}" data-a="x-home">Self-learners</button></div>`}
+function modeTabs(on){return `<div class="seg" role="tablist"><button class="${on==='g'?'on':''}" data-a="home">Reading groups</button><button class="${on==='x'?'on':''}" data-a="x-home">Self-learners</button><button class="${on==='o'?'on':''}" data-a="o-home">Church or school</button></div>`}
 function xnew(){const p=V.np||PICK[0];
   return `<button class="ghost" data-a="x-home">← Learners</button>
   <h2 style="font-size:32px;margin:16px 0 8px">New learner</h2>
@@ -833,6 +834,184 @@ function playStory(s){const se=sentences(s.w);let k=0;const tok=(playStory.tok=(
       document.querySelectorAll('.story.xs .w').forEach(el=>el.classList.toggle('cur',+el.dataset.x===a+j))},onend:()=>{k++;setTimeout(nx,150)}})};
   nx()}
 function lineSay(x){const c=x.cur,s=xstory(c.n,c.lv),se=sentences(s.w),k=Math.min(c.echo,se.length-1);xsay(s.w.slice(se[k][0],se[k][1]+1).join(' '),{rate:0.75})}
+
+
+/* ================= CENTRAL RECORDS (churches and Christian schools) =================
+   Tutors join their organization with its code; saved readings are sent in the background.
+   Coordinators sign in with code + PIN to see their organization's children. The Dunong admin
+   approves organizations at basa.dunong.org/#admin. Self-learner records stay on the phone. */
+const API=(localStorage.getItem('dunong-api')||'https://api.dunong.org')+'/v1';
+async function api(path,{body,token,raw}={}){
+  let r;
+  try{r=await fetch(API+path,{method:body!==undefined?'POST':'GET',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:body!==undefined?JSON.stringify(body):undefined})}
+  catch(e){throw{status:0,error:'No internet connection. Please try again when you are online.'}}
+  if(raw&&r.ok)return r;
+  let j={};try{j=await r.json()}catch(e){}
+  if(!r.ok||j.ok===false)throw{status:r.status,error:j.error||'Something went wrong. Please try again.'};
+  return j}
+/* access keys live apart from the records, so backup files never carry them */
+const ld=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+let SYNC=ld('dunong-sync'),COORD=ld('dunong-coord');
+function saveKeys(){try{SYNC?localStorage.setItem('dunong-sync',JSON.stringify(SYNC)):localStorage.removeItem('dunong-sync');
+  COORD?localStorage.setItem('dunong-coord',JSON.stringify(COORD)):localStorage.removeItem('dunong-coord')}catch(e){}}
+const SY=()=>SYNC&&SYNC.token?SYNC:null;
+const unsent=()=>data.sessions.filter(s=>!s.up).length;
+function syncLabel(){const s=SY();if(!s)return 'Saved on this phone';if(s.state==='revoked')return 'Not sending: access removed';
+  const n=unsent();return n?`${n} reading${n>1?'s':''} waiting to send`:'Sent to '+s.org}
+function showSync(){try{setSync(syncLabel())}catch(e){}}
+let syncing=false,syncT=null;
+function scheduleSync(){if(!SY())return;clearTimeout(syncT);syncT=setTimeout(trySync,1500)}
+async function trySync(force){const s=SY();if(!s||syncing||s.state==='revoked'||(!navigator.onLine&&!force))return;
+  syncing=true;
+  const cur=g=>{const o=current(g);return o.length?o[0]:null};
+  const body={groups:data.groups.map(g=>({id:g.id,name:g.name,lesson:cur(g)})),
+    children:data.children.map(c=>({id:c.id,name:c.name,group:c.group,level:c.level})),
+    sessions:data.sessions.filter(x=>!x.up).map(x=>({id:x.id,child:x.child,date:x.date,rt:x.rt,cp:x.cp,lesson:x.lesson,level:x.level,read:x.read,errors:x.errors,secs:x.secs,wcpm:x.wcpm,acc:x.acc,q:x.q,expr:x.expr})),
+    have:data.sessions.map(x=>x.id)};
+  try{const r=await api('/sync',{body,token:s.token});const ok=new Set(r.saved);data.sessions.forEach(x=>{if(ok.has(x.id))x.up=1});
+    s.last=r.at;s.org=r.org||s.org;s.state='ok';saveKeys();saveLocal()}
+  catch(e){if(e.status===401||e.status===403){s.state='revoked';saveKeys()}}
+  finally{syncing=false;showSync();if(V.view==='org')render()}}
+function saveLocal(){try{localStorage.setItem('bg-data',JSON.stringify(data))}catch(e){toast('Could not save on this phone')}}
+addEventListener('online',()=>trySync());
+setInterval(()=>{if(SY()&&unsent())trySync()},5*60*1000);
+
+const PRIV=`<p class="muted" style="margin:8px 0">Your coordinator will see the readings you save: each child's <b>first name and last initial</b> (for example "Ben R."), level and reading scores. Do not type full names, addresses or photos. Make sure parents have given permission.</p>`;
+function org(){const s=SY(),c=COORD;
+  return `${modeTabs('o')}<h2 style="font-size:36px;margin-top:14px">Church or school</h2>
+  <p class="muted" style="margin:4px 0 0">Send this phone's reading-group records to your church or Christian school, so your coordinator can follow every child in one place.</p>
+  ${s?`<div class="card" style="margin-top:16px"><b style="font-size:20px">${esc(s.org)}</b><p class="muted" style="margin:2px 0 8px">Joined as ${esc(s.tutor)}</p>
+    ${s.state==='revoked'?`<div class="note"><b>This phone can no longer send records.</b> Your coordinator removed its access, or your organization's account was paused. Please talk to your coordinator.</div>`
+    :`<p style="margin:0">${unsent()?`<b>${unsent()} reading${unsent()>1?'s':''} waiting to send.</b> They send by themselves when the phone is online.`:'All readings are sent.'}</p>
+    <p class="muted" style="margin:4px 0 10px">${s.last?'Last sent '+new Date(s.last).toLocaleString():'Not sent yet'}</p>
+    <div class="row"><button class="pri" data-a="o-send">Send now</button></div>`}
+    <p class="muted" style="margin:12px 0 6px">Only reading groups are sent. Self-learner records stay on this phone.</p>
+    <button class="ghost" data-a="o-leave">${V.ask==='leave'?'Tap again to disconnect':'Disconnect this phone'}</button></div>`
+  :`<form class="card" id="joinf" style="margin-top:16px;max-width:560px"><b style="font-size:20px">Join your church or school</b>
+    <p class="muted" style="margin:4px 0 10px">Ask your coordinator for your organization's code.</p>
+    <label for="jc" style="font-weight:700">Code</label><input id="jc" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="For example K7M2QP" style="margin:4px 0 10px;text-transform:uppercase">
+    <label for="jn" style="font-weight:700">Your name</label><input id="jn" maxlength="60" autocomplete="name" placeholder="For example Ate Joy" style="margin:4px 0 4px">
+    ${PRIV}<button class="pri" style="margin-top:4px">Join</button></form>`}
+  <div class="card" style="margin-top:16px;max-width:560px"><b style="font-size:20px">Coordinators</b>
+    <p class="muted" style="margin:4px 0 10px">See all your tutors and children, and download your records as a spreadsheet.</p>
+    ${c&&c.token?`<div class="row"><button class="pri" data-a="o-coord">Open ${esc(c.org)}</button><button class="ghost" data-a="o-coordout">Sign out</button></div>`:`<button data-a="o-coordin">Coordinator sign in</button>`}</div>
+  <div class="card" style="margin-top:16px;max-width:560px"><b style="font-size:20px">New to Dunong Basa?</b>
+    <p class="muted" style="margin:4px 0 10px">Churches and Christian schools can ask to use Dunong Basa for their reading ministry. Each one gets its own private records.</p>
+    <button data-a="o-apply">Ask to join</button></div>`}
+
+function applyV(){if(V.applied)return `<div class="card" style="margin-top:8px;max-width:600px"><h2 style="font-size:30px">Thank you!</h2>
+    <p>We received your request. We will contact <b>${esc(V.applied)}</b> once it is approved, with your organization's code and coordinator PIN.</p><button data-a="o-home">Done</button></div>`;
+  const f=(id,l,ph,max,type)=>`<label for="${id}" style="font-weight:700;display:block;margin-top:10px">${l}</label><input id="${id}" maxlength="${max}" ${type?`type="${type}"`:''} placeholder="${ph}" style="margin-top:4px">`;
+  return `<h2 style="font-size:32px">Ask to join Dunong Basa</h2><p class="muted">For churches and Christian schools running a reading program. Each request is reviewed before a code is given.</p>
+  <form class="card" id="applyf" style="max-width:600px">
+    ${f('an','Name of church or school','For example Grace Bible Church',120)}
+    <label for="at" style="font-weight:700;display:block;margin-top:10px">Type</label><select id="at" style="font:inherit;min-height:44px;border:2px solid var(--line);border-radius:12px;padding:8px;background:var(--bg);color:var(--ink);margin-top:4px"><option value="church">Church or ministry</option><option value="school">Christian school</option></select>
+    ${f('ap','Contact person','Full name and role, for example Ptr. Juan dela Cruz',80)}
+    ${f('ac2','Mobile number or email','So we can send your code',120)}
+    ${f('ay','City or municipality','For example Tondo, Manila',80)}
+    <label for="am" style="font-weight:700;display:block;margin-top:10px">About your reading program (optional)</label><textarea id="am" maxlength="600" rows="3" placeholder="How many children and tutors, and where you meet" style="margin-top:4px"></textarea>
+    <input id="aw" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;width:1px;height:1px" aria-hidden="true">
+    <p class="muted" style="margin:12px 0 8px">By asking to join, your organization agrees to get parents' permission before recording a child, to record only first names and last initials, and to keep your records private. Dunong keeps each organization's records separate and uses them only to run this app.</p>
+    <button class="pri">Send request</button></form>`}
+
+function coordinV(){return `<h2 style="font-size:32px">Coordinator sign in</h2>
+  <form class="card" id="coordf" style="max-width:480px;margin-top:12px"><label for="cc" style="font-weight:700">Organization code</label><input id="cc" maxlength="12" autocomplete="off" style="margin:4px 0 10px;text-transform:uppercase">
+  <label for="cp" style="font-weight:700">Coordinator PIN</label><input id="cp" maxlength="12" autocomplete="off" type="password" style="margin:4px 0 12px;text-transform:uppercase">
+  <button class="pri">Sign in</button></form><p class="muted">Lost the PIN? Ask Dunong for a new one.</p>`}
+
+function goalsFrom(ch,lv){if(!ch.length)return null;const base=ch[0],g=GAIN[lv],k=ch.length;
+  const tgt=i=>({pass:base.wcpm+g[0]*i,best:base.wcpm+g[1]*i});
+  const judge=(s,i)=>{if(i===0)return s.acc<0.9?'hard':'base';const t=tgt(i);
+    if(s.wcpm>=t.best&&s.acc>=0.97&&s.q===3&&(s.expr||0)>=3)return 'best';
+    if(s.wcpm>=t.pass&&s.acc>=0.9&&s.q>=2&&(s.expr||0)>=2)return 'pass';return 'support'};
+  return{base,last:ch[k-1],status:judge(ch[k-1],k-1)}}
+async function loadCoord(){const c=COORD;if(!c)return;V.cs={loading:true};render();
+  try{V.cs=await api('/coord/summary',{token:c.token})}catch(e){if(e.status===401){COORD=null;saveKeys();toast(e.error);go('org');return}V.cs={err:e.error}}
+  if(V.view==='coord')render()}
+function coordV(){const S=V.cs;
+  if(!S||S.loading)return `<h2 style="font-size:32px">${esc(COORD?COORD.org:'')}</h2><p class="muted">Loading records…</p>`;
+  if(S.err)return `<h2 style="font-size:32px">${esc(COORD?COORD.org:'')}</h2><div class="note">${esc(S.err)}</div><button data-a="o-reload">Try again</button>`;
+  const T=Object.fromEntries(S.tutors.map(t=>[t.id,t])),G=Object.fromEntries(S.groups.map(g=>[g.id,g])),N=Object.fromEntries(S.counts.map(x=>[x.child_id,x]));
+  const rows=S.children.map(c=>{const ch=S.checks.filter(x=>x.child_id===c.id&&x.level===c.level),gl=goalsFrom(ch,c.level),n=N[c.id];
+    return{c,gl,n,t:T[c.tutor_id],g:G[c.group_id]}});
+  const tally={best:0,pass:0,support:0,base:0,hard:0,none:0};rows.forEach(r=>tally[r.gl?r.gl.status:'none']++);
+  const ago=d=>d?new Date(d).toLocaleDateString():'never';
+  return `<div class="row" style="justify-content:space-between"><h2 style="font-size:32px">${esc(S.org)}</h2><button class="ghost" data-a="o-reload">Refresh</button></div>
+  <div class="big"><div><b>${S.children.length}</b>children</div><div><b>${S.tutors.filter(t=>t.active).length}</b>tutors</div><div><b>${tally.best+tally.pass}</b>on track or better</div><div><b>${tally.support+tally.hard}</b>need support</div></div>
+  <div class="card" style="margin:12px 0"><b>Tutor join code: <span style="font-size:24px;letter-spacing:2px">${esc(S.code)}</span></b>
+    <p class="muted" style="margin:4px 0 8px">Tutors type this code in the app under <i>Church or school</i>. Making a new code stops new tutors from joining with the old one; tutors already joined keep working.</p>
+    <div class="row"><button class="pri" data-a="o-dl">Download spreadsheet (CSV)</button><button class="ghost" data-a="o-newcode">${V.ask==='nc'?'Tap again to make a new code':'Make a new code'}</button></div></div>
+  <h3 style="font-size:24px;margin-top:18px">Children</h3>
+  <div class="scroll"><table><thead><tr><th>Child</th><th>Level</th><th>Tutor · group</th><th class="n">Latest check</th><th>Status</th><th class="n">Readings</th><th>Last</th></tr></thead><tbody>
+  ${rows.map(r=>`<tr><td><b>${esc(r.c.name)}</b></td><td>${LV[r.c.level].n}</td><td class="muted">${esc(r.t?r.t.name:'?')}${r.g?' · '+esc(r.g.name)+(r.g.lesson?' (L'+r.g.lesson+')':''):''}</td>
+    <td class="n">${r.gl?r.gl.last.wcpm+' WCPM':'–'}</td><td>${r.gl?`<span class="pill ${ST[r.gl.status][1]}">${ST[r.gl.status][0]}</span>`:'<span class="muted">No check yet</span>'}</td>
+    <td class="n">${r.n?r.n.n:0}</td><td class="muted">${r.n?r.n.last:''}</td></tr>`).join('')||'<tr><td colspan="7" class="muted">No children yet. They appear here once a tutor joins and saves readings.</td></tr>'}</tbody></table></div>
+  <h3 style="font-size:24px;margin-top:22px">Tutors</h3>
+  <div class="scroll"><table><thead><tr><th>Tutor</th><th>Joined</th><th>Last sent</th><th></th></tr></thead><tbody>
+  ${S.tutors.map(t=>`<tr><td><b>${esc(t.name)}</b>${t.active?'':' <span class="pill locked">Removed</span>'}</td><td class="muted">${ago(t.created_at)}</td><td class="muted">${ago(t.last_seen)}</td>
+    <td><button class="ghost" data-a="o-tutor" data-id="${esc(t.id)}" data-v="${t.active?0:1}">${t.active?(V.ask==='t'+t.id?'Tap again to remove':'Remove access'):'Give access again'}</button></td></tr>`).join('')||'<tr><td colspan="4" class="muted">No tutors yet.</td></tr>'}</tbody></table></div>
+  <p class="muted" style="margin-top:16px">Status uses each child's check readings at their current level, with the same goals as the app. Removing a tutor's access stops their phone from sending; their past readings stay.</p>`}
+
+/* admin: basa.dunong.org/#admin */
+const AKEY=()=>{try{return sessionStorage.getItem('dunong-admin')||''}catch(e){return ''}};
+async function loadAdmin(){V.as={loading:true};render();
+  try{V.as=await api('/admin/orgs',{token:AKEY()})}catch(e){if(e.status===401){try{sessionStorage.removeItem('dunong-admin')}catch(x){}V.as=null;toast(e.error)}else V.as={err:e.error}}
+  if(V.view==='admin')render()}
+function adminV(){if(!AKEY())return `<h2 style="font-size:32px">Dunong admin</h2><form class="card" id="adminf" style="max-width:480px;margin-top:12px"><label for="ak" style="font-weight:700">Admin key</label><input id="ak" type="password" autocomplete="current-password" style="margin:4px 0 12px"><button class="pri">Sign in</button></form><p class="muted">The key is kept only until this browser tab is closed.</p>`;
+  const A=V.as;if(!A||A.loading)return `<h2 style="font-size:32px">Dunong admin</h2><p class="muted">Loading…</p>`;
+  if(A.err)return `<h2 style="font-size:32px">Dunong admin</h2><div class="note">${esc(A.err)}</div><button data-a="o-areload">Try again</button>`;
+  const by=st=>A.orgs.filter(o=>o.status===st),grant=V.grant;
+  const card=o=>`<div class="card" style="margin:10px 0"><div class="row" style="justify-content:space-between"><b style="font-size:20px">${esc(o.name)}</b><span class="pill ${o.status==='active'?'done':o.status==='pending'?'open':'locked'}">${o.status}</span></div>
+    <p style="margin:4px 0">${o.type==='school'?'Christian school':'Church or ministry'} · ${esc(o.city)}</p>
+    <p class="muted" style="margin:2px 0">Contact: ${esc(o.contact_name)} · ${esc(o.contact)} · asked ${new Date(o.created_at).toLocaleDateString()}</p>
+    ${o.message?`<p class="muted" style="margin:2px 0;font-style:italic">"${esc(o.message)}"</p>`:''}
+    ${o.status!=='pending'?`<p class="muted" style="margin:2px 0">Code ${esc(o.code||'–')} · ${o.tutors} tutors · ${o.children} children · ${o.readings} readings${o.last?' · last reading '+o.last:''}</p>`:''}
+    ${grant&&grant.id===o.id?`<div class="note"><b>Send this to ${esc(o.contact_name)}</b> (the PIN is shown only now):<br><span id="gmsg">Your organization is approved for Dunong Basa (basa.dunong.org). Tutor join code: ${esc(grant.code)}. Coordinator PIN: ${esc(grant.pin)}. Tutors open the app, tap "Church or school", and type the code with their name. Coordinators tap "Coordinator sign in" and use the code and PIN. Please keep the PIN private.</span>
+      <div class="row" style="margin-top:8px"><button data-a="o-copy">Copy message</button></div></div>`:''}
+    <div class="row" style="margin-top:8px">${o.status==='pending'?`<button class="pri" data-a="o-act" data-v="approve" data-id="${o.id}">Approve</button><button class="ghost" data-a="o-act" data-v="reject" data-id="${o.id}">${V.ask==='reject'+o.id?'Tap again to reject':'Reject'}</button>`
+      :o.status==='active'?`<button class="ghost" data-a="o-act" data-v="newpin" data-id="${o.id}">${V.ask==='newpin'+o.id?'Tap again: new PIN':'New coordinator PIN'}</button><button class="ghost" data-a="o-act" data-v="suspend" data-id="${o.id}">${V.ask==='suspend'+o.id?'Tap again to pause':'Pause'}</button>`
+      :`<button class="ghost" data-a="o-act" data-v="${o.code?'reactivate':'approve'}" data-id="${o.id}">${o.code?'Turn back on':'Approve'}</button>`}</div></div>`;
+  return `<div class="row" style="justify-content:space-between"><h2 style="font-size:32px">Dunong admin</h2><div class="row"><button class="ghost" data-a="o-areload">Refresh</button><button class="ghost" data-a="o-aout">Sign out</button></div></div>
+  <div class="big"><div><b>${by('pending').length}</b>waiting</div><div><b>${by('active').length}</b>active</div><div><b>${by('active').reduce((m,o)=>m+o.children,0)}</b>children</div><div><b>${by('active').reduce((m,o)=>m+o.tutors,0)}</b>tutors</div></div>
+  ${by('pending').length?`<h3 style="font-size:24px;margin-top:14px">Waiting for approval</h3>${by('pending').map(card).join('')}`:''}
+  <h3 style="font-size:24px;margin-top:14px">Active</h3>${by('active').map(card).join('')||'<p class="muted">None yet.</p>'}
+  ${by('suspended').length||by('rejected').length?`<h3 style="font-size:24px;margin-top:14px">Paused or not approved</h3>${[...by('suspended'),...by('rejected')].map(card).join('')}`:''}`}
+
+app.addEventListener('submit',async e=>{const id=e.target.id;if(!['joinf','applyf','coordf','adminf'].includes(id))return;e.preventDefault();
+  const btn=e.target.querySelector('button.pri');if(btn)btn.disabled=true;
+  try{
+    if(id==='joinf'){const code=$('jc').value.trim(),name=$('jn').value.trim();if(!code||!name){toast('Please type the code and your name');return}
+      const r=await api('/join',{body:{code,tutor:name}});SYNC={token:r.token,org:r.org,tutor:name,last:null,state:'ok'};saveKeys();
+      data.sessions.forEach(x=>delete x.up);saveLocal();toast('Joined '+r.org);render();trySync(true)}
+    if(id==='applyf'){const v=k=>$(k).value.trim(),b={name:v('an'),type:$('at').value,contact_name:v('ap'),contact:v('ac2'),city:v('ay'),message:v('am'),website:$('aw').value};
+      if(!b.name||!b.contact_name||!b.contact||!b.city){toast('Please fill in every field');return}
+      await api('/apply',{body:b});V.applied=b.contact;render();window.scrollTo(0,0)}
+    if(id==='coordf'){const r=await api('/coord/login',{body:{code:$('cc').value,pin:$('cp').value}});COORD={token:r.token,org:r.org};saveKeys();go('coord');loadCoord()}
+    if(id==='adminf'){const k=$('ak').value.trim();if(!k)return;try{sessionStorage.setItem('dunong-admin',k)}catch(x){}loadAdmin()}
+  }catch(err){toast(err.error||'Something went wrong')}finally{if(btn&&btn.isConnected)btn.disabled=false}});
+
+app.addEventListener('click',async e=>{const b=e.target.closest('button[data-a^="o-"]');if(!b)return;const a=b.dataset.a,v=b.dataset.v,id=b.dataset.id;
+  try{
+    if(a==='o-home')go('org');
+    else if(a==='o-apply')go('apply',{applied:null});
+    else if(a==='o-coordin')go('coordin');
+    else if(a==='o-coord'){go('coord');loadCoord()}
+    else if(a==='o-reload')loadCoord();
+    else if(a==='o-coordout'){COORD=null;saveKeys();render()}
+    else if(a==='o-send'){b.disabled=true;await trySync(true);toast(unsent()?'Could not send yet. Check the internet.':'All readings sent')}
+    else if(a==='o-leave'){if(V.ask!=='leave'){V.ask='leave';render();return}SYNC=null;saveKeys();data.sessions.forEach(x=>delete x.up);V.ask=null;saveLocal();showSync();render();toast('This phone is disconnected. Its records stay here.')}
+    else if(a==='o-dl'){const r=await api('/coord/export.csv',{token:COORD.token,raw:true}),blob=await r.blob(),l=document.createElement('a');
+      const m=/filename="([^"]+)"/.exec(r.headers.get('Content-Disposition')||'');l.href=URL.createObjectURL(blob);l.download=m?m[1]:'dunong-basa.csv';document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(l.href);l.remove()},1000)}
+    else if(a==='o-newcode'){if(V.ask!=='nc'){V.ask='nc';render();return}V.ask=null;const r=await api('/coord/newcode',{body:{},token:COORD.token});toast('New code: '+r.code);loadCoord()}
+    else if(a==='o-tutor'){if(v==='0'&&V.ask!=='t'+id){V.ask='t'+id;render();return}V.ask=null;await api('/coord/tutor',{body:{id,active:v==='1'},token:COORD.token});loadCoord()}
+    else if(a==='o-areload')loadAdmin();
+    else if(a==='o-aout'){try{sessionStorage.removeItem('dunong-admin')}catch(x){}V.as=null;V.grant=null;render()}
+    else if(a==='o-copy'){const t=$('gmsg').textContent;navigator.clipboard.writeText(t).then(()=>toast('Copied')).catch(()=>toast('Copy was blocked here; select the text instead'))}
+    else if(a==='o-act'){if(['reject','suspend','newpin'].includes(v)&&V.ask!==v+id){V.ask=v+id;render();return}V.ask=null;
+      const r=await api('/admin/act',{body:{id,act:v},token:AKEY()});V.grant=r.pin?{id,code:r.code,pin:r.pin}:null;await loadAdmin()}
+  }catch(err){toast(err.error||'Something went wrong')}});
+if(location.hash==='#admin'){V={view:'admin'};if(AKEY())loadAdmin()}
+showSync();if(SY())trySync();
 
 render();
 }

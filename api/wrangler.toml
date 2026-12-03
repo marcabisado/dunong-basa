@@ -1,0 +1,11 @@
+name = "dunong-api"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = false
+routes = [ { pattern = "api.dunong.org", custom_domain = true } ]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "dunong"
+database_id = "__D1_ID__"   # filled in by the deploy workflow
+migrations_dir = "migrations"

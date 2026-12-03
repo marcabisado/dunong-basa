@@ -1,0 +1,308 @@
+// Dunong Basa central records API (api.dunong.org).
+// Organizations (churches, Christian schools) ask to join; the Dunong admin approves them.
+// Tutors join with their organization's code and send readings; coordinators sign in with code + PIN
+// and see only their own organization's records.
+
+const ALLOWED_ORIGINS = ['https://basa.dunong.org', 'http://127.0.0.1:8780', 'http://localhost:8780'];
+const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // no 0/O, 1/I/L
+const LEVELS = ['binhi', 'usbong', 'bunga'];
+
+const now = () => new Date().toISOString();
+const str = (v, max) => String(v == null ? '' : v).trim().slice(0, max);
+const int = v => (Number.isFinite(+v) ? Math.round(+v) : null);
+
+function rand(n) {
+  const b = crypto.getRandomValues(new Uint8Array(n));
+  let s = '';
+  for (const x of b) s += ALPHA[x % ALPHA.length];
+  return s;
+}
+function token() {
+  const b = crypto.getRandomValues(new Uint8Array(32));
+  return btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+async function sha(s) {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+function sameText(a, b) { // compares two hashes without stopping early
+  if (a.length !== b.length) return false;
+  let r = 0;
+  for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return r === 0;
+}
+const normCode = c => str(c, 20).toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+function cors(req) {
+  const o = req.headers.get('Origin');
+  return {
+    'Access-Control-Allow-Origin': ALLOWED_ORIGINS.includes(o) ? o : ALLOWED_ORIGINS[0],
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+    'Access-Control-Max-Age': '86400',
+    'Access-Control-Expose-Headers': 'Content-Disposition',
+    'Vary': 'Origin',
+  };
+}
+const json = (req, body, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...cors(req) } });
+const fail = (req, msg, status = 400) => json(req, { ok: false, error: msg }, status);
+
+async function body(req) {
+  const t = await req.text();
+  if (t.length > 1_000_000) throw new Error('too large');
+  return t ? JSON.parse(t) : {};
+}
+const bearer = req => (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '').trim();
+
+/* ---------- slow down guessing ---------- */
+async function limited(env, key, max, minutes) {
+  const r = await env.DB.prepare('SELECT n, until FROM attempts WHERE key=?').bind(key).first();
+  return r && r.until > now() && r.n >= max;
+}
+async function failed(env, key, minutes) {
+  const until = new Date(Date.now() + minutes * 60000).toISOString();
+  await env.DB.prepare(`INSERT INTO attempts(key,n,until) VALUES(?,1,?)
+    ON CONFLICT(key) DO UPDATE SET n = CASE WHEN attempts.until > ? THEN attempts.n+1 ELSE 1 END, until = excluded.until`)
+    .bind(key, until, now()).run();
+}
+const ipOf = req => req.headers.get('CF-Connecting-IP') || 'local';
+
+/* ---------- who is calling ---------- */
+async function asTutor(req, env) {
+  const t = bearer(req);
+  if (!t) return null;
+  const r = await env.DB.prepare(`SELECT t.id, t.name, t.active, t.org_id, o.name AS org, o.status
+    FROM tutors t JOIN orgs o ON o.id=t.org_id WHERE t.token_hash=?`).bind(await sha(t)).first();
+  return r || null;
+}
+async function asCoord(req, env, url) {
+  const t = bearer(req);
+  if (!t) return null;
+  const r = await env.DB.prepare(`SELECT s.org_id, o.name, o.status, o.code FROM sessions_ s JOIN orgs o ON o.id=s.org_id
+    WHERE s.token_hash=? AND s.expires_at > ?`).bind(await sha(t), now()).first();
+  return r && r.status === 'active' ? r : null;
+}
+async function isAdmin(req, env) {
+  const t = bearer(req);
+  if (!t || !env.ADMIN_KEY || env.ADMIN_KEY.length < 12) return false;
+  return sameText(await sha(t), await sha(env.ADMIN_KEY));
+}
+
+/* ---------- handlers ---------- */
+async function apply(req, env) {
+  const b = await body(req);
+  if (b.website) return json(req, { ok: true }); // hidden field: only robots fill it in
+  const o = {
+    name: str(b.name, 120), type: b.type === 'school' ? 'school' : 'church', contact_name: str(b.contact_name, 80),
+    contact: str(b.contact, 120), city: str(b.city, 80), message: str(b.message, 600),
+  };
+  if (!o.name || !o.contact_name || !o.contact || !o.city) return fail(req, 'Please fill in every field.');
+  if (await limited(env, 'apply:' + ipOf(req), 5, 1440)) return fail(req, 'Too many requests today. Please try again tomorrow.', 429);
+  await failed(env, 'apply:' + ipOf(req), 1440);
+  await env.DB.prepare(`INSERT INTO orgs(id,name,type,contact_name,contact,city,message,status,created_at)
+    VALUES(?,?,?,?,?,?,?,'pending',?)`).bind(crypto.randomUUID(), o.name, o.type, o.contact_name, o.contact, o.city, o.message, now()).run();
+  return json(req, { ok: true });
+}
+
+async function join(req, env) {
+  const b = await body(req);
+  const code = normCode(b.code), name = str(b.tutor, 60);
+  if (!code || !name) return fail(req, 'Please type the code and your name.');
+  const k = 'join:' + ipOf(req);
+  if (await limited(env, k, 15, 60)) return fail(req, 'Too many tries. Please wait an hour and try again.', 429);
+  const org = await env.DB.prepare(`SELECT id, name, status FROM orgs WHERE code=?`).bind(code).first();
+  if (!org || org.status !== 'active') { await failed(env, k, 60); return fail(req, 'That code was not found. Please check it with your coordinator.', 404); }
+  const t = token();
+  await env.DB.prepare(`INSERT INTO tutors(id,org_id,name,token_hash,created_at,last_seen) VALUES(?,?,?,?,?,?)`)
+    .bind(crypto.randomUUID(), org.id, name, await sha(t), now(), now()).run();
+  return json(req, { ok: true, token: t, org: org.name });
+}
+
+async function sync(req, env) {
+  const tu = await asTutor(req, env);
+  if (!tu) return fail(req, 'not joined', 401);
+  if (!tu.active || tu.status !== 'active') return fail(req, 'access removed', 403);
+  const b = await body(req), ts = now(), org = tu.org_id, stmts = [];
+  const groups = Array.isArray(b.groups) ? b.groups.slice(0, 200) : [];
+  const children = Array.isArray(b.children) ? b.children.slice(0, 2000) : [];
+  const sessions = Array.isArray(b.sessions) ? b.sessions.slice(0, 2000) : [];
+  for (const g of groups) {
+    const id = str(g.id, 40); if (!id) continue;
+    stmts.push(env.DB.prepare(`INSERT INTO groups_(org_id,id,tutor_id,name,lesson,removed,updated_at) VALUES(?,?,?,?,?,0,?)
+      ON CONFLICT(org_id,id) DO UPDATE SET tutor_id=excluded.tutor_id,name=excluded.name,lesson=excluded.lesson,removed=0,updated_at=excluded.updated_at`)
+      .bind(org, id, tu.id, str(g.name, 60) || 'Group', int(g.lesson), ts));
+  }
+  for (const c of children) {
+    const id = str(c.id, 40); if (!id) continue;
+    stmts.push(env.DB.prepare(`INSERT INTO children(org_id,id,tutor_id,group_id,name,level,removed,updated_at) VALUES(?,?,?,?,?,?,0,?)
+      ON CONFLICT(org_id,id) DO UPDATE SET tutor_id=excluded.tutor_id,group_id=excluded.group_id,name=excluded.name,level=excluded.level,removed=0,updated_at=excluded.updated_at`)
+      .bind(org, id, tu.id, str(c.group, 40), str(c.name, 40) || 'Child', LEVELS.includes(c.level) ? c.level : 'usbong', ts));
+  }
+  const saved = [];
+  for (const s of sessions) {
+    const id = str(s.id, 40); if (!id || !s.child) continue;
+    const kind = s.rt === 'Check' ? 'check' : 'lesson';
+    stmts.push(env.DB.prepare(`INSERT INTO readings(org_id,id,tutor_id,child_id,date,kind,lesson,cp,level,rt,words,errors,secs,wcpm,acc,q,expr,removed,received_at)
+      VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,?)
+      ON CONFLICT(org_id,id) DO UPDATE SET tutor_id=excluded.tutor_id,child_id=excluded.child_id,date=excluded.date,kind=excluded.kind,lesson=excluded.lesson,cp=excluded.cp,
+        level=excluded.level,rt=excluded.rt,words=excluded.words,errors=excluded.errors,secs=excluded.secs,wcpm=excluded.wcpm,acc=excluded.acc,q=excluded.q,expr=excluded.expr,removed=0,received_at=excluded.received_at`)
+      .bind(org, id, tu.id, str(s.child, 40), str(s.date, 10), kind, int(s.lesson), s.cp ? str(s.cp, 4) : null,
+        LEVELS.includes(s.level) ? s.level : 'usbong', str(s.rt, 10), int(s.read), int(s.errors), int(s.secs), int(s.wcpm),
+        Number.isFinite(+s.acc) ? Math.max(0, Math.min(1, +s.acc)) : null, int(s.q), int(s.expr), ts));
+    saved.push(id);
+  }
+  // What this phone no longer has (deleted readings, removed children or groups) is marked removed, not erased.
+  if (Array.isArray(b.have)) {
+    const have = new Set(b.have.map(x => str(x, 40)));
+    const mine = await env.DB.prepare(`SELECT id FROM readings WHERE org_id=? AND tutor_id=? AND removed=0`).bind(org, tu.id).all();
+    for (const r of mine.results) if (!have.has(r.id)) stmts.push(env.DB.prepare(`UPDATE readings SET removed=1 WHERE org_id=? AND id=?`).bind(org, r.id));
+    const kids = new Set(children.map(c => str(c.id, 40))), grs = new Set(groups.map(g => str(g.id, 40)));
+    const myKids = await env.DB.prepare(`SELECT id FROM children WHERE org_id=? AND tutor_id=? AND removed=0`).bind(org, tu.id).all();
+    for (const r of myKids.results) if (!kids.has(r.id)) stmts.push(env.DB.prepare(`UPDATE children SET removed=1 WHERE org_id=? AND id=?`).bind(org, r.id));
+    const myGr = await env.DB.prepare(`SELECT id FROM groups_ WHERE org_id=? AND tutor_id=? AND removed=0`).bind(org, tu.id).all();
+    for (const r of myGr.results) if (!grs.has(r.id)) stmts.push(env.DB.prepare(`UPDATE groups_ SET removed=1 WHERE org_id=? AND id=?`).bind(org, r.id));
+  }
+  stmts.push(env.DB.prepare(`UPDATE tutors SET last_seen=? WHERE id=?`).bind(ts, tu.id));
+  for (let i = 0; i < stmts.length; i += 90) await env.DB.batch(stmts.slice(i, i + 90));
+  return json(req, { ok: true, saved, org: tu.org, at: ts });
+}
+
+async function me(req, env) {
+  const tu = await asTutor(req, env);
+  if (!tu) return fail(req, 'not joined', 401);
+  return json(req, { ok: true, org: tu.org, tutor: tu.name, active: !!tu.active && tu.status === 'active' });
+}
+
+async function coordLogin(req, env) {
+  const b = await body(req), code = normCode(b.code), pin = normCode(b.pin);
+  const k = 'coord:' + code;
+  if (!code || !pin) return fail(req, 'Please type the code and PIN.');
+  if (await limited(env, k, 8, 30) || await limited(env, 'coordip:' + ipOf(req), 20, 60)) return fail(req, 'Too many tries. Please wait 30 minutes.', 429);
+  const org = await env.DB.prepare(`SELECT id, name, status, pin_hash FROM orgs WHERE code=?`).bind(code).first();
+  if (!org || org.status !== 'active' || !org.pin_hash || !sameText(org.pin_hash, await sha(org.id + ':' + pin))) {
+    await failed(env, k, 30); await failed(env, 'coordip:' + ipOf(req), 60);
+    return fail(req, 'The code or PIN is not right.', 401);
+  }
+  const t = token();
+  await env.DB.prepare(`INSERT INTO sessions_(token_hash,org_id,expires_at) VALUES(?,?,?)`)
+    .bind(await sha(t), org.id, new Date(Date.now() + 30 * 864e5).toISOString()).run();
+  return json(req, { ok: true, token: t, org: org.name });
+}
+
+async function coordSummary(req, env, url) {
+  const co = await asCoord(req, env, url);
+  if (!co) return fail(req, 'Please sign in again.', 401);
+  const o = co.org_id;
+  const [tutors, groups, children, checks, counts] = await Promise.all([
+    env.DB.prepare(`SELECT id,name,active,created_at,last_seen FROM tutors WHERE org_id=? ORDER BY name`).bind(o).all(),
+    env.DB.prepare(`SELECT id,tutor_id,name,lesson FROM groups_ WHERE org_id=? AND removed=0`).bind(o).all(),
+    env.DB.prepare(`SELECT id,tutor_id,group_id,name,level FROM children WHERE org_id=? AND removed=0 ORDER BY name`).bind(o).all(),
+    env.DB.prepare(`SELECT child_id,date,cp,level,wcpm,acc,q,expr FROM readings WHERE org_id=? AND removed=0 AND kind='check' ORDER BY date, received_at`).bind(o).all(),
+    env.DB.prepare(`SELECT child_id, COUNT(*) AS n, MAX(date) AS last FROM readings WHERE org_id=? AND removed=0 GROUP BY child_id`).bind(o).all(),
+  ]);
+  return json(req, { ok: true, org: co.name, code: co.code, tutors: tutors.results, groups: groups.results, children: children.results,
+    checks: checks.results, counts: counts.results });
+}
+
+async function coordExport(req, env, url) {
+  const co = await asCoord(req, env, url);
+  if (!co) return fail(req, 'Please sign in again.', 401);
+  const r = await env.DB.prepare(`SELECT r.date, t.name AS tutor, g.name AS grp, c.name AS child, r.level, r.kind, r.lesson, r.cp, r.rt,
+      r.words, r.errors, r.secs, r.wcpm, r.acc, r.q, r.expr
+    FROM readings r LEFT JOIN tutors t ON t.id=r.tutor_id LEFT JOIN children c ON c.org_id=r.org_id AND c.id=r.child_id
+    LEFT JOIN groups_ g ON g.org_id=c.org_id AND g.id=c.group_id
+    WHERE r.org_id=? AND r.removed=0 ORDER BY r.date, c.name`).bind(co.org_id).all();
+  const CP = { P: 'Placement check', Q1: 'Check, end of Months 1-3', Q2: 'Check, end of Months 4-6', Q3: 'Check, end of Months 7-9', Q4: 'Check, end of Months 10-12' };
+  const esc = v => { const s = v == null ? '' : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const rows = [['Date', 'Tutor', 'Group', 'Child', 'Level', 'Reading', 'Type', 'Words read', 'Errors', 'Seconds', 'WCPM', 'Accuracy %', 'Questions right (of 3)', 'Expression (1-4)']];
+  for (const x of r.results) rows.push([x.date, x.tutor, x.grp, x.child, x.level, x.kind === 'check' ? CP[x.cp] || 'Check' : 'Lesson ' + x.lesson, x.rt,
+    x.words, x.errors, x.secs, x.wcpm, x.acc == null ? '' : Math.round(x.acc * 100), x.q, x.expr == null ? '' : x.expr]);
+  const csv = '﻿' + rows.map(r => r.map(esc).join(',')).join('\r\n');
+  const fname = 'dunong-basa-' + co.name.replace(/[^A-Za-z0-9]+/g, '-').slice(0, 40) + '-' + now().slice(0, 10) + '.csv';
+  return new Response(csv, { headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="${fname}"`, 'Cache-Control': 'no-store', ...cors(req) } });
+}
+
+async function coordTutor(req, env, url) {
+  const co = await asCoord(req, env, url);
+  if (!co) return fail(req, 'Please sign in again.', 401);
+  const b = await body(req);
+  await env.DB.prepare(`UPDATE tutors SET active=? WHERE id=? AND org_id=?`).bind(b.active ? 1 : 0, str(b.id, 40), co.org_id).run();
+  return json(req, { ok: true });
+}
+
+async function coordNewCode(req, env, url) {
+  const co = await asCoord(req, env, url);
+  if (!co) return fail(req, 'Please sign in again.', 401);
+  const code = await freshCode(env);
+  await env.DB.prepare(`UPDATE orgs SET code=? WHERE id=?`).bind(code, co.org_id).run();
+  return json(req, { ok: true, code });
+}
+
+async function freshCode(env) {
+  for (;;) {
+    const c = rand(6);
+    if (!(await env.DB.prepare('SELECT 1 FROM orgs WHERE code=?').bind(c).first())) return c;
+  }
+}
+
+async function adminList(req, env) {
+  if (!(await isAdmin(req, env))) return fail(req, 'Admin key not accepted.', 401);
+  const r = await env.DB.prepare(`SELECT o.id,o.name,o.type,o.contact_name,o.contact,o.city,o.message,o.status,o.code,o.created_at,o.decided_at,
+      (SELECT COUNT(*) FROM tutors t WHERE t.org_id=o.id AND t.active=1) AS tutors,
+      (SELECT COUNT(*) FROM children c WHERE c.org_id=o.id AND c.removed=0) AS children,
+      (SELECT COUNT(*) FROM readings r WHERE r.org_id=o.id AND r.removed=0) AS readings,
+      (SELECT MAX(r.date) FROM readings r WHERE r.org_id=o.id AND r.removed=0) AS last
+    FROM orgs o ORDER BY CASE o.status WHEN 'pending' THEN 0 WHEN 'active' THEN 1 ELSE 2 END, o.created_at DESC`).all();
+  return json(req, { ok: true, orgs: r.results });
+}
+
+async function adminAct(req, env) {
+  if (!(await isAdmin(req, env))) return fail(req, 'Admin key not accepted.', 401);
+  const b = await body(req), id = str(b.id, 40);
+  const org = await env.DB.prepare('SELECT id,status,code FROM orgs WHERE id=?').bind(id).first();
+  if (!org) return fail(req, 'Not found', 404);
+  if (b.act === 'approve' || b.act === 'newpin') {
+    const code = org.code || await freshCode(env), pin = rand(8);
+    await env.DB.prepare(`UPDATE orgs SET status='active', code=?, pin_hash=?, decided_at=COALESCE(decided_at,?) WHERE id=?`)
+      .bind(code, await sha(org.id + ':' + pin), now(), id).run();
+    if (b.act === 'newpin') await env.DB.prepare('DELETE FROM sessions_ WHERE org_id=?').bind(id).run();
+    return json(req, { ok: true, code, pin });
+  }
+  if (['reject', 'suspend', 'reactivate'].includes(b.act)) {
+    const st = { reject: 'rejected', suspend: 'suspended', reactivate: 'active' }[b.act];
+    if (st === 'active' && !org.code) return fail(req, 'Approve it first.');
+    await env.DB.prepare(`UPDATE orgs SET status=?, decided_at=? WHERE id=?`).bind(st, now(), id).run();
+    if (st !== 'active') await env.DB.prepare('DELETE FROM sessions_ WHERE org_id=?').bind(id).run();
+    return json(req, { ok: true });
+  }
+  return fail(req, 'Unknown action');
+}
+
+export default {
+  async fetch(req, env) {
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
+    const url = new URL(req.url), p = url.pathname.replace(/\/+$/, '');
+    try {
+      if (p === '' || p === '/v1') return json(req, { ok: true, name: 'Dunong Basa records API' });
+      if (req.method === 'POST') {
+        if (p === '/v1/apply') return await apply(req, env);
+        if (p === '/v1/join') return await join(req, env);
+        if (p === '/v1/sync') return await sync(req, env);
+        if (p === '/v1/coord/login') return await coordLogin(req, env);
+        if (p === '/v1/coord/tutor') return await coordTutor(req, env, url);
+        if (p === '/v1/coord/newcode') return await coordNewCode(req, env, url);
+        if (p === '/v1/admin/act') return await adminAct(req, env);
+      }
+      if (req.method === 'GET') {
+        if (p === '/v1/me') return await me(req, env);
+        if (p === '/v1/coord/summary') return await coordSummary(req, env, url);
+        if (p === '/v1/coord/export.csv') return await coordExport(req, env, url);
+        if (p === '/v1/admin/orgs') return await adminList(req, env);
+      }
+      return fail(req, 'Not found', 404);
+    } catch (e) {
+      return fail(req, 'Something went wrong. Please try again.', 500);
+    }
+  },
+};

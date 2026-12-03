@@ -3,3 +3,11 @@
 Bible-based reading-fluency web app for Filipino children and older beginners, live at https://basa.dunong.org.
 
 Files: `index.html` (the whole app), `sw.js` (offline cache; bump `CACHE` on every change), `manifest.webmanifest`, icons, and `CNAME` for the custom domain. Served by GitHub Pages from the `main` branch.
+
+## Central records (api.dunong.org)
+
+`api/` is a Cloudflare Worker with a D1 database that keeps each church's or Christian school's records separate.
+Organizations ask to join in the app; the Dunong admin approves them at https://basa.dunong.org/#admin.
+Tutors join with their organization's code; coordinators sign in with the code and PIN.
+`.github/workflows/deploy-api.yml` deploys it on every change under `api/`, using the repository secrets
+`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and `DUNONG_ADMIN_KEY`.
