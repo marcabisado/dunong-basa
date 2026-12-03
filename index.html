@@ -106,14 +106,27 @@ button.spk{min-width:48px;font-size:20px;padding:4px 10px}
 details summary{min-height:32px}
 .card td.muted{white-space:nowrap}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
-@media(max-width:600px){header h1{font-size:26px}.clock{font-size:36px}}
+@media(max-width:600px){header{padding:8px 12px;gap:8px;flex-wrap:nowrap}header h1{font-size:21px}header p{display:none}header svg{width:28px;height:28px;flex:none}
+  header #back{min-height:36px;padding:4px 10px;font-size:14px;white-space:nowrap;flex:none}header h1{white-space:nowrap}header #sync{font-size:12px;text-align:right;max-width:9em;line-height:1.2}header #inst{min-height:36px;padding:4px 10px;font-size:14px}.clock{font-size:36px}}
+/* long words fit their buttons */
+.choices button{overflow-wrap:anywhere}.choices button.long{font-size:clamp(17px,4.6vw,22px);padding:8px 4px}
+/* celebrations */
+.stars{display:flex;gap:10px;justify-content:center;margin:10px 0 4px}.stars svg{width:64px;height:64px}
+.stars .on{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both}.stars .on:nth-child(2){animation-delay:.25s}.stars .on:nth-child(3){animation-delay:.5s}
+.starlbl{display:flex;gap:10px;justify-content:center;font-size:13px;color:var(--soft);text-align:center}.starlbl span{width:64px}
+@keyframes pop{0%{transform:scale(0) rotate(-30deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+.leaves{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}.leaves i{position:absolute;top:-30px;width:16px;height:10px;border-radius:0 10px 0 10px;background:#3f9b4b;animation:fall 2.8s linear forwards}
+@keyframes fall{to{transform:translate(var(--dx),105vh) rotate(540deg);opacity:.9}}
+.grow{animation:grow 1.2s ease-out both;transform-origin:50% 100%}@keyframes grow{0%{transform:scale(.6)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.week{display:flex;gap:2px;margin:8px 0 2px}.week i{width:15px;height:15px;flex:none;font-size:9px!important;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:11px;color:var(--soft)}.week i.r{background:var(--pri);border-color:var(--pri);color:var(--prink)}.week i.t{border-color:var(--pri)}
+@media(prefers-reduced-motion:reduce){.stars .on,.grow{animation:none}.leaves{display:none}}
 </style>
 </head>
 <body>
 <header>
   <button id="back" hidden aria-label="Back">← Back</button>
   <svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 10c7-2 13-1 18 3 5-4 11-5 18-3v28c-7-2-13-1-18 3-5-4-11-5-18-3z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M24 13v28" stroke="currentColor" stroke-width="3"/></svg>
-  <div><h1>Bilis at Galing sa Pagbasa</h1><p>Dunong Basa · Bible stories for reading fluency</p></div>
+  <div><h1>Dunong Basa</h1><p>Bilis at Galing sa Pagbasa · Bible stories for reading fluency</p></div>
   <span class="sp"></span><span class="muted" id="sync" style="color:inherit"></span><button id="inst" hidden style="border-color:currentColor;color:inherit">Install app</button>
 </header>
 <main id="app"></main>
@@ -138,7 +151,7 @@ const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const $=id=>document.getElementById(id), app=$('app');
 $('back').addEventListener('click',()=>{if(history.state&&history.state.d>0)history.back();else goBack()});
 const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)};
-const today=()=>new Date().toISOString().slice(0,10);
+const today=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const uid=()=>Math.random().toString(36).slice(2,10);
 
 /* ---------- storage: on this phone, with backup to a file ---------- */
@@ -606,7 +619,7 @@ function startLesson(x,o){
 function startReview(x){const w=warmRounds(x);if(!w){toast('No review words due today');return}
   x.cur={review:true,steps:['warm','done'],si:0,warm:{r:w,i:0},q:[],started:today()};save();V.xrun=null;go('xsess')}
 const xstep=x=>x.cur.steps[x.cur.si];
-function nextStep(x){try{speechSynthesis.cancel()}catch(e){}V.xrun=null;V.xplay=false;x.cur.si=Math.min(x.cur.si+1,x.cur.steps.length-1);if(xstep(x)==='done')finishLesson(x);save();render();window.scrollTo(0,0);autoSay(x)}
+function nextStep(x){try{speechSynthesis.cancel()}catch(e){}V.xrun=null;V.xplay=false;V.cheered=false;x.cur.si=Math.min(x.cur.si+1,x.cur.steps.length-1);if(xstep(x)==='done')finishLesson(x);save();render();window.scrollTo(0,0);autoSay(x)}
 function autoSay(x){const c=x.cur;if(!c)return;const st=xstep(x);
   if(st==='find'||st==='warm'){const R=(st==='find'?c.find:c.warm);const r=R&&R.r[R.i];if(r&&r.a==null)setTimeout(()=>xsay(r.t,{rate:0.7}),250)}}
 function finishLesson(x){
@@ -616,12 +629,15 @@ function finishLesson(x){
   if(c.lupa){const ok=find>=Math.ceil(fof*0.75);
     if(ok&&!x.lupaDone.includes(c.n))x.lupaDone.push(c.n);
     xlog({learner:x.id,kind:'lupa',lesson:c.n,level:'lupa',find,of:fof});
-    c.result={lupa:true,ok,find,fof};if(ok)x.lastDone=today();return}
+    c.result={lupa:true,ok,find,fof,stars:1+(find>=Math.ceil(fof/2)?1:0)+(ok?1:0)};if(ok)x.lastDone=today();x.stars=x.stars||{};x.stars['L'+c.n]=Math.max(x.stars['L'+c.n]||0,c.result.stars);return}
   const base=c.retry?c.hot:c.cold,acc=base?base.acc:0,ok=acc>=0.9&&q>=2&&(!canSpeak()||find>=3);
   if(c.cold)xlog({learner:x.id,kind:'cold',lesson:c.n,level:c.lv,wcpm:c.cold.wcpm,acc:c.cold.acc,secs:c.cold.secs,q,find,buddy:!!c.cold.buddy});
   if(c.hot)xlog({learner:x.id,kind:'hot',lesson:c.n,level:c.lv,wcpm:c.hot.wcpm,acc:c.hot.acc,secs:c.hot.secs,q,find,buddy:!!c.hot.buddy});
   if(ok){if(!x.done.includes(c.n))x.done.push(c.n);delete x.tries[c.n];x.lastDone=today()}else x.tries[c.n]=(x.tries[c.n]||0)+1;
-  c.result={ok,acc,q,find,fof,cold:c.cold,hot:c.hot}}
+  /* three stars for a child: read the whole story; understood it (2 of 3 questions); grew (last reading faster or more accurate than the first) */
+  const grew=c.cold&&c.hot?(c.hot.wcpm>c.cold.wcpm||c.hot.acc>c.cold.acc):acc>=0.95;
+  const stars=1+(q>=2?1:0)+(grew?1:0);x.stars=x.stars||{};x.stars[c.n]=Math.max(x.stars[c.n]||0,stars);
+  c.result={ok,acc,q,find,fof,cold:c.cold,hot:c.hot,stars,grew}}
 
 /* ---------- offers on the learner's home ---------- */
 function offers(x){
@@ -636,6 +652,27 @@ function offers(x){
       out.push(`<div class="note"><b>This story is a hard one.</b> That's okay! Reading it with someone helps a lot: ask a family member or friend to listen.${lower&&lower!=='lupa'&&xstory(n,lower)?`<div class="row" style="margin-top:8px"><button data-a="x-easy">Read the easier version of this story</button></div>`:lower==='lupa'?`<div class="row" style="margin-top:8px"><button data-a="x-easy">Practice this story's words first</button></div>`:''}</div>`)}}
   if(x.ret&&x.level!==x.ret.lv&&xdone(x).length>=x.ret.after)out.push(`<div class="note"><b>Try ${XN[x.ret.lv]} again?</b> You've practiced 4 lessons at ${XN[x.level]}. <div class="row" style="margin-top:8px"><button class="pri" data-a="x-lv" data-v="${x.ret.lv}">Go back to ${XN[x.ret.lv]}</button></div></div>`);
   return out.join('')}
+
+/* ---------- sounds and cheers ---------- */
+const soundOn=()=>{try{return localStorage.getItem('dunong-sound')!=='off'}catch(e){return true}};
+let actx=null;
+function sfx(kind){if(!soundOn())return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();
+  const N={right:[[880,0,.11],[1320,.09,.2]],wrong:[[300,0,.16,'triangle'],[240,.13,.24,'triangle']],star:[[1568,0,.12],[2093,.08,.18]],
+    cheer:[[523,0,.14],[659,.12,.14],[784,.24,.14],[1047,.36,.36]]}[kind]||[];const t0=actx.currentTime;
+  N.forEach(([f,at,dur,type])=>{const o=actx.createOscillator(),g=actx.createGain();o.type=type||'sine';o.frequency.value=f;
+    g.gain.setValueAtTime(0,t0+at);g.gain.linearRampToValueAtTime(type?0.12:0.18,t0+at+0.015);g.gain.exponentialRampToValueAtTime(0.001,t0+at+dur);
+    o.connect(g).connect(actx.destination);o.start(t0+at);o.stop(t0+at+dur+0.05)})}catch(e){}}
+function leaves(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const d=document.createElement('div');d.className='leaves';
+  for(let i=0;i<18;i++){const l=document.createElement('i');l.style.left=(Math.random()*100)+'vw';l.style.setProperty('--dx',(Math.random()*120-60)+'px');
+    l.style.animationDelay=(Math.random()*0.8)+'s';l.style.background=['#3f9b4b','#6cbf5a','#2f7d3b','#63cccb'][i%4];d.appendChild(l)}
+  document.body.appendChild(d);setTimeout(()=>d.remove(),4000)}
+const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="FILL" stroke="#c98a00" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+function starsHTML(n,labels){return `<div class="stars" role="img" aria-label="${n} of 3 stars">${[0,1,2].map(i=>`<span class="${i<n?'on':''}">${STAR.replace('FILL',i<n?'#ffc626':'var(--line)')}</span>`).join('')}</div>
+  <div class="starlbl">${labels.map(l=>`<span>${l}</span>`).join('')}</div>`}
+/* this week (Monday to Sunday): days with at least one session; goal is 3 */
+const WEEK_GOAL=3;
+function weekDays(x){const t=today(),dow=(new Date(t+'T00:00:00Z').getUTCDay()+6)%7,mon=addDays(t,-dow);
+  return [0,1,2,3,4,5,6].map(i=>{const d=addDays(mon,i);return{d,read:x.days.includes(d),today:d===t}})}
 
 /* ---------- growth picture ---------- */
 function plant(n){const st=n===0?0:n<4?1:n<9?2:3,g='#3f9b4b',h=[102,80,56,40][st];
@@ -680,13 +717,17 @@ function xme(){
   ${doneToday&&n?`<p style="margin:8px 0 0"><button class="link" data-a="x-go">Keep going: start Lesson ${n} now</button></p>`:''}
   ${due&&!x.cur&&!doneToday&&x.level?`<p style="margin:8px 0 0"><button class="link" data-a="x-rev">Practice ${due} review word${due===1?'':'s'} first</button></p>`:''}
   ${x.level?`<div class="big" style="margin-top:20px">
-   ${x.adult?`<div><b>${cnt}</b>lessons mastered<div class="pbar"><i style="width:${Math.min(100,cnt/Math.max(1,total)*100)}%"></i></div></div>`:`<div class="plant">${plant(cnt)}<span><b style="font-size:30px">${STAGE(cnt)[0]}</b>${cnt} lesson${cnt===1?'':'s'} mastered: your plant is ${STAGE(cnt)[1]}</span></div>`}
+   ${x.adult?`<div><b>${cnt}</b>lessons mastered<div class="pbar"><i style="width:${Math.min(100,cnt/Math.max(1,total)*100)}%"></i></div></div>`:`<div class="plant"><span class="${V.grew?'grow':''}" style="display:inline-block">${plant(cnt)}</span><span><b style="font-size:30px">${STAGE(cnt)[0]}</b>${cnt} lesson${cnt===1?'':'s'} mastered: your plant is ${STAGE(cnt)[1]}</span></div>`}
+   ${(()=>{const wk=weekDays(x),n=wk.filter(d=>d.read).length;return `<div><b>${Math.min(n,7)}/${WEEK_GOAL}</b>${n>=WEEK_GOAL?'days this week: goal reached! <span class="fil">Galing!</span>':'days this week'}
+     <span class="week" aria-hidden="true">${wk.map((d,i)=>`<i class="${d.read?'r':''}${d.today?' t':''}">${'MTWTFSS'[i]}</i>`).join('')}</span></div>`})()}
    <div><b>${streak(x)}</b>day${streak(x)===1?'':'s'} in a row</div>
+   ${!x.adult&&x.stars&&Object.keys(x.stars).length?`<div><b>${Object.values(x.stars).reduce((m,v)=>m+v,0)}</b>stars earned</div>`:''}
    ${x.level!=='lupa'?`<div><b>${best||'–'}</b>best first reading (words correct per minute)</div>`:''}</div>`:''}
   ${xhistory(x)}
   <details class="card" style="margin-top:18px"><summary style="cursor:pointer;font-weight:700">Settings for ${esc(x.name)}</summary>
    <div class="row" style="margin-top:12px"><button data-a="x-place">Retake the placement check</button>
    <button data-a="x-adult">${x.adult?'Use the colourful look':'Use the plain adult look'}</button>
+   <button data-a="x-snd">${soundOn()?'Turn sounds off':'Turn sounds on'}</button>
    ${x.cur?`<button data-a="x-drop">Stop the unfinished lesson</button>`:''}</div>
    <p class="muted" style="margin:12px 0 6px">Change level by hand</p><div class="seg">${XLV.map(k=>`<button class="${x.level===k?'on':''}" data-a="x-lv" data-v="${k}">${XN[k]}</button>`).join('')}</div>
    <p style="margin-top:18px"><button class="ghost" data-a="x-rm">${V.ask==='xrm'?'Tap again to remove '+esc(x.name)+' and all their readings':'Remove this learner'}</button></p></details>`}
@@ -715,7 +756,7 @@ function xfind(R,title,x,en,fil){const r=R.r[R.i];
   return `${stepHead(x,title,en,fil)}
   <p class="muted">Word ${R.i+1} of ${R.r.length}</p>
   <button class="ghost" data-a="x-say" data-v="${esc(r.t)}" style="font-size:20px">🔊 Hear it again</button>
-  <div class="choices">${r.ch.map(w=>`<button class="${r.a==null?'':w===r.t?'y':w===r.a?'n':''}" data-a="x-pickw" data-v="${esc(w)}" ${r.a!=null?'disabled':''}>${esc(form(w))}</button>`).join('')}</div>
+  <div class="choices">${r.ch.map(w=>`<button class="${r.a==null?'':w===r.t?'y':w===r.a?'n':''}${r.ch.some(z=>z.length>7)?' long':''}" data-a="x-pickw" data-v="${esc(w)}" ${r.a!=null?'disabled':''}>${esc(form(w))}</button>`).join('')}</div>
   ${r.a!=null?`<div class="note">${r.a===r.t?'<b>Tama!</b> That’s right.':`<b>Not yet.</b> The word was <b>${esc(form(r.t))}</b>. It will come back for practice.`}</div><button class="pri wide" data-a="x-fnext">Next</button>`:''}`}
 
 function xsess(){
@@ -746,16 +787,28 @@ function xsess(){
   if(st==='talk')return `${stepHead(x,'Talk about it','Think about this, or talk about it with someone at home.','Pag-isipan ito, o pag-usapan kasama ang pamilya.')}
    <div class="card" style="font-size:22px">${esc(s.k)}</div><button class="pri wide" data-a="x-step" style="margin-top:14px">Finish</button>`;
   return xresult(x)}
-function xresult(x){const c=x.cur,R=c.result||{};
-  if(R.review)return `<h2 style="font-size:34px">Review done!</h2><div class="big"><div><b>${R.right}/${R.of}</b>words found</div></div><button class="pri wide" data-a="x-fin">Back to my page</button>`;
-  if(R.lupa)return `<h2 style="font-size:34px">${R.ok?'Galing!':'Good work!'}</h2><div class="big"><div><b>${R.find}/${R.fof}</b>words found</div></div>
-   <div class="note">${R.ok?'You know this week’s words. Next time: a new story’s words.':'Next time we’ll practice these words again. Every try makes you stronger.'}</div><button class="pri wide" data-a="x-fin">Back to my page</button>`;
+function xresult(x){const c=x.cur,R=c.result||{},title=c.n?L[c.n-1].t:'';
+  if(!V.cheered){V.cheered=true;setTimeout(()=>{if(R.ok||R.review){sfx('cheer');if(!x.adult&&R.ok)leaves()}else sfx('star')},350)}
+  if(R.review)return `<h2 style="font-size:34px">Review done!</h2><p style="font-size:22px">You found <b>${R.right}</b> of ${R.of} words. <span class="fil">Galing!</span></p><button class="pri wide" data-a="x-fin">Back to my page</button>`;
+  if(R.lupa)return `<h2 style="font-size:34px;text-align:center">${R.ok?'Galing!':'Good work today!'}</h2>
+   ${x.adult?'':starsHTML(R.stars,['Listened and said it','Found half the words','Knows the words'])}
+   <p style="font-size:22px;text-align:center">You found <b>${R.find}</b> word${R.find===1?'':'s'}!</p>
+   <div class="note">${R.ok?'You know this week’s words. Next time: a new story’s words.':'Next time we’ll practice these words again. Every try makes you stronger. <span class="fil">Kaya mo ’yan!</span>'}</div><button class="pri wide" data-a="x-fin">Back to my page</button>`;
   const jump=R.cold&&R.hot?R.hot.wcpm-R.cold.wcpm:null;
-  return `<h2 style="font-size:34px">${R.ok?(x.adult?'Lesson mastered':'Galing! Lesson mastered!'):'Good work! Let’s try again next time.'}</h2>
-  <div class="big">${R.cold?`<div><b>${R.cold.wcpm}</b>first reading (words correct per minute)</div>`:''}${R.hot?`<div><b>${R.hot.wcpm}</b>last reading</div>`:''}
-  <div><b>${Math.round(R.acc*100)}%</b>words read</div><div><b>${R.q}/3</b>questions</div>${R.fof&&canSpeak()?`<div><b>${R.find}/${R.fof}</b>words found</div>`:''}</div>
-  ${jump!=null?`<p style="font-size:20px">${jump>0?`▲ ${jump} more words per minute than your first reading! <span class="fil">Mas mabilis ka na!</span>`:'You practiced hard today. Speed will come!'}</p>`:''}
-  <div class="note">${R.ok?(c.easier?'You mastered the easier version, so this lesson counts as done.':'The next lesson opens tomorrow. Come back and read again!'):`To master a lesson: read ${R.acc<0.9?'<b>at least 9 of every 10 words</b>':'9 of every 10 words'}, get ${R.q<2?'<b>2 of 3 questions</b>':'2 of 3 questions'}${canSpeak()?`, and find ${R.find<3?'<b>3 of 4 words</b>':'3 of 4 words'}`:''}. Next time you’ll start from Listen.`}</div>
+  const growth=jump!=null&&jump>0?`You read <b>${jump} more word${jump===1?'':'s'}</b> in one minute than your first try! <span class="fil">Mas mabilis ka na!</span>`
+    :R.cold&&R.hot&&R.hot.acc>R.cold.acc?`You read more words right than your first try! <span class="fil">Mas magaling ka na!</span>`
+    :`You practiced hard today. Speed will come! <span class="fil">Kaya mo ’yan!</span>`;
+  const nums=`<div class="big">${R.cold?`<div><b>${R.cold.wcpm}</b>first reading (words correct per minute)</div>`:''}${R.hot?`<div><b>${R.hot.wcpm}</b>last reading</div>`:''}
+    <div><b>${Math.round(R.acc*100)}%</b>words read right</div><div><b>${R.q}/3</b>questions</div>${R.fof&&canSpeak()?`<div><b>${R.find}/${R.fof}</b>words found</div>`:''}</div>`;
+  const rule=`To master a lesson: read ${R.acc<0.9?'<b>at least 9 of every 10 words</b>':'9 of every 10 words'} right, get ${R.q<2?'<b>2 of 3 questions</b>':'2 of 3 questions'}${canSpeak()?`, and find ${R.find<3?'<b>3 of 4 words</b>':'3 of 4 words'}`:''}.`;
+  if(x.adult)return `<h2 style="font-size:34px">${R.ok?'Lesson mastered':'Good work today'}</h2>${nums}
+    ${jump!=null?`<p style="font-size:20px">${jump>0?`▲ ${jump} more words per minute than your first reading.`:'Speed comes with practice.'}</p>`:''}
+    <div class="note">${R.ok?(c.easier?'You mastered the easier version, so this lesson counts as done.':'The next lesson opens tomorrow.'):rule+' Next time you’ll start from Listen.'}</div><button class="pri wide" data-a="x-fin">Back to my page</button>`;
+  return `<h2 style="font-size:34px;text-align:center">${R.ok?`Galing! You mastered ${esc(title)}!`:'Good work today!'}</h2>
+  ${starsHTML(R.stars,['Read the story','Understood it','Grew today'])}
+  <p style="font-size:21px;text-align:center;margin:14px 0">${growth}</p>
+  <div class="note">${R.ok?(c.easier?'You mastered the easier version, so this lesson counts as done. Your plant grew!':'Your plant grew! The next story opens tomorrow. Come back and read again!'):`Read this story once more next time to master it. ${rule} <span class="fil">Konti na lang!</span>`}</div>
+  <details class="card" style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">For grown-ups: the numbers</summary>${nums}</details>
   <button class="pri wide" data-a="x-fin">Back to my page</button>`}
 
 function xplace(){
@@ -765,7 +818,7 @@ function xplace(){
   if(P.step==='words'){const r=P.r[P.i];
     return `${head('Find the word','Listen to the word, then tap it.','Pakinggan ang salita, tapos i-tap ito.')}
     <p class="muted">Word ${P.i+1} of ${P.r.length}</p><button class="ghost" data-a="x-say" data-v="${r.t}" style="font-size:20px">🔊 Hear it again</button>
-    <div class="choices">${r.ch.map(w=>`<button data-a="x-pw" data-v="${w}">${esc(form(w))}</button>`).join('')}</div>`}
+    <div class="choices">${r.ch.map(w=>`<button class="${r.ch.some(z=>z.length>7)?'long':''}" data-a="x-pw" data-v="${w}">${esc(form(w))}</button>`).join('')}</div>`}
   const s=CK.P[P.lv];
   if(P.step==='read')return `${head(`Read: ${esc(s.t)}`,'Read this story out loud once, the best you can.','Basahin ang kuwento nang malakas.')}${xtimer(s,'place')}`;
   if(P.step==='quiz'){const all=P.q.every(z=>z.a!=null);
@@ -798,10 +851,11 @@ function xAct(a,b){
   if(a==='x-lv'){if(b.dataset.back)x.ret={lv:x.level,after:xdone(Object.assign({},x,{level:v})).length+4};else if(x.ret&&v===x.ret.lv)x.ret=null;
     x.level=v;x.cur=null;save();toast(x.name+' now reads at '+XN[v]);render();return}
   if(a==='x-adult'){x.adult=!x.adult;save();render();return}
+  if(a==='x-snd'){try{localStorage.setItem('dunong-sound',soundOn()?'off':'on')}catch(e){}if(soundOn())sfx('right');render();return}
   if(a==='x-drop'){x.cur=null;save();render();return}
   if(a==='x-rm'){if(V.ask==='xrm'){data.lsess=data.lsess.filter(s=>s.learner!==x.id);data.learners=data.learners.filter(l=>l.id!==x.id);save();go('xhome')}else{V.ask='xrm';render()}return}
   if(a==='x-exit'){try{speechSynthesis.cancel()}catch(e){}V.xplay=false;save();go('xme');return}
-  if(a==='x-fin'){x.cur=null;save();go('xme');return}
+  if(a==='x-fin'){const R=x.cur&&x.cur.result;V.grew=!!(R&&R.ok)&&!x.adult;V.cheered=false;x.cur=null;save();go('xme');if(V.grew)setTimeout(()=>{V.grew=false},1500);return}
   if(a==='x-step'){nextStep(x);return}
   /* timer, shared by placement and sessions */
   if(a==='x-tgo'){const r=V.xrun;r.state='on';r.t0=performance.now();clearInterval(xAct.h);xAct.h=setInterval(()=>{const e=$('xclk');if(!V.xrun||V.xrun.state!=='on'){clearInterval(xAct.h);return}if(e)e.textContent=Math.floor((performance.now()-V.xrun.t0)/1000)},250);render();return}
@@ -823,10 +877,10 @@ function xAct(a,b){
     return placeEnd(x,P.passed||'lupa')}
   /* session steps */
   const c=x.cur;if(!c)return;
-  if(a==='x-pickw'){const R=xstep(x)==='warm'?c.warm:c.find,r=R.r[R.i];if(r.a!=null)return;r.a=v;
+  if(a==='x-pickw'){const R=xstep(x)==='warm'?c.warm:c.find,r=R.r[R.i];if(r.a!=null)return;r.a=v;sfx(v===r.t?'right':'wrong');
     if(v===r.t){if(xstep(x)==='warm'||x.words[r.t])known(x,r.t)}else hard(x,r.t);save();render();return}
   if(a==='x-fnext'){const R=xstep(x)==='warm'?c.warm:c.find;R.i++;if(R.i>=R.r.length){nextStep(x);return}save();render();autoSay(x);return}
-  if(a==='x-ans'){const z=c.q[+b.dataset.i];if(z.a!=null)return;z.a=+v;save();render();return}
+  if(a==='x-ans'){const z=c.q[+b.dataset.i];if(z.a!=null)return;z.a=+v;sfx(z.o[z.a][1]?'right':'wrong');save();render();return}
   if(a==='x-pr'){c.pr=Math.min(2,c.pr+1);save();render();return}
   if(a==='x-echo'){c.echo++;save();render();lineSay(x);return}
   if(a==='x-line'){lineSay(x);return}
