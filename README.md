@@ -11,3 +11,7 @@ Organizations ask to join in the app; the Dunong admin approves them at https://
 Tutors join with their organization's code; coordinators sign in with the code and PIN.
 `.github/workflows/deploy-api.yml` deploys it on every change under `api/`, using the repository secrets
 `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and `DUNONG_ADMIN_KEY`.
+
+## Dunong sites strip
+
+The "Bahagi ng Dunong" block just before `</body>` (between `<!-- dunong-family -->` comments) links Balitang Panalo, Dunong Basa and Dunong Lingkod. The same block is on all three sites; change it in all three repos together.
