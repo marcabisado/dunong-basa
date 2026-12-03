@@ -4,10 +4,6 @@ compatibility_date = "2026-11-01"
 workers_dev = false
 routes = [ { pattern = "api.dunong.org", custom_domain = true } ]
 
-# Daily clean-up at 2:00 a.m. Philippine time (18:00 UTC)
-[triggers]
-crons = ["0 18 * * *"]
-
 [[d1_databases]]
 binding = "DB"
 database_name = "dunong"

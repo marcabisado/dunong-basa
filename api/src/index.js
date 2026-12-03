@@ -271,7 +271,7 @@ async function cleanup(env) {
     env.DB.prepare('DELETE FROM readings WHERE removed=1 AND received_at < ?').bind(monthAgo),   // readings a tutor deleted
     env.DB.prepare('DELETE FROM groups_ WHERE removed=1 AND updated_at < ?').bind(yearAgo),
     env.DB.prepare('DELETE FROM sessions_ WHERE expires_at < ?').bind(now()),
-    env.DB.prepare('DELETE FROM attempts WHERE until < ?').bind(now()),
+    env.DB.prepare("DELETE FROM attempts WHERE until < ? AND key <> 'cleanup-day'").bind(now()),
   ]);
   return left.results.length;
 }
@@ -316,9 +316,18 @@ async function adminAct(req, env) {
   return fail(req, 'Unknown action');
 }
 
+/* Runs the clean-up at most once a day, after the first request of the day (no timer setup needed). */
+async function dailyCleanup(env) {
+  const day = now().slice(0, 10);
+  const r = await env.DB.prepare(`INSERT INTO attempts(key,n,until) VALUES('cleanup-day',1,?)
+    ON CONFLICT(key) DO UPDATE SET until=excluded.until, n=attempts.n+1 WHERE attempts.until < excluded.until`).bind(day).run();
+  if (r.meta && r.meta.changes) await cleanup(env);
+}
+
 export default {
   async scheduled(event, env, ctx) { ctx.waitUntil(cleanup(env)); },
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
+    if (ctx && ctx.waitUntil) ctx.waitUntil(dailyCleanup(env).catch(() => {}));
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
     const url = new URL(req.url), p = url.pathname.replace(/\/+$/, '');
     try {
