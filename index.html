@@ -35,7 +35,7 @@ h1,h2,h3{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.05;margin:0;te
 header{background:var(--band);color:var(--bandink);padding:18px max(5vw,16px) 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 header h1{font-size:30px;font-weight:800}header p{margin:0;font-size:15px;opacity:.85}
 header .sp{flex:1}
-header #back{border-color:currentColor;color:inherit;min-height:40px;padding:6px 12px;font-weight:700}
+header #back,header #homeb{border-color:currentColor;color:inherit;min-height:40px;padding:6px 12px;font-weight:700;background:transparent}
 main{max-width:880px;margin:0 auto;padding:22px max(4vw,14px) 60px}
 button{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:2px solid var(--ink);background:transparent;color:var(--ink);padding:8px 16px;cursor:pointer}
 button.pri{background:var(--pri);border-color:var(--pri);color:var(--prink);font-weight:700}
@@ -107,7 +107,7 @@ details summary{min-height:32px}
 .card td.muted{white-space:nowrap}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 @media(max-width:600px){header{padding:8px 12px;gap:8px;flex-wrap:nowrap}header h1{font-size:21px}header p{display:none}header svg{width:28px;height:28px;flex:none}
-  header #back{min-height:36px;padding:4px 10px;font-size:14px;white-space:nowrap;flex:none}header h1{white-space:nowrap}header #sync{font-size:12px;text-align:right;max-width:9em;line-height:1.2}header #inst{min-height:36px;padding:4px 10px;font-size:14px}.clock{font-size:36px}}
+  header #back,header #homeb{min-height:36px;padding:4px 10px;font-size:14px;white-space:nowrap;flex:none}header>div p{display:none}header .hl{display:none}header #sync{max-width:6.5em}header h1{white-space:nowrap}header #sync{font-size:12px;text-align:right;max-width:9em;line-height:1.2}header #inst{min-height:36px;padding:4px 10px;font-size:14px}.clock{font-size:36px}}
 /* long words fit their buttons */
 .choices button{overflow-wrap:anywhere}.choices button.long{font-size:clamp(17px,4.6vw,22px);padding:8px 4px}
 /* celebrations */
@@ -120,11 +120,36 @@ details summary{min-height:32px}
 .grow{animation:grow 1.2s ease-out both;transform-origin:50% 100%}@keyframes grow{0%{transform:scale(.6)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
 .week{display:flex;gap:2px;margin:8px 0 2px}.week i{width:15px;height:15px;flex:none;font-size:9px!important;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:11px;color:var(--soft)}.week i.r{background:var(--pri);border-color:var(--pri);color:var(--prink)}.week i.t{border-color:var(--pri)}
 @media(prefers-reduced-motion:reduce){.stars .on,.grow{animation:none}.leaves{display:none}}
+/* pictures, badges, rewards, skits, certificates */
+figure.lp{margin:10px 0;background:var(--card);border-radius:14px;overflow:hidden}figure.lp img{display:block;width:100%;height:auto}
+figure.lp.wide{max-width:560px}figure.lp figcaption{font-size:12px;color:var(--muted);padding:4px 8px}figure.lp.nopic{display:none}
+figure.lp.thumb{width:84px;height:64px;flex:none;margin:0 12px 0 0;border-radius:10px;background:var(--line)}figure.lp.thumb img{width:84px;height:64px;object-fit:cover}
+.lv.withpic{display:flex;align-items:center;text-align:left}
+.badge{display:inline-grid;place-items:center;width:var(--s,28px);height:var(--s,28px);border-radius:50%;background:linear-gradient(135deg,var(--a),var(--b));color:#fff;font-weight:800;font-size:calc(var(--s,28px)*.5);line-height:1;box-shadow:0 2px 0 rgba(0,0,0,.18),inset 0 0 0 2px rgba(255,255,255,.6);text-shadow:0 1px 1px rgba(0,0,0,.35);vertical-align:middle;font-family:system-ui,sans-serif;flex:none}
+.badge.gold{box-shadow:0 0 0 3px #ffd54f,0 2px 6px rgba(0,0,0,.25),inset 0 0 0 2px rgba(255,255,255,.7)}
+.who-h{display:flex;align-items:center;gap:12px}.who-n{display:inline-flex;align-items:center;gap:8px;font-size:24px;font-weight:800}.who-h .pic.big+.who-n{font-size:30px}
+.kid .who-n{font-size:21px}
+.lbar{margin:8px 0 6px}.lbar .segs{display:grid;grid-template-columns:repeat(12,1fr);gap:3px}.lbar .segs span{height:14px;border-radius:7px;background:var(--line);overflow:hidden;display:block}
+.lbar .segs i{display:block;height:100%}.lbt{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:15px;margin-top:4px}
+details.rw{background:var(--card);border-radius:14px;padding:10px 14px;margin:8px 0}details.rw summary{cursor:pointer;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rwicons{font-size:26px;letter-spacing:2px}.rwicons.small{font-size:20px}details.rw ul{list-style:none;padding:0;margin:10px 0 0}details.rw li{display:flex;gap:12px;align-items:flex-start;margin:8px 0}
+.rwi{font-size:28px;line-height:1;flex:none}.rwi.big{font-size:40px}
+.surprise{border:3px dashed #e9a23b;background:#fff7e6;color:#3a2a00;border-radius:16px;padding:12px 16px;margin:12px 0;animation:pop .6s cubic-bezier(.3,1.6,.5,1) both}.surprise .sr{display:flex;gap:12px;align-items:center;margin-top:8px}
+.chip{min-height:36px;padding:4px 10px;font-size:15px;margin:2px}
+.cast td{vertical-align:middle;padding:6px 4px}.cast select,select.full,#certf input,#certf textarea,.castsel2{font:inherit;font-size:16px;min-height:44px;border:2px solid var(--line);border-radius:12px;padding:8px;background:var(--bg);color:var(--ink);width:100%}
+.castsel2{width:auto}.rchip{display:inline-block;color:#fff;border-radius:999px;padding:2px 10px;font-weight:700;font-size:15px;margin-right:6px}
+.script{margin:14px 0}.script .ln{font-size:clamp(19px,4.6vw,22px);line-height:1.55;margin:0 0 12px}.script .ln.dim{opacity:.35}.script .ln.me{background:var(--card);border-radius:10px;padding:6px 8px}
+#certs .cert{margin:16px 0}#certs .certsvg{width:100%;height:auto;border-radius:6px;box-shadow:0 2px 12px rgba(0,0,0,.15);background:#fff}
+@page cert{size:A4 landscape;margin:0}
+@media print{
+ body.print-certs header,body.print-certs main>*:not(#certs),body.print-certs .noprint,body.print-certs .toast{display:none!important}
+ body.print-certs main{padding:0;max-width:none}body.print-certs #certs .cert{page:cert;break-after:page;margin:0}body.print-certs #certs .certsvg{box-shadow:none;border-radius:0;width:100%;height:auto}
+ body.print-script header,body.print-script main>*:not(.script):not(h2),body.print-script .toast{display:none!important}body.print-script .script .ln.dim{opacity:1}}
 </style>
 </head>
 <body>
 <header>
-  <button id="back" hidden aria-label="Back">← Back</button>
+  <button id="back" hidden aria-label="Back">← Back</button><button id="homeb" aria-label="Home">🏠<span class="hl"> Home</span></button>
   <svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 10c7-2 13-1 18 3 5-4 11-5 18-3v28c-7-2-13-1-18 3-5-4-11-5-18-3z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M24 13v28" stroke="currentColor" stroke-width="3"/></svg>
   <div><h1>Dunong Basa</h1><p>Bilis at Galing sa Pagbasa · Bible stories for reading fluency</p></div>
   <span class="sp"></span><span class="muted" id="sync" style="color:inherit"></span><button id="inst" hidden style="border-color:currentColor;color:inherit">Install app</button>
@@ -163,7 +188,7 @@ function migrate(d){
   const M={1:[24,'binhi'],2:[46,'binhi'],3:[3,'usbong'],4:[32,'usbong'],5:[41,'usbong']};
   d.sessions.forEach(s=>{if(s.lesson==null&&M[s.lvl]){s.lesson=M[s.lvl][0];s.level=M[s.lvl][1]}});
   d.sessions=d.sessions.filter(s=>((s.rt==='Check'&&s.cp)||(s.lesson>=1&&s.lesson<=48))&&LV_OK(s.level));
-  d.children.forEach(c=>{if(!LV_OK(c.level))c.level='usbong'});return d}
+  d.children.forEach(c=>{if(!LV_OK(c.level))c.level='usbong'});if(!Array.isArray(d.skits))d.skits=[];return d}
 const LV_OK=k=>k==='lupa'||k==='binhi'||k==='usbong'||k==='bunga';
 data=migrate(data);
 function save(){try{localStorage.setItem('bg-data',JSON.stringify(data))}catch(e){toast('Could not save on this phone')}
@@ -181,7 +206,8 @@ function restore(file){
   fr.onload=()=>{try{const d=JSON.parse(fr.result);if(!Array.isArray(d.children)||!Array.isArray(d.sessions))throw 0;
     const kc=new Set(data.children.map(c=>c.id)),ks=new Set(data.sessions.map(s=>s.id));
     migrate(d);const kg=new Set(data.groups.map(g=>g.id));d.groups.forEach(g=>{if(g&&g.id&&!kg.has(g.id))data.groups.push({id:String(g.id),name:String(g.name||'Group'),kind:g.kind==='adult'?'adult':'kids',open:(g.open||[1]).map(Number),done:(g.done||[]).map(Number)})});
-    d.children.forEach(c=>{if(c&&c.id&&!kc.has(c.id))data.children.push({id:String(c.id),name:String(c.name||'Child'),group:String(c.group),level:c.level})});
+    d.children.forEach(c=>{if(c&&c.id&&!kc.has(c.id))data.children.push({id:String(c.id),name:String(c.name||'Child'),group:String(c.group),level:c.level,pic:c.pic,seenRw:c.seenRw,xstars:c.xstars})});
+    const kk=new Set(data.skits.map(k=>k.id));(d.skits||[]).forEach(k=>{if(k&&k.id&&!kk.has(k.id))data.skits.push(k)});
     d.sessions.forEach(s=>{if(s&&s.id&&!ks.has(s.id))data.sessions.push(s)});
     xmigrate(d);const kl=new Set(data.learners.map(x=>x.id)),kls=new Set(data.lsess.map(x=>x.id));
     d.learners.forEach(x=>{if(x&&x.id&&!kl.has(x.id))data.learners.push(x)});d.lsess.forEach(x=>{if(x&&x.id&&!kls.has(x.id))data.lsess.push(x)});xmigrate(data);
@@ -298,9 +324,9 @@ function markDone(g,n){if(!g.done.includes(n))g.done.push(n);const next=L.find(l
 function unlock(g,n){if(!g.open.includes(n))g.open.push(n);save()}
 
 function render(){
-  const f={home,group,plan,lesson,pick,prep,words,read,questions,result,progress,xhome,xnew,xme,xsess,xplace,org,apply:applyV,coordin:coordinV,coord:coordV,admin:adminV}[V.view]||home;
+  const f={skits,skit,certs,home,group,plan,lesson,pick,prep,words,read,questions,result,progress,xhome,xnew,xme,xsess,xplace,org,apply:applyV,coordin:coordinV,coord:coordV,admin:adminV}[V.view]||home;
   app.innerHTML=f();
-  const bk=$('back');if(bk)bk.hidden=!HS.length||V.view==='home';
+  const bk=$('back');if(bk)bk.hidden=!HS.length||V.view==='home';const hb=$('homeb');if(hb)hb.hidden=['home','xhome','org'].includes(V.view);
 }
 function home(){
   return `${modeTabs('g')}<h2 style="font-size:36px;margin-top:14px">Reading groups</h2>
@@ -312,8 +338,10 @@ function home(){
   <input id="gn" maxlength="40" placeholder="e.g. Saturday group" style="flex:1 1 200px" autocomplete="off">
   <select id="gk" style="font:inherit;font-size:16px;min-height:44px;border:2px solid var(--line);border-radius:12px;padding:8px;background:var(--bg);color:var(--ink)"><option value="kids">Children's group</option><option value="adult">Teens and adults group</option></select>
   <button class="pri">Add</button></form>
-  <div class="card" style="margin-top:22px"><b>Backup</b><p class="muted" style="margin:4px 0 10px">Everything is saved only on this phone. Save a backup file now and then, especially before changing phones.</p>
-  <div class="row"><button data-a="backup">Save backup file</button><label class="muted" style="display:inline-flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:12px;padding:8px 14px;min-height:44px;cursor:pointer">Restore from file<input type="file" id="rf" accept=".json,application/json" hidden></label></div></div>`;
+  <div class="card" style="margin-top:22px"><b>🏅 Certificates</b><p class="muted" style="margin:4px 0 10px">Print or save certificates for month badges, surprise rewards, moving up a level, or your own award.</p><button data-a="cert">Make certificates</button></div>
+  <div class="card" style="margin-top:14px"><b>Backup</b><p class="muted" style="margin:4px 0 10px">Everything is saved only on this phone. Save a backup file now and then, especially before changing phones.</p>
+  <div class="row"><button data-a="backup">Save backup file</button><label class="muted" style="display:inline-flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:12px;padding:8px 14px;min-height:44px;cursor:pointer">Restore from file<input type="file" id="rf" accept=".json,application/json" hidden></label></div></div>
+  <p class="muted" style="margin-top:18px;font-size:14px">Story pictures: Sweet Publishing, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>, from <a href="https://www.openbiblestories.org" target="_blank" rel="noopener">unfoldingWord Open Bible Stories</a> and Wikimedia Commons.</p>`;
 }
 function group(){
   const g=grp(),cur=current(g),kids=data.children.filter(c=>c.group===g.id),ad=isAdultG(g);
@@ -323,10 +351,10 @@ function group(){
     <h3 style="font-size:26px;margin:4px 0">Lesson ${n}: ${esc(L[n-1].t)}</h3><p class="muted" style="margin:0 0 10px">${L[n-1].r}</p>
     <div class="row"><button data-a="less" data-n="${n}">See the stories</button><button data-a="done" data-n="${n}">${V.ask==='d'+n?'Tap again to confirm':'Mark lesson done'}</button></div></div>`).join('')
     :'<div class="note">This group has finished all 48 lessons. Galing!</div>'}
-  <p><button class="ghost" data-a="plan">See all 48 lessons</button></p>
+  <div class="row"><button class="ghost" data-a="plan">See all 48 lessons</button><button data-a="skits">🎭 Readers’ theater</button><button data-a="cert" data-g="${g.id}">🏅 Certificates</button></div>
   <h3 style="font-size:24px;margin-top:22px">${ad?'Readers':'Children'}</h3>
   <div class="kids">${kids.map(c=>{const ss=data.sessions.filter(s=>s.child===c.id),last=ss[ss.length-1];
-    return `<div class="card kid"><h3>${esc(c.name)}</h3><p class="muted" style="margin:0 0 12px">${lvLabel(c.level,ad)}${last?' · Last: '+(last.rt==='Words'?(last.read-last.errors)+'/'+last.read+' words':last.wcpm+' WCPM'):''}</p>
+    const P=PC(c),ern=earned(P);return `<div class="card kid">${whoHead(P,40)}<p class="muted" style="margin:6px 0 4px">${lvLabel(c.level,ad)}${last?' · Last: '+(last.rt==='Words'?(last.read-last.errors)+'/'+last.read+' words':last.wcpm+' WCPM'):''}</p>${ern.size?`<p class="rwicons small" style="margin:0 0 10px" title="Surprise rewards">${RW.filter(r=>ern.has(r.id)).map(r=>r.i).join('')}</p>`:'<p style="margin:0 0 10px"></p>'}
     <div class="row"><button class="pri" data-a="start" data-id="${c.id}">Read</button><button class="ghost" data-a="prog" data-id="${c.id}">Progress</button></div></div>`}).join('')}</div>
   <form class="card" id="addkid" style="max-width:560px"><label for="kn" style="font-weight:700">${ad?'Add a reader':'Add a child'}</label>
   <div class="row" style="margin-top:8px"><input id="kn" maxlength="40" placeholder="First name and last initial, e.g. Ben R." style="flex:1 1 200px" autocomplete="off">
@@ -347,7 +375,7 @@ function lesson(){
   const g=grp(),l=L[V.n-1],st=status(g,l.n);
   return `<button class="ghost" data-a="plan">← All lessons</button>
   <p class="muted" style="margin:16px 0 4px">Lesson ${l.n} · Month ${l.m}: ${THEMES[l.m-1]} ${pill(st)}</p>
-  <h2 style="font-size:34px">${esc(l.t)}</h2><p class="muted">${l.r}</p>
+  <h2 style="font-size:34px">${esc(l.t)}</h2><p class="muted">${l.r}</p>${lessonPic(l.n,'wide',true)}
   <div class="row">${st==='locked'?`<button class="pri" data-a="unl" data-n="${l.n}">${V.ask==='u'+l.n?'Tap again to unlock now':'Unlock early'}</button><span class="muted">For special days like Christmas. The group's order stays the same.</span>`:st==='open'?`<button data-a="done" data-n="${l.n}">${V.ask==='d'+l.n?'Tap again to confirm':'Mark lesson done'}</button>`:''}</div>
   ${LVK.map(k=>{const s=story(l.n,k);return `<div class="card" style="margin-top:14px"><b>${LV[k].n}</b> <span class="muted">${LV[k].g}</span>
     ${s?`<p style="font-size:19px;margin:8px 0">${esc(s.x)}</p><p class="muted" style="margin:0">${s.w.length} words · Words to know: ${s.v.map(v=>esc(v[0])+' ('+esc(v[1])+')').join(', ')}</p>
@@ -357,9 +385,10 @@ function lesson(){
 function pick(){
   const c=child(),g=grp(),rt=V.rt||'Cold',cur=current(g),rev=g.done.slice().sort((a,b)=>b-a);
   const card=n=>{const s=story(n,c.level==='lupa'?'binhi':c.level),best=data.sessions.filter(x=>x.child===c.id&&x.lesson===n&&x.rt!=='Words').reduce((m,x)=>Math.max(m,x.wcpm),0);
-    return `<button class="lv" data-a="lsn" data-n="${n}" ${s?'':'disabled'}><span><span class="muted">Lesson ${n}${s?' · '+s.w.length+' words':''}</span><b>${esc(L[n-1].t)}</b><span class="muted">${!s?'Not written yet for '+LV[c.level].n:best?'Best: '+best+' WCPM':L[n-1].r}</span></span></button>`};
+    return `<button class="lv withpic" data-a="lsn" data-n="${n}" ${s?'':'disabled'}>${lessonPic(n,'thumb')}<span><span class="muted">Lesson ${n}${s?' · '+s.w.length+' words':''}</span><b>${esc(L[n-1].t)}</b><span class="muted">${!s?'Not written yet for '+LV[c.level].n:best?'Best: '+best+' WCPM':L[n-1].r}</span></span></button>`};
   return `<button class="ghost" data-a="grp" data-id="${g.id}">← ${esc(g.name)}</button>
-  <h2 style="font-size:34px;margin:16px 0 6px">${esc(c.name)}: choose a story</h2>
+  <div style="margin:14px 0 4px">${whoHead(PC(c),56)}</div>${lessonBar(PC(c))}${rewardsHTML(PC(c))}
+  <h2 style="font-size:28px;margin:14px 0 4px">Choose a story</h2>
   <p class="muted">Reading at ${lvLabel(c.level,isAdult(c))}</p>
   ${c.level==='lupa'?'<p class="muted">Lupa readers practice 8 words from the Binhi story. Pick the week’s story.</p>':''}
   <div class="row" ${c.level==='lupa'?'hidden':''}><span class="muted">This reading is a</span><div class="seg">${['Cold','Hot'].map(x=>`<button class="${x===rt?'on':''}" data-a="rt" data-v="${x}">${x} read</button>`).join('')}</div></div>
@@ -373,7 +402,7 @@ function pick(){
 function prep(){
   const s=story(V.n,child().level);
   return `<button class="ghost" data-a="pickback">← Stories</button>
-  <h2 style="font-size:34px;margin:16px 0 4px">${esc(L[V.n-1].t)}</h2><p class="muted">Based on ${L[V.n-1].r} · ${LV[s.lv].n} · ${s.w.length} words · ${V.rt} read</p>
+  <h2 style="font-size:34px;margin:16px 0 4px">${esc(L[V.n-1].t)}</h2><p class="muted">Based on ${L[V.n-1].r} · ${LV[s.lv].n} · ${s.w.length} words · ${V.rt} read</p>${lessonPic(V.n,'wide',true)}
   <h3 style="font-size:22px;margin-top:18px">Words to know</h3>
   <p class="muted">Go over these first.${canSpeak()?' Tap a word to hear it.':''}</p>
   <div class="vocab">${s.v.map(([e,f])=>`<button data-a="say" data-v="${esc(e)}"><b>${esc(e)}</b><small>${esc(f)}</small></button>`).join('')}</div>
@@ -388,7 +417,7 @@ function lupaWords(n){const s=story(n,'binhi');if(!s)return [];const voc=s.v.map
   return [...new Set([...voc,...s.w.map(clean).filter(w=>w.length>=3)])].slice(0,8).map(cap)}
 function words(){const c=child(),s=story(V.n,'binhi'),ws=lupaWords(V.n);V.wk=V.wk||ws.map(()=>null);const k=V.wk,all=k.every(x=>x!=null);
   return `<button class="ghost" data-a="pickback">← Stories</button>
-  <h2 style="font-size:32px;margin:16px 0 4px">${esc(L[V.n-1].t)}: word reading</h2><p class="muted">Lupa · ${esc(c.name)}</p>
+  <h2 style="font-size:32px;margin:16px 0 4px">${esc(L[V.n-1].t)}: word reading</h2><p class="muted">Lupa · ${esc(c.name)}</p>${lessonPic(V.n,'wide',true)}
   <div class="note">Tell the story first, then point to each word. Tap <b>✓</b> if ${esc(c.name)} reads it, or <b>Not yet</b> if not. Say the word together after a miss.${canSpeak()?' Tap 🔊 to hear a word.':''}</div>
   <div class="levels">${ws.map((w,i)=>`<div class="card" style="text-align:center;${k[i]===1?'border-color:#2e7d32;background:var(--ok)':k[i]===0?'border-color:var(--red);background:var(--err)':''}">
     <div style="font-size:clamp(30px,8vw,44px);font-weight:700;margin:4px 0 10px">${esc(w)}</div>
@@ -429,7 +458,9 @@ function questions(){
 function result(){
   const R=V.res,c=child();
   if(R.rt==='Words'){const right=R.read-R.errors;if(!V.cheered){V.cheered=true;setTimeout(()=>{sfx(right>=6?'cheer':'star');if(right>=7)leaves()},300)}
-    return `<h2 style="font-size:34px">${right>=6?'Galing':'Good work'}, ${esc(c.name)}!</h2>
+    const sw=grpStars(R,[...data.sessions,R]),nr=newRewards(PC(c),Object.assign({},R,{stars:sw}));
+    return `<h2 style="font-size:34px;text-align:center">${right>=6?'Galing':'Good work'}, ${esc(c.name)}!</h2>
+    ${starsHTML(sw,['Tried the words','Read half','Read almost all'])}${surpriseHTML(nr)}
     <div class="big"><div><b>${right} of ${R.read}</b>words read</div></div>
     <div class="note">${right>=7?'Almost every word! Two sessions like this and it’s time for Binhi stories.':right>=4?'Good progress. Practice the missed words together this week.':'Every try builds strength. Read the story together and point to each word.'}</div>
     <label for="nt" class="muted">Note for the tutor (optional)</label><textarea id="nt" rows="2" maxlength="300"></textarea>
@@ -438,14 +469,16 @@ function result(){
   const msg=R.acc<0.9?'This story is still hard. Practice it together, then try a hot read.':R.acc<0.95?'Getting there! Read it together once, then try again.':R.q<2?'Good reading! Talk through the story again to build understanding.':'Excellent reading and understanding!';
   if(!V.cheered){V.cheered=true;const up=diff!=null&&diff>0,chk=R.rt==='Check'&&data.sessions.some(s=>s.child===c.id&&s.rt==='Check'&&s.level===c.level)&&['pass','best'].includes(goalsCore([...data.sessions.filter(s=>s.child===c.id&&s.rt==='Check'&&s.level===c.level),R],c.level,isAdult(c)).status);
     setTimeout(()=>{if(up||chk){sfx('cheer');leaves()}else sfx('star')},300)}
-  return `<h2 style="font-size:34px">${R.acc>=0.95&&R.q>=2?'Galing, ':'Good work, '}${esc(c.name)}!</h2>
+  const sg=grpStars(R,[...data.sessions,R]),nr=newRewards(PC(c),Object.assign({},R,{stars:sg})),grow=diff!=null&&diff>0?`You read <b>${diff} more word${diff===1?'':'s'}</b> per minute than last time on this story! <span class="fil">Mas mabilis ka na!</span>`:R.rt==='Check'?'':'Every reading makes you stronger. <span class="fil">Kaya mo ’yan!</span>';
+  return `<h2 style="font-size:34px;text-align:center">${R.acc>=0.95&&R.q>=2?'Galing, ':'Good work, '}${esc(c.name)}!</h2>
+  ${starsHTML(sg,['Read the story','Understood it','Grew today'])}${grow?`<p style="font-size:20px;text-align:center;margin:8px 0 14px">${grow}</p>`:''}${surpriseHTML(nr)}
   <div class="big"><div><b>${R.wcpm}</b>words correct per minute</div><div><b>${Math.round(R.acc*100)}%</b>accuracy</div><div><b>${R.q}/3</b>questions</div></div>
   ${R.ins||R.rep?`<p class="muted" style="margin-top:-4px">Includes ${[R.ins?R.ins+' added word'+(R.ins>1?'s':''):'',R.rep?R.rep+' repeated word'+(R.rep>1?'s':''):''].filter(Boolean).join(' and ')}. These lower accuracy, but not words correct per minute.</p>`:''}
   ${diff!=null?`<p style="font-size:20px">${diff>0?`▲ ${diff} more than last time on this story`:diff===0?'Same as last time on this story':`${-diff} fewer than last time. That's okay, keep practicing!`}</p>`:''}
   ${R.secs<10?'<div class="note"><b>Check the timer:</b> this reading took under 10 seconds, so the score may not be right.</div>':''}
   ${R.rt==='Check'?checkNote(R,c):`<div class="note">${msg}</div>`}
   <label for="nt" class="muted">Note for the tutor (optional)</label><textarea id="nt" rows="2" maxlength="300"></textarea>
-  <div class="row" style="margin-top:14px"><button class="pri" data-a="savegrp">Save</button><button data-a="saveprog">Save and see progress</button><button class="ghost" data-a="grp" data-id="${V.group}">Don't save</button></div>`;
+  <div class="row" style="margin-top:14px"><button class="pri" data-a="savegrp">Save</button><button data-a="saveprog">Save and see progress</button>${R.rt==='Cold'&&R.lesson?'<button data-a="savehot">Save and read it again (hot read)</button>':''}<button class="ghost" data-a="grp" data-id="${V.group}">Don't save</button></div>`;
 }
 function checkNote(R,c){
   const ch=data.sessions.filter(s=>s.child===c.id&&s.rt==='Check'&&s.level===c.level),ad=isAdult(c);
@@ -498,7 +531,9 @@ function suggestion(c){
 function progress(){
   const c=child(),ss=data.sessions.filter(s=>s.child===c.id),sr=ss.filter(s=>s.rt!=='Words'),max=Math.max(1,...sr.map(s=>s.wcpm));
   return `<button class="ghost" data-a="grp" data-id="${V.group}">← ${esc(grp().name)}</button>
-  <h2 style="font-size:34px;margin:16px 0 6px">${esc(c.name)}'s progress</h2>
+  <div style="margin:14px 0 4px">${whoHead(PC(c),56)}</div>
+  <h2 style="font-size:28px;margin:6px 0 6px">Progress</h2>${lessonBar(PC(c))}
+  <div class="big" style="margin:10px 0"><div><b>⭐ ${starsTotal(PC(c))}</b>stars earned</div><div><b>${lessonsOf(PC(c)).size}</b>lessons read</div></div>${rewardsHTML(PC(c))}
   <div class="row"><span class="muted">Level</span><div class="seg">${LVA.map(k=>`<button class="${c.level===k?'on':''}" data-a="setlv" data-v="${k}">${LV[k].n}</button>`).join('')}</div></div>
   ${suggestion(c)}
   ${goalCard(c)}
@@ -506,6 +541,7 @@ function progress(){
   <div class="scroll"><table><thead><tr><th>Date</th><th>Lesson</th><th>Read</th><th class="n">WCPM</th><th class="n">Acc.</th><th class="n">Q</th><th></th></tr></thead><tbody>
   ${ss.slice().reverse().map(s=>`<tr><td>${s.date}</td><td>${s.rt==='Check'?'<b>'+cpName(s.cp)+'</b>':s.lesson+'. '+esc(L[s.lesson-1].t)} <span class="muted">(${LV[s.level].n})</span></td><td>${s.rt}</td><td class="n">${s.rt==='Words'?(s.read-s.errors)+'/'+s.read+' words':s.wcpm}</td><td class="n">${Math.round(s.acc*100)}%</td><td class="n">${s.rt==='Words'?'':s.q+'/3'}</td><td><button class="ghost" data-a="del" data-id="${s.id}" aria-label="Delete">${V.ask===s.id?'Sure?':'✕'}</button></td></tr>`).join('')}</tbody></table></div>
   <div class="row" style="margin-top:14px"><button data-a="copy">Copy rows for the progress tracker</button></div>`:'<p class="muted">No readings yet.</p>'}
+  <details class="card" style="margin-top:18px"><summary style="cursor:pointer;font-weight:700">Choose ${esc(c.name)}'s picture</summary>${picChooser(picOf(PC(c)),'cpic')}</details>
   <p style="margin-top:28px"><button class="ghost" data-a="rmkid">${V.ask==='rmk'?'Tap again to remove '+esc(c.name)+' and all readings':isAdult(c)?'Remove this reader':'Remove this child'}</button></p>`;
 }
 
@@ -527,9 +563,15 @@ async function finish(timeUp){
 app.addEventListener('submit',e=>{e.preventDefault();
   if(e.target.id==='xnew'){const n=$('xn').value.trim();if(!n){toast('Please type a name');return}const id=uid();
     data.learners.push({id,name:n,pic:V.np||'star',adult:$('xa').checked,level:null,done:[],lupaDone:[],tries:{},words:{},days:[],cur:null,created:today()});save();go('xme',{lr:id});return}
+  if(e.target.id==='certf'){const o=readCertForm(),list=V.cnames.split('\n').map(z=>z.trim()).filter(Boolean);if(!list.length){toast('Please type at least one name');return}
+    V.co=o;saveCertDefaults(o);V.cmade=list;V.cmo=o;render();setTimeout(()=>{const c=$('certs');if(c)c.scrollIntoView({behavior:'smooth'})},50);return}
   if(e.target.id==='addgrp'){const n=$('gn').value.trim();if(!n)return;data.groups.push({id:uid(),name:n,kind:$('gk').value==='adult'?'adult':'kids',open:[1],done:[]});save();render();toast('Added '+n)}
-  if(e.target.id==='addkid'){const n=$('kn').value.trim();if(!n)return;data.children.push({id:uid(),name:n,group:V.group,level:$('kl').value});save();render();toast('Added '+n)}});
-app.addEventListener('change',e=>{if(e.target.id==='xbud'&&V.xrun)V.xrun.buddy=e.target.checked;if(e.target.id==='ac')run.auto=e.target.checked;if(e.target.id==='rf'&&e.target.files[0])restore(e.target.files[0])});
+  if(e.target.id==='addkid'){const n=$('kn').value.trim();if(!n)return;data.children.push({id:uid(),name:n,group:V.group,level:$('kl').value,pic:PICK[Math.floor(Math.random()*PICK.length)]});save();render();toast('Added '+n)}});
+app.addEventListener('change',e=>{const t=e.target;
+  if(t.classList&&t.classList.contains('castsel')&&t.dataset.role){V.cast[t.dataset.role]=t.value;render();return}
+  if(t.id==='hlr'){V.hlr=t.value||null;render();return}
+  if(t.id==='ck'){V.co=readCertForm();V.cmade=null;render();return}
+  if(e.target.id==='xbud'&&V.xrun)V.xrun.buddy=e.target.checked;if(e.target.id==='ac')run.auto=e.target.checked;if(e.target.id==='rf'&&e.target.files[0])restore(e.target.files[0])});
 $('inst').addEventListener('click',async()=>{if(!installEvt)return;installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null;$('inst').hidden=true});
 app.addEventListener('click',e=>{
   const w=e.target.closest('.w[data-i]');
@@ -540,6 +582,7 @@ app.addEventListener('click',e=>{
     if(m==='err'&&V.xrun){V.xrun.err.has(i)?V.xrun.err.delete(i):V.xrun.err.add(i);render();return}
     if(m==='say'){const x=xr(),c=x&&x.cur;const s=c?xstory(c.n,c.lv):null;if(s){xsay(s.w[i].replace(/[^A-Za-z'’-]/g,''),{rate:0.7});if(xstep(x)==='practice'){hard(x,s.w[i]);save()}}return}}
   const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,v=b.dataset.v,n=+b.dataset.n;
+  if(extraAct(a,b,v))return;
   if(a.startsWith('x-')){xAct(a,b);return}
   if(a==='home')go('home');
   else if(a==='grp')go('group',{group:b.dataset.id});
@@ -573,7 +616,7 @@ app.addEventListener('click',e=>{
   else if(a==='qa'){V.qa[+b.dataset.i]=+v;render()}
   else if(a==='tores'){V.cheered=false;const sc=score(),q=V.qa.reduce((m,x)=>m+x,0);
     V.res={id:uid(),child:V.child,date:today(),lesson:V.check?null:V.n,cp:V.check||undefined,expr:V.check?V.expr:undefined,level:child().level,rt:V.check?'Check':V.rt,read:sc.read,errors:sc.errors,ins:sc.ins||undefined,rep:sc.rep||undefined,secs:sc.secs,wcpm:sc.wcpm,acc:sc.acc,q,note:''};go('result')}
-  else if(a==='savegrp'||a==='saveprog'){V.cheered=false;V.res.note=($('nt').value||'').trim();const R=V.res;if(R.rt==='Check'){if(R.cp==='P'&&R.at==null){const old=placement(child());R.at=old&&old.cp==='P'&&old.at!=null?old.at:lessonsDone(child())}data.sessions=data.sessions.filter(s=>!(s.child===R.child&&s.rt==='Check'&&s.cp===R.cp&&s.level===R.level&&s.id!==R.id))}data.sessions.push(R);save();toast('Saved');go(a==='savegrp'?'group':'progress',{check:null})}
+  else if(a==='savegrp'||a==='saveprog'){V.cheered=false;V.res.note=($('nt').value||'').trim();const R=V.res;if(R.rt==='Check'){if(R.cp==='P'&&R.at==null){const old=placement(child());R.at=old&&old.cp==='P'&&old.at!=null?old.at:lessonsDone(child())}data.sessions=data.sessions.filter(s=>!(s.child===R.child&&s.rt==='Check'&&s.cp===R.cp&&s.level===R.level&&s.id!==R.id))}R.stars=grpStars(R,[...data.sessions,R]);data.sessions.push(R);markSeen(PC(child()));save();toast('Saved');go(a==='savegrp'?'group':'progress',{check:null})}
   else if(a==='setlv'){const c=child();if(c.level!==v){c.level=v;save();toast(c.name+' now reads at '+LV[v].n)}render()}
   else if(a==='del'){const id=b.dataset.id;if(V.ask===id){data.sessions=data.sessions.filter(s=>s.id!==id);V.ask=null;save()}else V.ask=id;render()}
   else if(a==='gkind'){if(V.ask!=='gk'){V.ask='gk';render();return}const g=grp();g.kind=isAdultG(g)?'kids':'adult';V.ask=null;save();render()}
@@ -747,7 +790,7 @@ function xhome(){
   return `${modeTabs('x')}
   <h2 style="font-size:34px;margin-top:14px">Who is reading today?</h2>
   <p class="muted">Each learner has their own path. <span class="fil">Sino ang magbabasa ngayon?</span></p>
-  <div class="kids">${data.learners.map(x=>`<button class="card who" data-a="x-me" data-id="${x.id}"><span class="pic">${pic(x.pic,44)}</span><span><b>${esc(x.name)}</b><span class="muted">${x.level?XN[x.level]+(x.adult?'':' · '+XG[x.level]):'New: start with placement'}</span></span></button>`).join('')}</div>
+  <div class="kids">${data.learners.map(x=>`<button class="card who" data-a="x-me" data-id="${x.id}"><span class="pic">${pic(x.pic,44)}</span><span><b>${esc(x.name)} ${badge(monthOf(lessonsOf(PX(x)).size),26)}</b><span class="muted">${x.level?XN[x.level]+(x.adult?'':' · '+XG[x.level]):'New: start with placement'}</span></span></button>`).join('')}</div>
   <div class="row" style="margin-top:16px"><button class="pri" data-a="x-new">+ Add a learner</button></div>
   <p class="muted" style="margin-top:22px">Learner records stay on this phone and are included in the backup file on the Reading groups page.</p>`}
 function modeTabs(on){return `<div class="seg" role="tablist"><button class="${on==='g'?'on':''}" data-a="home">Reading groups</button><button class="${on==='x'?'on':''}" data-a="x-home">Self-learners</button><button class="${on==='o'?'on':''}" data-a="o-home">Church or school</button></div>`}
@@ -758,7 +801,7 @@ function xnew(){const p=V.np||PICK[0];
   <label for="xn" style="font-weight:700">Name or nickname</label><input id="xn" maxlength="30" autocomplete="off" style="margin:6px 0 14px">
   <b>Pick your picture</b> <span class="fil">Pumili ng larawan</span>
   <div class="pics">${PICK.map(k=>`<button type="button" class="${k===p?'on':''}" data-a="x-pic" data-v="${k}" aria-label="${k}">${pic(k,36)}</button>`).join('')}</div>
-  <label class="row" style="gap:8px;margin:14px 0"><input type="checkbox" id="xa" style="width:24px;min-height:24px"> This learner is a teen or adult (plain look, no cartoon rewards)</label>
+  <label class="row" style="gap:8px;margin:14px 0"><input type="checkbox" id="xa" style="width:24px;min-height:24px"> This learner is a teen or adult (plain look; stars and rewards stay on)</label>
   <button class="pri" style="width:100%">Create and start</button></form>`}
 function xme(){
   const x=xr();if(!x)return xhome();
@@ -769,8 +812,9 @@ function xme(){
   const sub=!x.level?'A short reading check, about 5 minutes':x.cur?'Pick up where you stopped':!n?'New stories are coming soon':doneToday?`Today's lesson is done. Galing!`:x.level==='lupa'?'Words first: listen, find and say':`${(x.tries[n]||0)?'Try again: you can do it!':'About 15 minutes'}`;
   const total=xlessons(x.level||'binhi').length;
   return `<button class="ghost" data-a="x-home">← Learners</button>
-  <div class="row" style="margin:16px 0 6px;gap:14px"><span class="pic big">${pic(x.pic,56)}</span><div><h2 style="font-size:34px">Hi, ${esc(x.name)}!</h2>
+  <div class="row" style="margin:16px 0 6px;gap:14px"><span class="pic big">${pic(x.pic,56)}</span><div><h2 style="font-size:34px">Hi, ${esc(x.name)}! ${badge(monthOf(lessonsOf(PX(x)).size),34)}</h2>
   <p class="muted" style="margin:2px 0 0">${x.level?`${XN[x.level]}${x.adult?'':' · '+XG[x.level]}`:'Let’s find your starting level.'}</p></div></div>
+  ${x.level?lessonBar(PX(x))+rewardsHTML(PX(x)):''}
   ${offers(x)}
   <button class="pri next" data-a="x-next"><span>${lbl}</span><small>${sub}</small><b aria-hidden="true">Next →</b></button>
   ${doneToday&&n?`<p style="margin:8px 0 0"><button class="link" data-a="x-go">Keep going: start Lesson ${n} now</button></p>`:''}
@@ -780,13 +824,14 @@ function xme(){
    ${(()=>{const wk=weekDays(x),n=wk.filter(d=>d.read).length;return `<div><b>${Math.min(n,7)}/${WEEK_GOAL}</b>${n>=WEEK_GOAL?'days this week: goal reached! <span class="fil">Galing!</span>':'days this week'}
      <span class="week" aria-hidden="true">${wk.map((d,i)=>`<i class="${d.read?'r':''}${d.today?' t':''}">${'MTWTFSS'[i]}</i>`).join('')}</span></div>`})()}
    <div><b>${streak(x)}</b>day${streak(x)===1?'':'s'} in a row</div>
-   ${!x.adult&&x.stars&&Object.keys(x.stars).length?`<div><b>${Object.values(x.stars).reduce((m,v)=>m+v,0)}</b>stars earned</div>`:''}
+   ${x.stars&&Object.keys(x.stars).length?`<div><b>${Object.values(x.stars).reduce((m,v)=>m+v,0)}</b>stars earned</div>`:''}
    ${x.level!=='lupa'?`<div><b>${best||'–'}</b>best first reading (words correct per minute)</div>`:''}</div>`:''}
   ${xhistory(x)}
   <details class="card" style="margin-top:18px"><summary style="cursor:pointer;font-weight:700">Settings for ${esc(x.name)}</summary>
    <div class="row" style="margin-top:12px"><button data-a="x-place">Retake the placement check</button>
    <button data-a="x-adult">${x.adult?'Use the colourful look':'Use the plain adult look'}</button>
-   <button data-a="x-snd">${soundOn()?'Turn sounds off':'Turn sounds on'}</button>
+   <button data-a="x-snd">${soundOn()?'Turn sounds off':'Turn sounds on'}</button></div>
+   <p class="muted" style="margin:12px 0 0">Change my picture</p>${picChooser(x.pic,'x-repic')}<div class="row">
    ${x.cur?`<button data-a="x-drop">Stop the unfinished lesson</button>`:''}</div>
    <p class="muted" style="margin:12px 0 6px">Change level by hand</p><div class="seg">${XLV.map(k=>`<button class="${x.level===k?'on':''}" data-a="x-lv" data-v="${k}">${XN[k]}</button>`).join('')}</div>
    <p style="margin-top:18px"><button class="ghost" data-a="x-rm">${V.ask==='xrm'?'Tap again to remove '+esc(x.name)+' and all their readings':'Remove this learner'}</button></p></details>`}
@@ -827,7 +872,7 @@ function xsess(){
    <div class="vocab big3">${s.v.map(([e,f])=>`<button data-a="x-say" data-v="${esc(e)}"><b>${esc(e)}</b><small>${esc(f)}</small></button>`).join('')}</div>
    <button class="pri wide" data-a="x-step">Next</button>`;
   if(st==='listen'){const p=V.xplay;return `${stepHead(x,'Listen','Listen to the story. Follow each line with your finger.','Makinig at sundan ng daliri ang bawat linya.')}
-   <div class="row"><button class="pri" data-a="x-play">${p?'⏸ Stop':'▶ Play the story'}</button></div>
+   ${lessonPic(c.n,'wide',true)}<div class="row"><button class="pri" data-a="x-play">${p?'⏸ Stop':'▶ Play the story'}</button></div>
    ${xstoryHTML(s,'none',null,null)}<button class="pri wide" data-a="x-step">Next</button>`}
   if(st==='practice')return `${stepHead(x,'Practice','Read the story out loud two times. Tap a word you don’t know to hear it.','Basahin nang dalawang beses. I-tap ang salitang hindi mo alam.')}
    ${xstoryHTML(s,'say')}<div class="row"><button data-a="x-pr">I read it (${c.pr}/2)</button><button class="pri" data-a="x-step" ${c.pr<1?'disabled':''}>Next</button></div>`;
@@ -847,10 +892,11 @@ function xsess(){
    <div class="card" style="font-size:22px">${esc(s.k)}</div><button class="pri wide" data-a="x-step" style="margin-top:14px">Finish</button>`;
   return xresult(x)}
 function xresult(x){const c=x.cur,R=c.result||{},title=c.n?L[c.n-1].t:'';
+  if(V.xnr==null||V.xnrFor!==c){V.xnrFor=c;V.xnr=surpriseHTML(newRewards(PX(x)));markSeen(PX(x));save()}const SURP=V.xnr;
   if(!V.cheered){V.cheered=true;setTimeout(()=>{if(R.ok||R.review){sfx('cheer');if(R.ok)leaves()}else sfx('star')},350)}
   if(R.review)return `<h2 style="font-size:34px">Review done!</h2><p style="font-size:22px">You found <b>${R.right}</b> of ${R.of} words. <span class="fil">Galing!</span></p><button class="pri wide" data-a="x-fin">Back to my page</button>`;
   if(R.lupa)return `<h2 style="font-size:34px;text-align:center">${R.ok?'Galing!':'Good work today!'}</h2>
-   ${x.adult?'':starsHTML(R.stars,['Listened and said it','Found half the words','Knows the words'])}
+   ${starsHTML(R.stars,['Listened and said it','Found half the words','Knows the words'])}${SURP}
    <p style="font-size:22px;text-align:center">You found <b>${R.find}</b> word${R.find===1?'':'s'}!</p>
    <div class="note">${R.ok?'You know this week’s words. Next time: a new story’s words.':'Next time we’ll practice these words again. Every try makes you stronger. <span class="fil">Kaya mo ’yan!</span>'}</div><button class="pri wide" data-a="x-fin">Back to my page</button>`;
   const jump=R.cold&&R.hot?R.hot.wcpm-R.cold.wcpm:null;
@@ -860,12 +906,12 @@ function xresult(x){const c=x.cur,R=c.result||{},title=c.n?L[c.n-1].t:'';
   const nums=`<div class="big">${R.cold?`<div><b>${R.cold.wcpm}</b>first reading (words correct per minute)</div>`:''}${R.hot?`<div><b>${R.hot.wcpm}</b>last reading</div>`:''}
     <div><b>${Math.round(R.acc*100)}%</b>words read right</div><div><b>${R.q}/3</b>questions</div>${R.fof&&canSpeak()?`<div><b>${R.find}/${R.fof}</b>words found</div>`:''}</div>`;
   const rule=`To master a lesson: read ${R.acc<0.9?'<b>at least 9 of every 10 words</b>':'9 of every 10 words'} right, get ${R.q<2?'<b>2 of 3 questions</b>':'2 of 3 questions'}${canSpeak()?`, and find ${R.find<3?'<b>3 of 4 words</b>':'3 of 4 words'}`:''}.`;
-  if(x.adult)return `<h2 style="font-size:34px">${R.ok?'Lesson mastered':'Good work today'}</h2>${nums}
+  if(x.adult)return `<h2 style="font-size:34px">${R.ok?'Lesson mastered':'Good work today'}</h2>${starsHTML(R.stars,['Read the story','Understood it','Grew today'])}${SURP}${nums}
     ${jump!=null?`<p style="font-size:20px">${jump>0?`▲ ${jump} more words per minute than your first reading.`:'Speed comes with practice.'}</p>`:''}
     <div class="note">${R.ok?(c.easier?'You mastered the easier version, so this lesson counts as done.':'The next lesson opens tomorrow.'):rule+' Next time you’ll start from Listen.'}</div><button class="pri wide" data-a="x-fin">Back to my page</button>`;
   return `<h2 style="font-size:34px;text-align:center">${R.ok?`Galing! You mastered ${esc(title)}!`:'Good work today!'}</h2>
   ${starsHTML(R.stars,['Read the story','Understood it','Grew today'])}
-  <p style="font-size:21px;text-align:center;margin:14px 0">${growth}</p>
+  <p style="font-size:21px;text-align:center;margin:14px 0">${growth}</p>${SURP}
   <div class="note">${R.ok?(c.easier?'You mastered the easier version, so this lesson counts as done. Your plant grew!':'Your plant grew! The next story opens tomorrow. Come back and read again!'):`Read this story once more next time to master it. ${rule} <span class="fil">Konti na lang!</span>`}</div>
   <details class="card" style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">For grown-ups: the numbers</summary>${nums}</details>
   <button class="pri wide" data-a="x-fin">Back to my page</button>`}
@@ -1133,6 +1179,504 @@ app.addEventListener('click',async e=>{const b=e.target.closest('button[data-a^=
 if(location.hash==='#admin'){V={view:'admin'};if(AKEY())loadAdmin()}
 showSync();if(SY())trySync();
 
+
+/* ======================================================================
+   Pictures, month badges, stars, surprise rewards, readers' theater, certificates
+   ====================================================================== */
+
+/* ---------- lesson pictures: Sweet Publishing illustrations (CC BY-SA 3.0) ----------
+   Most come from unfoldingWord Open Bible Stories, which uses the Sweet Publishing art.
+   The rest come from Wikimedia Commons. Each lesson lists pictures in order; if one fails
+   to load, the next one is tried. */
+const OBS=f=>`https://cdn.door43.org/obs/jpg/360px/obs-en-${f}.jpg`;
+const SMC=(book,c,k)=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(`${book} Chapter ${c}-${k} (Bible Illustrations by Sweet Media).jpg`.replace(/ /g,'_'))+'?width=480';
+const LPIC={1:[OBS('01-08')],2:[OBS('02-05')],3:[SMC('Book of Genesis',4,3),OBS('02-11')],4:[OBS('03-06')],5:[OBS('04-05')],6:[OBS('05-05')],
+ 7:[SMC('Book of Genesis',28,5),OBS('07-06')],8:[OBS('08-02')],9:[OBS('08-08')],10:[OBS('08-12')],11:[OBS('09-07')],12:[OBS('09-12')],
+ 13:[OBS('11-03')],14:[OBS('12-08')],15:[OBS('14-11')],16:[OBS('13-07')],17:[OBS('14-05')],18:[OBS('15-01')],19:[OBS('15-05')],20:[OBS('16-13')],
+ 21:[SMC('Book of Ruth',1,4),SMC('Book of Ruth',1,1)],22:[SMC('First Book of Samuel',1,4),SMC('First Book of Samuel',1,1)],23:[OBS('17-02')],24:[OBS('17-03')],
+ 25:[SMC('First Book of Samuel',20,1),OBS('17-04')],26:[OBS('18-01')],27:[OBS('19-04')],28:[OBS('19-11')],29:[OBS('19-15')],
+ 30:[SMC('Book of Jonah',1,5),SMC('Book of Jonah',1,1)],31:[SMC('Book of Daniel',3,9),OBS('20-09')],32:[SMC('Book of Daniel',6,9),OBS('20-09')],
+ 33:[SMC('Book of Esther',8,2),OBS('20-11')],34:[OBS('20-13')],35:[OBS('22-04')],36:[OBS('23-08')],37:[OBS('26-02')],38:[OBS('24-08')],
+ 39:[SMC('Gospel of Luke',5,1),OBS('26-10')],40:[OBS('33-01')],41:[OBS('33-02')],42:[OBS('27-09')],43:[OBS('35-07')],44:[OBS('31-02')],
+ 45:[OBS('30-08')],46:[OBS('26-08')],47:[SMC('Gospel of Luke',19,2),OBS('34-09')],48:[OBS('41-05')]};
+const PIC_CREDIT='Picture: Sweet Publishing, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>';
+window.picErr=function(img){const rest=(img.dataset.alt||'').split('|').filter(Boolean);
+  if(rest.length){img.dataset.alt=rest.slice(1).join('|');img.src=rest[0]}else{const f=img.closest('figure');if(f)f.classList.add('nopic');img.remove()}};
+function lessonPic(n,cls,credit){const u=LPIC[n];if(!u)return '';
+  return `<figure class="lp ${cls||''}"><img src="${u[0]}" data-alt="${u.slice(1).join('|')}" alt="Picture of ${esc(L[n-1].t)}" loading="lazy" onerror="picErr(this)">${credit?`<figcaption>${PIC_CREDIT}</figcaption>`:''}</figure>`}
+
+/* ---------- who is reading: a group reader or a self-learner ---------- */
+const PC=c=>({t:'c',o:c}), PX=x=>({t:'x',o:x});
+const hashPick=id=>PICK[[...String(id)].reduce((m,ch)=>m+ch.charCodeAt(0),0)%PICK.length];
+const picOf=P=>P.o.pic||hashPick(P.o.id);
+function lessonsOf(P){
+  if(P.t==='c')return new Set(data.sessions.filter(s=>s.child===P.o.id&&s.lesson>=1).map(s=>s.lesson));
+  const x=P.o,set=new Set([...(x.done||[]),...(x.lupaDone||[])]);
+  data.lsess.forEach(s=>{if(s.learner===x.id&&s.lesson>=1&&['cold','hot','lupa'].includes(s.kind))set.add(s.lesson)});return set}
+const monthOf=n=>Math.min(12,Math.floor(n/4));
+
+/* ---------- month badges: one every 4 lessons, 12 in a year ---------- */
+const BADGE_COL=[['#9ccc65','#43a047'],['#4db6ac','#00897b'],['#63cccb','#1e8e8d'],['#4fc3f7','#0277bd'],['#64b5f6','#1565c0'],['#7986cb','#3949ab'],
+ ['#9575cd','#5e35b1'],['#ba68c8','#8e24aa'],['#f06292','#c2185b'],['#ff8a65','#e64a19'],['#ffb74d','#ef6c00'],['#ffe082','#ff8f00']];
+function badge(m,sz){if(!m)return '';const [a,b]=BADGE_COL[m-1];
+  return `<span class="badge${m===12?' gold':''}" style="--a:${a};--b:${b}${sz?';--s:'+sz+'px':''}" title="Month ${m} badge: ${m*4} lessons done" aria-label="Month ${m} badge">${m}</span>`}
+function lessonBar(P){const n=lessonsOf(P).size,m=monthOf(n);
+  return `<div class="lbar" aria-label="${n} of 48 lessons done"><div class="segs">${BADGE_COL.map(([a,b],i)=>{const f=Math.max(0,Math.min(4,n-i*4));
+    return `<span title="Month ${i+1}"><i style="width:${f*25}%;background:linear-gradient(90deg,${a},${b})"></i></span>`}).join('')}</div>
+    <div class="muted lbt"><span><b>${n}</b> of 48 lessons done</span><span>${n>=48?'All 12 badges earned! Galing!':`${4-n%4} more lesson${4-n%4===1?'':'s'} to badge ${m+1}`}</span></div></div>`}
+
+/* ---------- stars ---------- */
+function grpStars(s,list){list=list||data.sessions;
+  if(s.rt==='Words'){const r=s.read-s.errors;return 1+(r>=4?1:0)+(r>=7?1:0)}
+  const i=list.indexOf(s),before=(i<0?list:list.slice(0,i)).filter(x=>x.child===s.child&&x.id!==s.id&&x.rt!=='Words'&&(s.rt==='Check'?x.rt==='Check'&&x.level===s.level:x.lesson===s.lesson&&x.rt!=='Check'));
+  const prev=before[before.length-1],grew=prev?(s.wcpm>prev.wcpm||s.acc>prev.acc):s.acc>=0.95;
+  return 1+((s.q||0)>=2?1:0)+(grew?1:0)}
+function starsTotal(P){if(P.t==='x')return Object.values(P.o.stars||{}).reduce((m,v)=>m+v,0);
+  return data.sessions.filter(s=>s.child===P.o.id).reduce((m,s)=>m+(s.stars||grpStars(s)),0)+(P.o.xstars||0)}
+
+/* ---------- surprise rewards ---------- */
+const RW=[
+ ['first','🌱','First Seed','Finished a first Bible-story lesson.'],
+ ['steady','🔥','Steady Steps','Read during three weeks in a row.'],
+ ['sharp','🎯','Sharp Eyes','Read a whole story with every word right (100% accuracy).'],
+ ['think','💡','Deep Thinker','Got all 3 questions right, five times.'],
+ ['practice','🚀','Practice Power','Read a story at least 20% faster after practicing it.'],
+ ['best','🏆','New Personal Best','Beat your own best words-per-minute.'],
+ ['stars','⭐','Star Collector','Earned 30 stars.'],
+ ['w1k','📖','Word Explorer','Read 1,000 words in all.'],
+ ['w5k','🗺️','Word Traveler','Read 5,000 words in all.'],
+ ['voice','🗣️','Storyteller Voice','Read with expression that sounds like talking (4 of 4).'],
+ ['check','✅','Check Champion','Reached the best goal on a check reading.'],
+ ['stage','🎭','Stage Reader','Read a part in a readers’ theater skit.'],
+ ['up','🌳','Level Up','Moved up to a new reading level.']].map(([id,i,n,d])=>({id,i,n,d}));
+const RWI=Object.fromEntries(RW.map(r=>[r.id,r]));
+function recsOf(P){
+  if(P.t==='c')return data.sessions.filter(s=>s.child===P.o.id).map(s=>({date:s.date,lesson:s.lesson,level:s.level,
+    kind:s.rt==='Check'?'check':s.rt==='Words'?'words':s.rt==='Hot'?'hot':'cold',wcpm:s.wcpm,acc:s.acc,q:s.q,expr:s.expr,words:s.rt==='Words'?s.read-s.errors:s.read}));
+  return data.lsess.filter(s=>s.learner===P.o.id&&s.kind!=='review').map(s=>({date:s.date,lesson:s.lesson,level:s.level,
+    kind:s.kind==='place'?'check':s.kind==='lupa'?'words':s.kind,wcpm:s.wcpm,acc:s.acc,q:s.q,expr:null,words:s.kind==='lupa'?(s.find||0):s.wcpm&&s.secs?Math.round(s.wcpm*s.secs/60):0}))}
+const weekNo=d=>Math.floor((Date.parse(d+'T00:00:00Z')/864e5+3)/7);
+function earned(P){const r=recsOf(P),out=new Set(),rd=r.filter(x=>x.kind!=='words'&&x.wcpm>0);
+  if(lessonsOf(P).size)out.add('first');
+  const wk=[...new Set(r.map(x=>weekNo(x.date)))].sort((a,b)=>a-b);if(wk.some((w,i)=>wk[i+1]===w+1&&wk[i+2]===w+2))out.add('steady');
+  if(rd.some(x=>x.acc>=1&&x.words>=20))out.add('sharp');
+  if(r.filter(x=>x.q===3).length>=5)out.add('think');
+  if(rd.some(h=>h.kind==='hot'&&rd.some(c=>c.kind==='cold'&&c.lesson===h.lesson&&c.wcpm>0&&h.wcpm>=c.wcpm*1.2)))out.add('practice');
+  if(rd.some((x,i)=>i>=3&&x.wcpm>Math.max(...rd.slice(0,i).map(y=>y.wcpm))))out.add('best');
+  if(starsTotal(P)>=30)out.add('stars');
+  const words=r.reduce((m,x)=>m+(x.words||0),0);if(words>=1000)out.add('w1k');if(words>=5000)out.add('w5k');
+  if(r.some(x=>(x.expr||0)>=4))out.add('voice');
+  if(P.t==='c'){const lvs=[...new Set(data.sessions.filter(s=>s.child===P.o.id&&s.rt==='Check').map(s=>s.level))];
+    if(lvs.some(lv=>{const ch=data.sessions.filter(s=>s.child===P.o.id&&s.rt==='Check'&&s.level===lv);return ch.some((s,i)=>i>0&&goalsCore(ch.slice(0,i+1),lv,isAdult(P.o)).status==='best')}))out.add('check');
+    if((data.skits||[]).some(k=>Object.values(k.cast||{}).includes(P.o.id)))out.add('stage')}
+  const lvi=r.filter(x=>x.level).map(x=>XLV.indexOf(x.level));if(lvi.length&&lvi.some(i=>i>lvi[0]))out.add('up');
+  return out}
+function newRewards(P,extra){let added=null;
+  if(extra&&P.t==='c'){data.sessions.push(extra);added=extra}
+  try{const e=earned(P),seen=new Set(P.o.seenRw||[]);return RW.filter(r=>e.has(r.id)&&!seen.has(r.id))}finally{if(added)data.sessions.pop()}}
+function markSeen(P){P.o.seenRw=[...earned(P)]}
+function rewardsHTML(P){const e=earned(P),got=RW.filter(r=>e.has(r.id)),left=RW.length-got.length;
+  return `<details class="rw"><summary><span class="rwicons" aria-hidden="true">${got.length?got.map(r=>r.i).join(''):'🎁'}</span>
+   <span class="muted">${got.length?`${got.length} surprise reward${got.length===1?'':'s'} · tap to see what they mean`:'Surprise rewards are waiting. Tap to learn more'}</span></summary>
+   ${got.length?`<ul>${got.map(r=>`<li><span class="rwi" aria-hidden="true">${r.i}</span><span><b>${r.n}</b><br><span class="muted">${r.d}</span></span></li>`).join('')}</ul>`:''}
+   <p class="muted" style="margin:8px 0 0">${left?`${left} more surprise${left===1?'':'s'} to discover. Keep reading!`:'You found every surprise reward!'}</p></details>`}
+function surpriseHTML(list){if(!list.length)return '';
+  return `<div class="surprise" role="status"><b>Surprise reward${list.length>1?'s':''}!</b>${list.map(r=>`<div class="sr"><span class="rwi big" aria-hidden="true">${r.i}</span><span><b>${r.n}</b><br>${r.d}</span></div>`).join('')}</div>`}
+function whoHead(P,size){const n=lessonsOf(P).size;
+  return `<div class="who-h"><span class="pic${size>50?' big':''}">${pic(picOf(P),size||48)}</span><span class="who-n"><span>${esc(P.o.name)}</span>${badge(monthOf(n),size>50?34:28)}</span></div>`}
+function picChooser(cur,act){return `<div class="pics">${PICK.map(k=>`<button type="button" class="${k===cur?'on':''}" data-a="${act}" data-v="${k}" aria-label="${k}">${pic(k,32)}</button>`).join('')}</div>`}
+
+/* ---------- readers' theater ---------- */
+/* Readers' theater skits. Faithful retellings of the Bible stories; God's words are read by the narrator. */
+const SK=[
+{id:'sheep',t:'The Lost Sheep',r:'Luke 15:3–7',lv:'binhi',
+ roles:[['N','Narrator','Tells the story'],['S','Shepherd','Looks for the lost sheep'],['L','Little Sheep','Says “Baa!”'],['F1','Friend 1','Neighbor'],['F2','Friend 2','Neighbor']],
+ props:'A stick for the shepherd. A towel or blanket for the sheep.',
+ lines:[['N','Jesus told a story. A shepherd had one hundred sheep.'],
+ ['S','One, two, three … ninety-eight, ninety-nine. Oh no! One sheep is lost!'],
+ ['L','Baa! Baa! I am lost. I am scared.'],
+ ['N','The shepherd left the ninety-nine sheep. He went to look for the lost one.'],
+ ['S','Little sheep! Where are you? I will find you!'],
+ ['N','He looked up the hill. He looked down by the river. He looked behind the big rocks.'],
+ ['L','Baa! I am here! I am stuck in the bushes!'],
+ ['S','I found you! Come here, little one.'],
+ ['N','The shepherd put the sheep on his shoulders. He was so happy. He carried it home.'],
+ ['S','Friends! Come and be glad with me! I found my lost sheep!'],
+ ['F1','You found it? Galing!'],
+ ['F2','Let us be happy together!'],
+ ['ALL','Hooray! The lost sheep is found!'],
+ ['N','Jesus said there is great joy in heaven when one person who was lost turns back to God.']],
+ talk:'How does it feel to know that God looks for you?'},
+
+{id:'lunch',t:'A Boy Shares His Lunch',r:'John 6:1–14',lv:'binhi',
+ roles:[['N','Narrator','Tells the story'],['J','Jesus','Teaches and feeds the people'],['P','Philip','A disciple'],['A','Andrew','A disciple'],['B','Boy','Shares his lunch']],
+ props:'A small bag or basket with bread and fish (paper is fine).',
+ lines:[['N','Many people followed Jesus up a hill. There were five thousand men, and women and children too.'],
+ ['J','Philip, where can we buy bread for all these people to eat?'],
+ ['P','Even if we worked for many months, we could not buy enough bread for each one to have a little!'],
+ ['A','Here is a boy. He has five small loaves of bread and two small fish.'],
+ ['B','It is only my baon. But Jesus can have it.'],
+ ['A','But what is that for so many people?'],
+ ['J','Tell the people to sit down on the grass.'],
+ ['N','The people sat down. Jesus took the bread. He thanked God for it.'],
+ ['J','Thank you, Father, for this food.'],
+ ['N','Jesus gave out the bread and the fish. Everyone ate as much as they wanted.'],
+ ['ALL','Busog na kami! We are full!'],
+ ['J','Gather the pieces that are left. Let nothing be wasted.'],
+ ['P','One basket, two baskets … twelve baskets full!'],
+ ['B','My small lunch fed everyone!'],
+ ['N','God can do big things with the little we give him.']],
+ talk:'What small thing can you give to God this week?'},
+
+{id:'storm',t:'Jesus Calms the Storm',r:'Mark 4:35–41',lv:'binhi',
+ roles:[['N','Narrator','Tells the story'],['J','Jesus','Sleeps, then calms the storm'],['D1','Disciple 1','A friend of Jesus'],['D2','Disciple 2','A friend of Jesus'],['W','Wind and Waves','Makes storm sounds (two or more readers can share)']],
+ props:'A pillow. A blue cloth for the waves.',
+ lines:[['N','One evening, Jesus spoke to his friends.'],
+ ['J','Let us go across the lake.'],
+ ['N','They got into a boat. Jesus was tired. He lay down on a pillow and fell asleep.'],
+ ['W','Whoosh! Whoosh! Splash!'],
+ ['N','A big storm came. The wind blew hard. Waves came into the boat.'],
+ ['D1','The boat is filling with water! We will sink!'],
+ ['D2','Teacher! Wake up! Don’t you care that we are about to drown?'],
+ ['N','Jesus woke up. He spoke to the wind and the waves.'],
+ ['J','Quiet! Be still!'],
+ ['W','Shhh …'],
+ ['N','The wind stopped. The lake was very calm.'],
+ ['J','Why are you so afraid? Do you still not have faith?'],
+ ['D1','Who is this man?'],
+ ['D2','Even the wind and the waves obey him!'],
+ ['ALL','Jesus is with us in every storm!']],
+ talk:'When do you feel afraid? How can you remember that Jesus is with you?'},
+
+{id:'goliath',t:'David and Goliath',r:'1 Samuel 17',lv:'usbong',
+ roles:[['N','Narrator','Tells the story'],['D','David','A young shepherd'],['G','Goliath','A giant soldier'],['S','King Saul','King of Israel'],['E','Eliab','David’s oldest brother'],['JS','Jesse','David’s father']],
+ props:'A sling (a strip of cloth) and five small stones or crumpled paper.',
+ lines:[['N','The army of Israel stood on one hill. The Philistine army stood on another hill. A valley was between them.'],
+ ['G','I am Goliath! Choose a man to fight me! If he wins, we will be your servants. If I win, you will be our servants!'],
+ ['N','Goliath was a giant, more than nine feet tall. Every morning and evening for forty days he shouted at Israel. The soldiers were afraid.'],
+ ['JS','David, my son, take this grain and bread to your brothers at the camp. See how they are doing.'],
+ ['D','Yes, Father. I will go early in the morning.'],
+ ['N','When David reached the camp, he heard Goliath shouting.'],
+ ['D','Who is this man who insults the army of the living God?'],
+ ['E','David! Why did you come here? Who is watching the sheep? You just came to watch the battle!'],
+ ['D','What did I do now? I only asked a question.'],
+ ['N','Someone told King Saul what David said, so the king sent for him.'],
+ ['D','King Saul, do not let anyone lose heart. I will go and fight this giant.'],
+ ['S','You cannot fight him. You are only a young man, and he has been a soldier since he was young.'],
+ ['D','I take care of my father’s sheep. When a lion or a bear took a lamb, I went after it and saved the lamb. The Lord saved me from the lion and the bear. He will save me from this giant too.'],
+ ['S','Go, and the Lord be with you.'],
+ ['N','Saul put his armor on David, but David was not used to it. He took it off. He chose five smooth stones from the stream and took his sling.'],
+ ['G','Am I a dog, that you come at me with sticks? Come here, boy!'],
+ ['D','You come against me with a sword and a spear. But I come in the name of the Lord, the God of Israel. Today everyone will know that the battle belongs to the Lord!'],
+ ['N','David ran toward Goliath. He put a stone in his sling and swung it. The stone hit Goliath on the forehead, and the giant fell on his face to the ground.'],
+ ['ALL','The battle belongs to the Lord!']],
+ talk:'What “giant” problem do you face? How can you trust God like David did?'},
+
+{id:'jonah',t:'Jonah Runs Away',r:'Jonah 1–3',lv:'usbong',
+ roles:[['N','Narrator','Tells the story and reads God’s words'],['J','Jonah','A prophet'],['C','Captain','Captain of the ship'],['S1','Sailor 1','A sailor'],['S2','Sailor 2','A sailor'],['K','King of Nineveh','Leader of the city']],
+ props:'A chair or bench for the ship. A blanket for the big fish.',
+ lines:[['N','God spoke to Jonah. God said, “Go to the great city of Nineveh. Tell the people I have seen their evil ways.”'],
+ ['J','Nineveh? I will not go. I know that God is kind and slow to get angry. He might forgive those people! I will run away.'],
+ ['N','Jonah went to the port of Joppa. He paid for a ride on a ship going far away to Tarshish. He went below deck and fell asleep.'],
+ ['N','Then the Lord sent a great wind. A wild storm hit the sea.'],
+ ['S1','Look at the waves! The ship is going to break apart!'],
+ ['S2','Throw the cargo into the sea! Make the ship lighter!'],
+ ['C','Jonah! How can you sleep? Get up and call on your God! Maybe he will save us.'],
+ ['S1','Someone on this ship has brought this trouble. Let us cast lots to find out who.'],
+ ['S2','The lot fell on Jonah! Who are you? What have you done?'],
+ ['J','I am a Hebrew. I worship the Lord, the God of heaven, who made the sea and the dry land. I am running away from him.'],
+ ['C','What should we do to you so the sea will be calm?'],
+ ['J','Throw me into the sea. Then it will be calm. I know this storm is my fault.'],
+ ['N','The sailors rowed hard to get back to land, but they could not. At last they threw Jonah into the sea, and at once the sea became calm.'],
+ ['N','The Lord sent a big fish to swallow Jonah. Jonah was inside the fish for three days and three nights.'],
+ ['J','Lord, I called to you in my trouble, and you answered me. Salvation comes from the Lord!'],
+ ['N','The fish spat Jonah out onto dry land. God spoke to Jonah a second time, and this time Jonah obeyed. He walked into Nineveh and called out.'],
+ ['J','In forty days, Nineveh will be destroyed!'],
+ ['K','Everyone, stop doing evil! Turn to God and pray. Who knows? Maybe God will have mercy on us.'],
+ ['N','The people of Nineveh believed God. They turned away from their evil ways. God saw what they did, and he had mercy on them.'],
+ ['ALL','God gives second chances!']],
+ talk:'Jonah got a second chance. How has God given you a second chance?'},
+
+{id:'samaritan',t:'The Good Samaritan',r:'Luke 10:25–37',lv:'usbong',
+ roles:[['N','Narrator','Tells the story'],['J','Jesus','Tells the story to the lawyer'],['L','Lawyer','An expert in God’s law'],['T','Traveler','The man who is hurt'],['P','Priest','Walks by'],['LV','Levite','A temple helper who walks by'],['SM','Samaritan','The one who helps'],['I','Innkeeper','Runs the inn']],
+ props:'A bandage or cloth, two coins, a chair for the inn.',
+ lines:[['N','One day, an expert in God’s law came to test Jesus.'],
+ ['L','Teacher, what must I do to have eternal life?'],
+ ['J','What is written in God’s law? What do you read there?'],
+ ['L','Love the Lord your God with all your heart, all your soul, all your strength, and all your mind. And love your neighbor as yourself.'],
+ ['J','You are right. Do this, and you will live.'],
+ ['L','But who is my neighbor?'],
+ ['N','Jesus answered with a story.'],
+ ['J','A man was going down the road from Jerusalem to Jericho.'],
+ ['T','What a nice day for a walk.'],
+ ['N','Robbers jumped out!'],
+ ['ALL','Give us everything!'],
+ ['N','They beat him, took his clothes and his money, and left him lying by the road, half dead.'],
+ ['T','Help … somebody, please help me …'],
+ ['J','A priest happened to come down the same road.'],
+ ['P','Oh! A man is hurt over there. I will keep walking.'],
+ ['N','The priest passed by on the other side of the road.'],
+ ['J','Then a Levite, a helper in God’s temple, came to the place.'],
+ ['LV','He looks badly hurt. I will keep walking too.'],
+ ['N','The Levite also passed by on the other side.'],
+ ['J','Then a Samaritan came by. Samaritans and Jews did not get along. But when the Samaritan saw the man, he felt sorry for him.'],
+ ['SM','Friend, let me help you. I will clean your wounds with oil and wine and wrap them.'],
+ ['N','He put the man on his own donkey, took him to an inn, and cared for him there.'],
+ ['SM','Innkeeper, here are two silver coins. Please take care of him. If you spend more, I will pay you when I come back.'],
+ ['I','I will, sir. You are very kind.'],
+ ['J','Which of these three was a neighbor to the man who was hurt?'],
+ ['L','The one who showed him mercy.'],
+ ['J','Go and do the same.'],
+ ['ALL','Go and do the same!']],
+ talk:'Who near you needs kindness this week? What will you do?'},
+
+{id:'daniel',t:'Daniel in the Lions’ Den',r:'Daniel 6',lv:'bunga',
+ roles:[['N1','Narrator 1','Tells the story'],['N2','Narrator 2','Tells the story'],['D','Daniel','Prays to God'],['K','King Darius','King of the Medes and Persians'],['O1','Official 1','A jealous official'],['O2','Official 2','A jealous official']],
+ props:'A crown for the king. A ring. A blanket or table for the den.',
+ lines:[['N1','Darius was king of the Medes and Persians. He chose 120 leaders to rule his kingdom, and three officials to watch over them. Daniel was one of the three.'],
+ ['N2','Daniel did his work so well that the king planned to put him in charge of the whole kingdom. The other officials became jealous.'],
+ ['O1','We must find something wrong with Daniel. Then the king will get rid of him.'],
+ ['O2','We have watched him closely. He does not cheat. He does not lie. He is never lazy.'],
+ ['O1','Then we will use his God against him. Daniel prays to his God every day.'],
+ ['O2','Yes! Let us ask the king to make a new law.'],
+ ['N1','The officials went to the king together.'],
+ ['O1','King Darius, may you live forever! All your leaders agree that you should make a new law.'],
+ ['O2','For thirty days, no one may pray to any god or any person except you, O king. Anyone who disobeys will be thrown into the den of lions.'],
+ ['O1','Sign it, O king, so that it cannot be changed. That is the law of the Medes and Persians.'],
+ ['K','That sounds good. I will sign it.'],
+ ['N2','Daniel heard about the new law. He went home to his upstairs room, where the windows opened toward Jerusalem.'],
+ ['D','Lord my God, thank you for your goodness. I trust you. Please help me.'],
+ ['N2','Three times a day he knelt and prayed and thanked God, just as he had always done.'],
+ ['O2','Look! There he is, praying to his God!'],
+ ['O1','Now we have him. Let us tell the king.'],
+ ['O1','O king, Daniel does not obey you or your law. He still prays to his God three times a day.'],
+ ['K','Daniel? Oh no. What have I done? I must find a way to save him.'],
+ ['N1','The king tried until sunset to save Daniel. Then the officials came back.'],
+ ['O2','Remember, O king. A law of the Medes and Persians cannot be changed.'],
+ ['N1','So the king gave the order, and Daniel was thrown into the den of lions.'],
+ ['K','Daniel, may your God, whom you always serve, save you!'],
+ ['N2','A stone was rolled over the mouth of the den, and the king sealed it with his own ring. That night the king did not eat, and he could not sleep.'],
+ ['N1','At the first light of morning, the king hurried to the den.'],
+ ['K','Daniel! Servant of the living God! Has your God been able to save you from the lions?'],
+ ['D','O king, may you live forever! My God sent his angel and shut the lions’ mouths. They have not hurt me, because I was found innocent in his sight. And I have done nothing wrong to you, O king.'],
+ ['K','Bring him out! Lift Daniel out of the den!'],
+ ['N2','Daniel was lifted out. There was not a scratch on him, because he had trusted in his God.'],
+ ['K','Here is my new law. Everyone in my kingdom must fear and respect the God of Daniel. He is the living God. He rescues and he saves. He saved Daniel from the power of the lions!'],
+ ['ALL','Our God is the living God!']],
+ talk:'Daniel kept praying even when it was dangerous. What helps you keep doing what is right when it is hard?'},
+
+{id:'esther',t:'Queen Esther Saves Her People',r:'Esther 3–8',lv:'bunga',
+ roles:[['N','Narrator','Tells the story'],['ES','Esther','The queen'],['M','Mordecai','Esther’s cousin'],['K','King Xerxes','King of Persia'],['H','Haman','The king’s proud official'],['HA','Hathach','Esther’s servant who carries messages']],
+ props:'A crown, a stick for the golden scepter, a ring, a table for the dinners.',
+ lines:[['N','King Xerxes ruled a great kingdom. He chose a young Jewish woman named Esther to be his queen. Her cousin Mordecai had raised her like a daughter. Esther had not told anyone that she was Jewish.'],
+ ['N','The king made a proud man named Haman his top official. Everyone bowed down to Haman, but Mordecai would not bow.'],
+ ['H','That Mordecai will not bow to me! I hear he is a Jew. I will not punish him alone. I will get rid of all his people!'],
+ ['H','O king, there is a people in your kingdom who do not keep your laws. Let an order be written to destroy them.'],
+ ['K','Here is my ring. Do with those people as you like.'],
+ ['N','Letters were sent to every province. On one chosen day, all the Jews would be killed. When Mordecai heard it, he tore his clothes and cried loudly in the city.'],
+ ['HA','Queen Esther, I have a message from Mordecai. He says you must go to the king and beg him to have mercy on your people.'],
+ ['ES','Tell Mordecai this: anyone who goes to the king without being called will be put to death, unless the king holds out his golden scepter. The king has not called me for thirty days.'],
+ ['HA','Mordecai says: Do not think you will escape because you live in the palace. Who knows? Maybe you became queen for such a time as this.'],
+ ['ES','Tell him to gather all the Jews and fast for me for three days. My servants and I will fast too. Then I will go to the king, even though it is against the law. And if I die, I die.'],
+ ['N','On the third day, Esther put on her royal robes and stood in the king’s courtyard. When the king saw her, he held out his golden scepter.'],
+ ['K','Queen Esther, what is it? What do you want? Even up to half my kingdom, it will be given to you.'],
+ ['ES','If it pleases the king, please come with Haman today to a dinner I have prepared.'],
+ ['N','At the dinner, the king asked again. Esther invited them both to a second dinner the next day. Haman went home feeling very proud.'],
+ ['H','The queen invited only me to eat with the king! But I will not be happy as long as I see Mordecai sitting at the king’s gate.'],
+ ['N','At the second dinner, the king asked once more.'],
+ ['K','Queen Esther, what is your wish? It will be given to you.'],
+ ['ES','If I have found favor with you, O king, spare my life and the life of my people. We have been sold to be destroyed.'],
+ ['K','Who would dare to do such a thing? Where is he?'],
+ ['ES','The enemy is this wicked Haman!'],
+ ['N','Haman was terrified. The king was very angry, and Haman was punished. The king gave Mordecai Haman’s high position, and a new law was written so the Jews could defend themselves.'],
+ ['N','The Jews were saved. Their sadness turned into joy, and they celebrated with feasts.'],
+ ['M','God placed Esther in the palace at just the right time.'],
+ ['ALL','For such a time as this!']],
+ talk:'Esther was brave for her people. When could you be brave to help someone?'},
+
+{id:'lostson',t:'The Lost Son Comes Home',r:'Luke 15:11–32',lv:'bunga',
+ roles:[['N','Narrator','Tells the story'],['F','Father','Loves both sons'],['Y','Younger Son','Leaves home'],['O','Older Son','Stays home'],['SV','Servant','Works for the father'],['FM','Farmer','Hires the younger son']],
+ props:'A robe or jacket, a ring, sandals, a bag of “money.”',
+ lines:[['N','Jesus told a story about a father and his two sons.'],
+ ['Y','Father, give me my share of your property now. I do not want to wait.'],
+ ['F','If that is what you want, my son.'],
+ ['N','The father divided his property between his two sons. A few days later, the younger son packed everything he had and went to a faraway country.'],
+ ['Y','Now I am free! Parties every night! I can buy whatever I want!'],
+ ['N','He wasted all his money on wild living. Then a terrible famine came to that land, and he had nothing to eat.'],
+ ['Y','Please, sir, I need work. I will do anything.'],
+ ['FM','Go to my fields and feed my pigs.'],
+ ['N','He was so hungry that he wanted to eat the pigs’ food, but no one gave him anything. At last he came to his senses.'],
+ ['Y','My father’s workers have more food than they can eat, and here I am, dying of hunger! I will go back to my father and say, “Father, I have sinned against heaven and against you. I am not good enough to be called your son. Make me like one of your workers.”'],
+ ['N','So he got up and went home. While he was still far away, his father saw him.'],
+ ['F','That is my son! My son is coming home!'],
+ ['N','The father was filled with love for him. He ran to his son, threw his arms around him, and kissed him.'],
+ ['Y','Father, I have sinned against heaven and against you. I am not good enough to be called your son.'],
+ ['F','Quick! Bring the best robe and put it on him. Put a ring on his finger and sandals on his feet. Prepare the fattened calf. Let us eat and celebrate! My son was dead and is alive again. He was lost and is found!'],
+ ['SV','Right away, sir!'],
+ ['N','The party began. The older son was out in the field. As he came near the house, he heard music and dancing.'],
+ ['O','What is happening? Why is there a party?'],
+ ['SV','Your brother has come home! Your father has killed the fattened calf because he has him back safe and sound.'],
+ ['O','I will not go in!'],
+ ['N','His father came out and begged him to come in.'],
+ ['O','All these years I have worked hard for you. I never disobeyed you. You never gave me even a young goat to celebrate with my friends. But this son of yours wasted your money, and you killed the fattened calf for him!'],
+ ['F','My son, you are always with me, and everything I have is yours. But we had to celebrate and be glad. Your brother was dead and is alive again. He was lost and is found.'],
+ ['N','Jesus told this story to show how glad God is to welcome back anyone who turns to him.'],
+ ['ALL','He was lost and is found!']],
+ talk:'What does the father in the story show us about God?'}
+];
+
+const skWords=(s,k)=>s.lines.filter(l=>l[0]===k).reduce((m,l)=>m+l[1].split(/\s+/).length,0);
+const skTotal=s=>s.lines.reduce((m,l)=>m+l[1].split(/\s+/).length,0);
+const ROLE_COL=['#e76f51','#2a9d8f','#e9a23b','#7b5ea7','#3a86ff','#d6336c','#4c956c','#8d6e63','#00838f'];
+function skits(){const g=grp(),f=V.skl||'all',list=SK.filter(s=>f==='all'||s.lv===f);
+  return `<button class="ghost" data-a="grp" data-id="${g.id}">← ${esc(g.name)}</button>
+  <h2 style="font-size:34px;margin:16px 0 4px">🎭 Readers’ theater</h2>
+  <p class="muted">Bible-story skits to read together in class. Each reader takes a part and reads their lines out loud, with feeling. No memorizing needed.</p>
+  <div class="seg" style="margin:6px 0 14px">${[['all','All'],...LVK.map(k=>[k,LV[k].n])].map(([k,n])=>`<button class="${f===k?'on':''}" data-a="skl" data-v="${k}">${n}</button>`).join('')}</div>
+  <div class="levels">${list.map(s=>{const w=skTotal(s);return `<button class="lv" data-a="sk" data-v="${s.id}"><span><span class="muted">${LV[s.lv].n} · ${s.roles.length} parts · about ${Math.max(3,Math.round(w/60))} minutes</span><b>${esc(s.t)}</b><span class="muted">${esc(s.r)} · ${w} words</span></span></button>`}).join('')}</div>
+  ${(data.skits||[]).filter(k=>k.group===g.id).length?`<h3 style="font-size:21px;margin-top:18px">Performed by this group</h3><ul>${data.skits.filter(k=>k.group===g.id).slice().reverse().map(k=>{const s=SK.find(z=>z.id===k.skit);return `<li>${k.date}: ${esc(s?s.t:k.skit)}</li>`}).join('')}</ul>`:''}`}
+function castName(id){if(!id)return '';if(id==='tutor')return 'Tutor';if(id==='guest')return 'Guest';const c=data.children.find(z=>z.id===id);return c?c.name:''}
+function skit(){const g=grp(),s=SK.find(z=>z.id===V.sk);if(!s)return skits();
+  const kids=data.children.filter(c=>c.group===g.id),cast=V.cast=V.cast&&V.cast._s===s.id?V.cast:{_s:s.id};
+  const col=Object.fromEntries(s.roles.map((r,i)=>[r[0],ROLE_COL[i%ROLE_COL.length]]));
+  const mine=V.hlr?new Set(s.roles.filter(r=>cast[r[0]]===V.hlr).map(r=>r[0])):null;
+  const opts=sel=>`<option value="">Choose a reader</option>${kids.map(c=>`<option value="${c.id}" ${sel===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}<option value="tutor" ${sel==='tutor'?'selected':''}>Tutor</option><option value="guest" ${sel==='guest'?'selected':''}>Guest</option>`;
+  const castIds=[...new Set(s.roles.map(r=>cast[r[0]]).filter(Boolean))];
+  return `<button class="ghost" data-a="skits">← All skits</button>
+  <h2 style="font-size:34px;margin:16px 0 2px">${esc(s.t)}</h2><p class="muted">${esc(s.r)} · ${LV[s.lv].n} · ${s.roles.length} parts · ${skTotal(s)} words</p>
+  <div class="card"><b>Choose who reads each part</b>
+   <p class="muted" style="margin:4px 0 10px">One reader can take two small parts. Lines marked <b>Everyone</b> are read together by the whole group.</p>
+   <table class="cast"><tbody>${s.roles.map(([k,n,d])=>`<tr><td><span class="rchip" style="background:${col[k]}">${esc(n)}</span><br><span class="muted">${esc(d)} · ${skWords(s,k)} words</span></td>
+    <td><select data-role="${k}" class="castsel" aria-label="Reader for ${esc(n)}">${opts(cast[k])}</select></td></tr>`).join('')}</tbody></table>
+   <div class="row" style="margin-top:10px"><button data-a="skauto">Fill the parts for me</button>${castIds.length?`<label class="muted">Show the lines of <select id="hlr" class="castsel2"><option value="">everyone</option>${castIds.map(id=>`<option value="${id}" ${V.hlr===id?'selected':''}>${esc(castName(id))}</option>`).join('')}</select></label>`:''}</div></div>
+  ${lessonPic(SKP[s.id],'wide',true)}
+  <p class="muted"><b>Props (optional):</b> ${esc(s.props)}</p>
+  <div class="script" id="script">${s.lines.map(([k,t])=>{const r=s.roles.find(z=>z[0]===k),nm=k==='ALL'?'Everyone':r[1],who=k==='ALL'?'':castName(cast[k]);
+    const dim=mine&&k!=='ALL'&&!mine.has(k);
+    return `<p class="ln${dim?' dim':''}${mine&&(mine.has(k)||k==='ALL')?' me':''}"><span class="rchip" style="background:${k==='ALL'?'#555':col[k]}">${esc(nm)}${who?' · '+esc(who):''}</span> ${esc(t)}</p>`}).join('')}</div>
+  <div class="note"><b>Talk about it:</b> ${esc(s.talk)}</div>
+  <div class="row" style="margin-top:12px"><button data-a="skprint">Print the script</button><button class="pri" data-a="skdone">We performed it!</button></div>
+  <p class="muted" style="margin-top:6px">“We performed it!” gives every reader in the cast a star and the Stage Reader reward.</p>`}
+const SKP={sheep:43,lunch:45,storm:44,goliath:24,jonah:30,samaritan:42,daniel:32,esther:33,lostson:43};
+function autoCast(s,kids){const order=kids.slice().sort((a,b)=>XLV.indexOf(b.level)-XLV.indexOf(a.level));
+  const roles=s.roles.slice().sort((a,b)=>skWords(s,b[0])-skWords(s,a[0])),cast={_s:s.id};
+  roles.forEach((r,i)=>{cast[r[0]]=order.length?order[i%order.length].id:'tutor'});return cast}
+
+/* ---------- certificates ---------- */
+const VERSE=['Your word is a lamp to my feet,','and a light for my path.','Psalm 119:105 (World English Bible)'];
+function certAward(o){
+  if(o.kind==='month'){const m=+o.month||1;return{title:'Certificate of Achievement',line:`for earning the Month ${m} Reading Badge by completing ${m*4} Bible-story lessons in Dunong Basa`,emb:{t:'badge',m}}}
+  if(o.kind==='year')return{title:'Faithful Reader Award',line:'for completing all 48 Bible-story lessons of the Dunong Basa reading year',emb:{t:'badge',m:12}};
+  if(o.kind==='level'){const k=o.level||'usbong';return{title:'Certificate of Achievement',line:`for moving up to the ${LV[k].n} reading level`,emb:{t:'icon',i:'🌳'}}}
+  if(o.kind==='custom')return{title:o.ctitle||'Certificate of Recognition',line:o.cline||'for faithful reading',emb:{t:'icon',i:'📖'}};
+  const r=RWI[o.kind]||RW[0];return{title:'Certificate of Achievement',line:`for earning the “${r.n}” reward: ${r.d.replace(/\.$/,'').replace(/^./,c=>c.toLowerCase())}`,emb:{t:'icon',i:r.i}}}
+const X=s=>esc(s);
+function wrapLine(t,max){const w=String(t).split(/\s+/),out=[];let cur='';w.forEach(x=>{if((cur+' '+x).trim().length>max){out.push(cur.trim());cur=x}else cur+=' '+x});if(cur.trim())out.push(cur.trim());return out}
+function certSVG(name,o){const A=certAward(o),W=1123,H=794,lines=wrapLine(A.line,62);
+  const emb=A.emb.t==='badge'?(()=>{const [a,b]=BADGE_COL[A.emb.m-1];return `<defs><linearGradient id="bg${A.emb.m}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>
+    <circle cx="0" cy="0" r="58" fill="url(#bg${A.emb.m})" stroke="${A.emb.m===12?'#ffd54f':'#fff'}" stroke-width="6"/><text x="0" y="20" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="58" fill="#fff">${A.emb.m}</text>`})()
+    :`<circle cx="0" cy="0" r="58" fill="#fff6d8" stroke="#d4a017" stroke-width="5"/><text x="0" y="22" text-anchor="middle" font-size="58">${A.emb.i}</text>`;
+  const sig=(x,n,t)=>`<line x1="${x-130}" y1="676" x2="${x+130}" y2="676" stroke="#444" stroke-width="1.5"/><text x="${x}" y="702" text-anchor="middle" font-family="Georgia,serif" font-size="20" fill="#222">${X(n||'')}</text><text x="${x}" y="726" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" fill="#666">${X(t||'')}</text>`;
+  const two=o.s2n||o.s2t;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" class="certsvg" role="img" aria-label="${X(A.title)} for ${X(name)}">
+  <defs><linearGradient id="frame" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#63cccb"/><stop offset=".5" stop-color="#1e8e8d"/><stop offset="1" stop-color="#63cccb"/></linearGradient></defs>
+  <rect width="${W}" height="${H}" fill="#fffdf6"/>
+  <rect x="18" y="18" width="${W-36}" height="${H-36}" fill="none" stroke="url(#frame)" stroke-width="18" rx="10"/>
+  <rect x="44" y="44" width="${W-88}" height="${H-88}" fill="none" stroke="#d4a017" stroke-width="2.5" rx="6"/>
+  ${[[60,60],[W-60,60],[60,H-60],[W-60,H-60]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" fill="#d4a017"/>`).join('')}
+  <g transform="translate(${W/2-110},84)"><path d="M6 10c7-2 13-1 18 3 5-4 11-5 18-3v28c-7-2-13-1-18 3-5-4-11-5-18-3z" fill="none" stroke="#1e8e8d" stroke-width="3" stroke-linejoin="round"/><path d="M24 13v28" stroke="#1e8e8d" stroke-width="3"/>
+   <text x="58" y="34" font-family="Arial,sans-serif" font-weight="700" font-size="22" letter-spacing="4" fill="#1e8e8d">DUNONG BASA</text></g>
+  <text x="${W/2}" y="188" text-anchor="middle" font-family="Georgia,serif" font-size="50" fill="#14313a">${X(A.title)}</text>
+  ${o.org?`<text x="${W/2}" y="226" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" fill="#555">${X(o.org)}</text>`:''}
+  <text x="${W/2}" y="276" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="22" fill="#444">This certificate is proudly given to</text>
+  <text x="${W/2}" y="352" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-weight="700" font-size="${name.length>26?46:58}" fill="#14313a">${X(name)}</text>
+  <line x1="${W/2-300}" y1="374" x2="${W/2+300}" y2="374" stroke="#d4a017" stroke-width="2"/>
+  ${lines.map((l,i)=>`<text x="${W/2}" y="${418+i*30}" text-anchor="middle" font-family="Georgia,serif" font-size="23" fill="#333">${X(l)}</text>`).join('')}
+  <g transform="translate(${W/2},${lines.length>2?568:552})">${emb}</g>
+  <text x="${W-120}" y="560" text-anchor="end" font-family="Georgia,serif" font-style="italic" font-size="17" fill="#555">“${VERSE[0]}</text>
+  <text x="${W-120}" y="584" text-anchor="end" font-family="Georgia,serif" font-style="italic" font-size="17" fill="#555">${VERSE[1]}”</text>
+  <text x="${W-120}" y="606" text-anchor="end" font-family="Arial,sans-serif" font-size="13" fill="#777">${VERSE[2]}</text>
+  <text x="120" y="560" font-family="Arial,sans-serif" font-size="17" fill="#555">Given on</text>
+  <text x="120" y="586" font-family="Georgia,serif" font-size="21" fill="#222">${X(o.dateText||'')}</text>
+  ${two?sig(W/2-200,o.s1n,o.s1t)+sig(W/2+200,o.s2n,o.s2t):sig(W/2,o.s1n,o.s1t)}
+  </svg>`}
+const CERT_KEY='dunong-cert';
+function certOpts(){let o={};try{o=JSON.parse(localStorage.getItem(CERT_KEY)||'{}')}catch(e){}return Object.assign({kind:'month',month:1,level:'usbong',org:'',s1n:'',s1t:'Tutor',s2n:'',s2t:''},o,V.co||{})}
+function certAwardOptions(o){return `<optgroup label="Month badges">${BADGE_COL.map((_,i)=>`<option value="month:${i+1}" ${o.kind==='month'&&+o.month===i+1?'selected':''}>Month ${i+1} badge (${(i+1)*4} lessons)</option>`).join('')}</optgroup>
+  <option value="year" ${o.kind==='year'?'selected':''}>Faithful Reader: all 48 lessons</option>
+  <optgroup label="Surprise rewards">${RW.map(r=>`<option value="${r.id}" ${o.kind===r.id?'selected':''}>${r.i} ${r.n}</option>`).join('')}</optgroup>
+  <optgroup label="Other">${LVK.map(k=>`<option value="level:${k}" ${o.kind==='level'&&o.level===k?'selected':''}>Moved up to ${LV[k].n}</option>`).join('')}<option value="custom" ${o.kind==='custom'?'selected':''}>Your own award</option></optgroup>`}
+function everyone(){return [...data.children.map(PC),...data.learners.map(PX)]}
+function qualifies(P,o){if(o.kind==='month')return lessonsOf(P).size>=(+o.month)*4;if(o.kind==='year')return lessonsOf(P).size>=48;
+  if(o.kind==='level')return recsOf(P).some(r=>r.level===o.level)&&P.o.level&&XLV.indexOf(P.o.level)>=XLV.indexOf(o.level);
+  if(o.kind==='custom')return false;return earned(P).has(o.kind)}
+function certs(){const o=certOpts(),names=V.cnames||'';
+  const fit=everyone().filter(P=>qualifies(P,o));
+  return `<button class="ghost" data-a="${V.group?'grp':'home'}" ${V.group?`data-id="${V.group}"`:''}>← Back</button>
+  <h2 style="font-size:34px;margin:16px 0 4px">🏅 Certificates</h2>
+  <p class="muted">Choose an award, type the names, then print the certificates or save them as pictures. Names you type here are not saved.</p>
+  <form id="certf" class="card">
+   <label for="ck" style="font-weight:700">Award</label>
+   <select id="ck" class="full">${certAwardOptions(o)}</select>
+   ${o.kind==='custom'?`<label for="cct" class="muted" style="display:block;margin-top:10px">Certificate title</label><input id="cct" maxlength="40" value="${esc(o.ctitle||'Certificate of Recognition')}">
+    <label for="ccl" class="muted" style="display:block;margin-top:10px">Award line (starts after the name)</label><input id="ccl" maxlength="120" value="${esc(o.cline||'for faithful attendance in our reading group')}">`:''}
+   <label for="cn" style="font-weight:700;display:block;margin-top:14px">Names, one per line</label>
+   <textarea id="cn" rows="4" placeholder="Ana Reyes&#10;Ben Santos">${esc(names)}</textarea>
+   ${fit.length?`<p class="muted" style="margin:6px 0">Readers in this app who earned this award: ${fit.map(P=>`<button type="button" class="chip" data-a="cadd" data-v="${esc(P.o.name)}">+ ${esc(P.o.name)}</button>`).join(' ')} <button type="button" class="link" data-a="caddall">Add all ${fit.length}</button></p>`:o.kind!=='custom'?'<p class="muted" style="margin:6px 0">No one in this app has earned this award yet. You can still type names.</p>':''}
+   <p class="muted" style="margin:2px 0 0">Tip: you may type each reader’s full name here for the printed certificate.</p>
+   <label for="co" style="font-weight:700;display:block;margin-top:14px">Church or school</label><input id="co" maxlength="70" value="${esc(o.org)}" placeholder="e.g. Grace Community Church">
+   <label for="cdt" style="font-weight:700;display:block;margin-top:14px">Date</label><input id="cdt" type="date" value="${esc(o.date||today())}">
+   <div class="row" style="margin-top:14px;align-items:flex-start"><div style="flex:1 1 220px"><b>Signer 1</b><input id="s1n" maxlength="40" placeholder="Name" value="${esc(o.s1n)}" style="margin:6px 0"><input id="s1t" maxlength="40" placeholder="Title, e.g. Tutor" value="${esc(o.s1t)}"></div>
+    <div style="flex:1 1 220px"><b>Signer 2 (optional)</b><input id="s2n" maxlength="40" placeholder="Name" value="${esc(o.s2n)}" style="margin:6px 0"><input id="s2t" maxlength="40" placeholder="Title, e.g. Pastor" value="${esc(o.s2t)}"></div></div>
+   <button class="pri" style="width:100%;margin-top:16px">Make the certificates</button></form>
+  <div id="certs">${(V.cmade||[]).map((n,i)=>`<div class="cert">${certSVG(n,V.cmo)}<div class="row noprint"><button data-a="cpng" data-i="${i}">Save as picture</button></div></div>`).join('')}</div>
+  ${V.cmade&&V.cmade.length?`<div class="row noprint" style="margin-top:10px"><button class="pri" data-a="cprint">Print all ${V.cmade.length}</button></div><p class="muted noprint">Print on A4 or Letter paper, landscape. To save a PDF, choose “Save as PDF” in the print window.</p>`:''}`}
+function readCertForm(){const kv=$('ck').value,o={};
+  if(kv.startsWith('month:')){o.kind='month';o.month=+kv.split(':')[1]}else if(kv.startsWith('level:')){o.kind='level';o.level=kv.split(':')[1]}else o.kind=kv;
+  if($('cct')){o.ctitle=$('cct').value.trim();o.cline=$('ccl').value.trim()}
+  o.org=$('co').value.trim();o.date=$('cdt').value||today();o.s1n=$('s1n').value.trim();o.s1t=$('s1t').value.trim();o.s2n=$('s2n').value.trim();o.s2t=$('s2t').value.trim();
+  try{o.dateText=new Date(o.date+'T00:00:00').toLocaleDateString('en-PH',{year:'numeric',month:'long',day:'numeric'})}catch(e){o.dateText=o.date}
+  V.cnames=$('cn').value;return o}
+function saveCertDefaults(o){try{localStorage.setItem(CERT_KEY,JSON.stringify({org:o.org,s1n:o.s1n,s1t:o.s1t,s2n:o.s2n,s2t:o.s2t}))}catch(e){}}
+function certPNG(i){const svg=document.querySelectorAll('#certs .certsvg')[i];if(!svg)return;
+  const src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg)),img=new Image();
+  img.onload=()=>{const c=document.createElement('canvas');c.width=2246;c.height=1588;const g=c.getContext('2d');g.drawImage(img,0,0,c.width,c.height);
+    c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=('Certificate - '+V.cmade[i]).replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/\.+$/,'')+'.png';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)},'image/png')};
+  img.onerror=()=>toast('Could not make the picture. Try Print instead.');img.src=src}
+function printOnly(cls){document.body.classList.add(cls);const done=()=>{document.body.classList.remove(cls);removeEventListener('afterprint',done)};addEventListener('afterprint',done);setTimeout(()=>window.print(),50)}
+
+/* ---------- home button ---------- */
+const homeFor=v=>/^x/.test(v)?'xhome':['org','apply','coordin','coord','admin'].includes(v)?'org':'home';
+$('homeb').addEventListener('click',()=>{const to=homeFor(V.view);
+  if(['read','questions','result'].includes(V.view)&&V.ask!=='leave'){V.ask='leave';toast('This reading is not saved. Tap Home again to leave it.');return}
+  stopActivity();if(V.view===to){window.scrollTo(0,0);return}go(to,{ask:null})});
+
+/* ---------- actions for the new screens ---------- */
+function extraAct(a,b,v){
+  if(a==='skits'){go('skits');return true}
+  if(a==='skl'){V.skl=v;render();return true}
+  if(a==='sk'){V.cast=null;V.hlr=null;go('skit',{sk:v});return true}
+  if(a==='skauto'){const s=SK.find(z=>z.id===V.sk);V.cast=autoCast(s,data.children.filter(c=>c.group===V.group));render();return true}
+  if(a==='skprint'){printOnly('print-script');return true}
+  if(a==='skdone'){const s=SK.find(z=>z.id===V.sk),cast={};s.roles.forEach(r=>{const id=V.cast&&V.cast[r[0]];if(id&&id!=='tutor'&&id!=='guest')cast[r[0]]=id});
+    if(!Object.keys(cast).length){toast('Choose who read each part first');return true}
+    const kids=[...new Set(Object.values(cast))],before=Object.fromEntries(kids.map(id=>[id,newRewards(PC(data.children.find(c=>c.id===id)))]));
+    data.skits=data.skits||[];data.skits.push({id:uid(),skit:s.id,group:V.group,date:today(),cast});
+    const got=kids.filter(id=>newRewards(PC(data.children.find(c=>c.id===id))).some(r=>r.id==='stage'));
+    kids.forEach(id=>{const c=data.children.find(z=>z.id===id);c.xstars=(c.xstars||0)+1;markSeen(PC(c))});save();sfx('cheer');leaves();
+    toast(got.length?`Bravo! ${got.length} reader${got.length>1?'s':''} earned the 🎭 Stage Reader reward`:'Bravo! A star for every reader in the cast');render();return true}
+  if(a==='cert'){V.cmade=null;V.co=null;go('certs',{group:b.dataset.g||null});return true}
+  if(a==='cadd'||a==='caddall'){const t=$('cn'),o=certOpts(),list=a==='cadd'?[v]:everyone().filter(P=>qualifies(P,Object.assign(o,V.co||{}))).map(P=>P.o.name);
+    const have=new Set(t.value.split('\n').map(s=>s.trim()).filter(Boolean));list.forEach(n=>have.add(n));t.value=[...have].join('\n');V.cnames=t.value;return true}
+  if(a==='cpng'){certPNG(+b.dataset.i);return true}
+  if(a==='cprint'){printOnly('print-certs');return true}
+  if(a==='cpic'){const c=child();c.pic=v;save();render();return true}
+  if(a==='x-repic'){const x=xr();x.pic=v;save();render();return true}
+  if(a==='savehot'){V.cheered=false;V.res.note=($('nt').value||'').trim();const R=V.res;R.stars=grpStars(R,[...data.sessions,R]);data.sessions.push(R);markSeen(PC(child()));save();toast('Saved. Now a hot read!');
+    try{speechSynthesis.cancel()}catch(e){}go('prep',{n:R.lesson,check:null,rt:'Hot'});return true}
+  return false}
+
+try{let ch=false;[...data.children.map(PC),...data.learners.map(PX)].forEach(P=>{if(!Array.isArray(P.o.seenRw)){markSeen(P);ch=true}});if(ch)localStorage.setItem('bg-data',JSON.stringify(data))}catch(e){}
 render();
 }
 
