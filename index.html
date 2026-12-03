@@ -164,7 +164,7 @@ function migrate(d){
   d.sessions.forEach(s=>{if(s.lesson==null&&M[s.lvl]){s.lesson=M[s.lvl][0];s.level=M[s.lvl][1]}});
   d.sessions=d.sessions.filter(s=>((s.rt==='Check'&&s.cp)||(s.lesson>=1&&s.lesson<=48))&&LV_OK(s.level));
   d.children.forEach(c=>{if(!LV_OK(c.level))c.level='usbong'});return d}
-const LV_OK=k=>k==='binhi'||k==='usbong'||k==='bunga';
+const LV_OK=k=>k==='lupa'||k==='binhi'||k==='usbong'||k==='bunga';
 data=migrate(data);
 function save(){try{localStorage.setItem('bg-data',JSON.stringify(data))}catch(e){toast('Could not save on this phone')}
   try{showSync();scheduleSync()}catch(e){}}
@@ -180,7 +180,7 @@ function restore(file){
   const fr=new FileReader();
   fr.onload=()=>{try{const d=JSON.parse(fr.result);if(!Array.isArray(d.children)||!Array.isArray(d.sessions))throw 0;
     const kc=new Set(data.children.map(c=>c.id)),ks=new Set(data.sessions.map(s=>s.id));
-    migrate(d);const kg=new Set(data.groups.map(g=>g.id));d.groups.forEach(g=>{if(g&&g.id&&!kg.has(g.id))data.groups.push({id:String(g.id),name:String(g.name||'Group'),open:(g.open||[1]).map(Number),done:(g.done||[]).map(Number)})});
+    migrate(d);const kg=new Set(data.groups.map(g=>g.id));d.groups.forEach(g=>{if(g&&g.id&&!kg.has(g.id))data.groups.push({id:String(g.id),name:String(g.name||'Group'),kind:g.kind==='adult'?'adult':'kids',open:(g.open||[1]).map(Number),done:(g.done||[]).map(Number)})});
     d.children.forEach(c=>{if(c&&c.id&&!kc.has(c.id))data.children.push({id:String(c.id),name:String(c.name||'Child'),group:String(c.group),level:c.level})});
     d.sessions.forEach(s=>{if(s&&s.id&&!ks.has(s.id))data.sessions.push(s)});
     xmigrate(d);const kl=new Set(data.learners.map(x=>x.id)),kls=new Set(data.lsess.map(x=>x.id));
@@ -227,8 +227,13 @@ function align(story,heard){
 }
 
 /* ---------- the year: 48 lessons, three levels ---------- */
-const LV={binhi:{n:'Binhi',g:'Grades 1–2'},usbong:{n:'Usbong',g:'Grades 3–4'},bunga:{n:'Bunga',g:'Grades 5–6'}};
-const LVK=['binhi','usbong','bunga'];
+const LV={lupa:{n:'Lupa',g:'Words first'},binhi:{n:'Binhi',g:'Grades 1–2'},usbong:{n:'Usbong',g:'Grades 3–4'},bunga:{n:'Bunga',g:'Grades 5–6'}};
+const LVK=['binhi','usbong','bunga'], LVA=['lupa',...LVK];
+/* groups are either children's groups or teen and adult groups */
+const grpOf=c=>data.groups.find(g=>g.id===c.group)||{};
+const isAdultG=g=>g&&g.kind==='adult';
+const isAdult=c=>isAdultG(grpOf(c));
+const lvLabel=(k,adult)=>k==='lupa'?'Lupa (words first)':adult?LV[k].n:`${LV[k].n} (${LV[k].g})`;
 const THEMES=['In the Beginning',"God's Promise",'From Prison to Palace','Out of Egypt','Into the Land','Faithful Hearts','Kings and Prophets','Courage in Hard Places','God Keeps His Promise','Follow Me','Stories Jesus Told','Jesus Saves'];
 const L=[["Creation","Gen 1–2"],["Adam and Eve","Gen 3"],["Cain and Abel","Gen 4"],["Noah's Ark","Gen 6–9"],
 ["God calls Abraham","Gen 12"],["Isaac is born","Gen 21"],["Jacob's dream","Gen 28"],["Joseph's dreams","Gen 37"],
@@ -256,15 +261,14 @@ const GAIN={binhi:[21,30],usbong:[11,16],bunga:[5,9]}; // 12 weeks x avg of the 
 const REF={binhi:'about 60 WCPM by the end of Grade 1 and 100 by the end of Grade 2',usbong:'about 112 WCPM by the end of Grade 3 and 133 by the end of Grade 4',bunga:'about 146 WCPM by the end of Grades 5 and 6'};
 const EXPR=['Word by word','Two-word phrases','Longer phrases','Reads like talking'];
 const cpName=c=>(CP.find(x=>x[0]===c)||['',c])[1];
-function goals(c){
-  const ch=data.sessions.filter(s=>s.child===c.id&&s.rt==='Check'&&s.level===c.level);
-  if(!ch.length)return null;const base=ch[0],g=GAIN[c.level],k=ch.length;
-  const tgt=i=>({pass:base.wcpm+g[0]*i,best:base.wcpm+g[1]*i});
+function goalsCore(ch,lv,adult){if(!ch.length)return null;const base=ch[0],k=ch.length,g=GAIN[lv]||[0,0];
+  const tgt=adult?(i=>{const prior=ch.slice(0,i);const best=Math.max(base.wcpm,...prior.map(x=>x.wcpm));return{pass:base.wcpm+1,best:best+1}})
+    :(i=>({pass:base.wcpm+g[0]*i,best:base.wcpm+g[1]*i}));
   const judge=(s,i)=>{if(i===0)return s.acc<0.9?'hard':'base';const t=tgt(i);
     if(s.wcpm>=t.best&&s.acc>=0.97&&s.q===3&&(s.expr||0)>=3)return 'best';
     if(s.wcpm>=t.pass&&s.acc>=0.9&&s.q>=2&&(s.expr||0)>=2)return 'pass';return 'support'};
-  return{base,last:ch[k-1],lastI:k-1,status:judge(ch[k-1],k-1),next:tgt(k),done:new Set(ch.map(s=>s.cp)),tgt};
-}
+  return{base,last:ch[k-1],lastI:k-1,status:judge(ch[k-1],k-1),next:tgt(k),done:new Set(ch.map(s=>s.cp)),tgt,adult}}
+function goals(c){return goalsCore(data.sessions.filter(s=>s.child===c.id&&s.rt==='Check'&&s.level===c.level),c.level,isAdult(c))}
 const ST={best:['Best goal reached','done'],pass:['On track','open'],support:['Needs support','locked'],base:['Baseline set','open'],hard:['Level may be too hard','locked']};
 
 /* ---------- app state ---------- */
@@ -294,39 +298,42 @@ function markDone(g,n){if(!g.done.includes(n))g.done.push(n);const next=L.find(l
 function unlock(g,n){if(!g.open.includes(n))g.open.push(n);save()}
 
 function render(){
-  const f={home,group,plan,lesson,pick,prep,read,questions,result,progress,xhome,xnew,xme,xsess,xplace,org,apply:applyV,coordin:coordinV,coord:coordV,admin:adminV}[V.view]||home;
+  const f={home,group,plan,lesson,pick,prep,words,read,questions,result,progress,xhome,xnew,xme,xsess,xplace,org,apply:applyV,coordin:coordinV,coord:coordV,admin:adminV}[V.view]||home;
   app.innerHTML=f();
   const bk=$('back');if(bk)bk.hidden=!HS.length||V.view==='home';
 }
 function home(){
   return `${modeTabs('g')}<h2 style="font-size:36px;margin-top:14px">Reading groups</h2>
-  <p class="muted">Each group moves through the 48 lessons together. Children in one group can read at different levels.</p>
-  <div class="kids">${data.groups.map(g=>{const cur=current(g),kids=data.children.filter(c=>c.group===g.id).length;
-    return `<div class="card kid"><h3>${esc(g.name)}</h3><p class="muted" style="margin:0 0 12px">${kids} ${kids===1?'child':'children'} · ${cur.length?'Now: Lesson '+cur[0]+', '+esc(L[cur[0]-1].t):'All lessons done'}</p>
+  <p class="muted">Each group moves through the 48 lessons together. People in one group can read at different levels.</p>
+  <div class="kids">${data.groups.map(g=>{const cur=current(g),kids=data.children.filter(c=>c.group===g.id).length,ad=isAdultG(g);
+    return `<div class="card kid"><h3>${esc(g.name)}</h3><p class="muted" style="margin:0 0 12px">${ad?'Teens and adults · ':''}${kids} ${ad?(kids===1?'reader':'readers'):(kids===1?'child':'children')} · ${cur.length?'Now: Lesson '+cur[0]+', '+esc(L[cur[0]-1].t):'All lessons done'}</p>
     <button class="pri" data-a="grp" data-id="${g.id}">Open group</button></div>`}).join('')}</div>
   <form class="card row" id="addgrp" style="max-width:520px"><label for="gn" style="flex:1 1 100%;font-weight:700">Add a reading group</label>
-  <input id="gn" maxlength="40" placeholder="e.g. Saturday group" style="flex:1 1 200px" autocomplete="off"><button class="pri">Add</button></form>
+  <input id="gn" maxlength="40" placeholder="e.g. Saturday group" style="flex:1 1 200px" autocomplete="off">
+  <select id="gk" style="font:inherit;font-size:16px;min-height:44px;border:2px solid var(--line);border-radius:12px;padding:8px;background:var(--bg);color:var(--ink)"><option value="kids">Children's group</option><option value="adult">Teens and adults group</option></select>
+  <button class="pri">Add</button></form>
   <div class="card" style="margin-top:22px"><b>Backup</b><p class="muted" style="margin:4px 0 10px">Everything is saved only on this phone. Save a backup file now and then, especially before changing phones.</p>
   <div class="row"><button data-a="backup">Save backup file</button><label class="muted" style="display:inline-flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:12px;padding:8px 14px;min-height:44px;cursor:pointer">Restore from file<input type="file" id="rf" accept=".json,application/json" hidden></label></div></div>`;
 }
 function group(){
-  const g=grp(),cur=current(g),kids=data.children.filter(c=>c.group===g.id);
+  const g=grp(),cur=current(g),kids=data.children.filter(c=>c.group===g.id),ad=isAdultG(g);
   return `<button class="ghost" data-a="home">← All groups</button>
-  <h2 style="font-size:34px;margin:16px 0 10px">${esc(g.name)}</h2>
+  <h2 style="font-size:34px;margin:16px 0 4px">${esc(g.name)}</h2><p class="muted" style="margin:0 0 10px">${ad?'Teens and adults group':'Children’s group'}</p>
   ${cur.length?cur.map(n=>`<div class="card" style="margin-bottom:12px"><span class="muted">${n===cur[0]?'This lesson':'Also open'} · Month ${L[n-1].m}: ${THEMES[L[n-1].m-1]}</span>
     <h3 style="font-size:26px;margin:4px 0">Lesson ${n}: ${esc(L[n-1].t)}</h3><p class="muted" style="margin:0 0 10px">${L[n-1].r}</p>
     <div class="row"><button data-a="less" data-n="${n}">See the stories</button><button data-a="done" data-n="${n}">${V.ask==='d'+n?'Tap again to confirm':'Mark lesson done'}</button></div></div>`).join('')
     :'<div class="note">This group has finished all 48 lessons. Galing!</div>'}
   <p><button class="ghost" data-a="plan">See all 48 lessons</button></p>
-  <h3 style="font-size:24px;margin-top:22px">Children</h3>
+  <h3 style="font-size:24px;margin-top:22px">${ad?'Readers':'Children'}</h3>
   <div class="kids">${kids.map(c=>{const ss=data.sessions.filter(s=>s.child===c.id),last=ss[ss.length-1];
-    return `<div class="card kid"><h3>${esc(c.name)}</h3><p class="muted" style="margin:0 0 12px">${LV[c.level].n} (${LV[c.level].g})${last?' · Last: '+last.wcpm+' WCPM':''}</p>
+    return `<div class="card kid"><h3>${esc(c.name)}</h3><p class="muted" style="margin:0 0 12px">${lvLabel(c.level,ad)}${last?' · Last: '+(last.rt==='Words'?(last.read-last.errors)+'/'+last.read+' words':last.wcpm+' WCPM'):''}</p>
     <div class="row"><button class="pri" data-a="start" data-id="${c.id}">Read</button><button class="ghost" data-a="prog" data-id="${c.id}">Progress</button></div></div>`}).join('')}</div>
-  <form class="card" id="addkid" style="max-width:560px"><label for="kn" style="font-weight:700">Add a child</label>
+  <form class="card" id="addkid" style="max-width:560px"><label for="kn" style="font-weight:700">${ad?'Add a reader':'Add a child'}</label>
   <div class="row" style="margin-top:8px"><input id="kn" maxlength="40" placeholder="First name and last initial, e.g. Ben R." style="flex:1 1 200px" autocomplete="off">
-  <select id="kl" style="font:inherit;font-size:16px;min-height:44px;border:2px solid var(--line);border-radius:12px;padding:8px;background:var(--bg);color:var(--ink)">${LVK.map(k=>`<option value="${k}">${LV[k].n}: ${LV[k].g}</option>`).join('')}</select>
+  <select id="kl" style="font:inherit;font-size:16px;min-height:44px;border:2px solid var(--line);border-radius:12px;padding:8px;background:var(--bg);color:var(--ink)">${LVA.map(k=>`<option value="${k}" ${k==='binhi'?'selected':''}>${k==='lupa'?'Lupa: words first, not reading yet':ad?LV[k].n:LV[k].n+': '+LV[k].g}</option>`).join('')}</select>
   <button class="pri">Add</button></div></form>
-  <p style="margin-top:28px"><button class="ghost" data-a="rmgrp">${V.ask==='rmg'?'Tap again to remove this group, its children and their readings':'Remove this group'}</button></p>`;
+  <p style="margin-top:28px"><button class="ghost" data-a="gkind">${V.ask==='gk'?'Tap again to change':'Change to a '+(ad?'children’s group':'teens and adults group')}</button></p>
+  <p style="margin-top:8px"><button class="ghost" data-a="rmgrp">${V.ask==='rmg'?'Tap again to remove this group, its children and their readings':'Remove this group'}</button></p>`;
 }
 function plan(){
   const g=grp();
@@ -349,12 +356,13 @@ function lesson(){
 }
 function pick(){
   const c=child(),g=grp(),rt=V.rt||'Cold',cur=current(g),rev=g.done.slice().sort((a,b)=>b-a);
-  const card=n=>{const s=story(n,c.level),best=data.sessions.filter(x=>x.child===c.id&&x.lesson===n).reduce((m,x)=>Math.max(m,x.wcpm),0);
+  const card=n=>{const s=story(n,c.level==='lupa'?'binhi':c.level),best=data.sessions.filter(x=>x.child===c.id&&x.lesson===n&&x.rt!=='Words').reduce((m,x)=>Math.max(m,x.wcpm),0);
     return `<button class="lv" data-a="lsn" data-n="${n}" ${s?'':'disabled'}><span><span class="muted">Lesson ${n}${s?' · '+s.w.length+' words':''}</span><b>${esc(L[n-1].t)}</b><span class="muted">${!s?'Not written yet for '+LV[c.level].n:best?'Best: '+best+' WCPM':L[n-1].r}</span></span></button>`};
   return `<button class="ghost" data-a="grp" data-id="${g.id}">← ${esc(g.name)}</button>
   <h2 style="font-size:34px;margin:16px 0 6px">${esc(c.name)}: choose a story</h2>
-  <p class="muted">Reading at ${LV[c.level].n} (${LV[c.level].g})</p>
-  <div class="row"><span class="muted">This reading is a</span><div class="seg">${['Cold','Hot'].map(x=>`<button class="${x===rt?'on':''}" data-a="rt" data-v="${x}">${x} read</button>`).join('')}</div></div>
+  <p class="muted">Reading at ${lvLabel(c.level,isAdult(c))}</p>
+  ${c.level==='lupa'?'<p class="muted">Lupa readers practice 8 words from the Binhi story. Pick the week’s story.</p>':''}
+  <div class="row" ${c.level==='lupa'?'hidden':''}><span class="muted">This reading is a</span><div class="seg">${['Cold','Hot'].map(x=>`<button class="${x===rt?'on':''}" data-a="rt" data-v="${x}">${x} read</button>`).join('')}</div></div>
   <p class="muted">Cold read: first try at a new story. Hot read: after practicing it 2–3 times.</p>
   ${cur.length?`<h3 style="font-size:21px;margin-top:16px">Open now</h3><div class="levels">${cur.map(card).join('')}</div>`:''}
   ${rev.length?`<h3 style="font-size:21px">Review</h3><div class="levels">${rev.map(card).join('')}</div>`:''}`;
@@ -371,6 +379,19 @@ function prep(){
   <button class="pri" data-a="toread" style="width:100%;font-size:19px">Ready? Start the timed reading</button>`;
 }
 const cur_s=()=>V.check?CK[V.check][child().level]:story(V.n,child().level);
+/* Lupa in groups: the reader reads 8 words from the week's Binhi story; the tutor taps right or not yet */
+function lupaWords(n){const s=story(n,'binhi');if(!s)return [];const voc=s.v.map(v=>clean(v[0]));
+  const cap=w=>{const W=w[0].toUpperCase()+w.slice(1);return w==='i'||new RegExp('[a-z,;]\\s+'+W+'\\b').test(s.x)?W:w};
+  return [...new Set([...voc,...s.w.map(clean).filter(w=>w.length>=3)])].slice(0,8).map(cap)}
+function words(){const c=child(),s=story(V.n,'binhi'),ws=lupaWords(V.n);V.wk=V.wk||ws.map(()=>null);const k=V.wk,all=k.every(x=>x!=null);
+  return `<button class="ghost" data-a="pickback">← Stories</button>
+  <h2 style="font-size:32px;margin:16px 0 4px">${esc(L[V.n-1].t)}: word reading</h2><p class="muted">Lupa · ${esc(c.name)}</p>
+  <div class="note">Tell the story first, then point to each word. Tap <b>✓</b> if ${esc(c.name)} reads it, or <b>Not yet</b> if not. Say the word together after a miss.${canSpeak()?' Tap 🔊 to hear a word.':''}</div>
+  <div class="levels">${ws.map((w,i)=>`<div class="card" style="text-align:center;${k[i]===1?'border-color:#2e7d32;background:var(--ok)':k[i]===0?'border-color:var(--red);background:var(--err)':''}">
+    <div style="font-size:clamp(30px,8vw,44px);font-weight:700;margin:4px 0 10px">${esc(w)}</div>
+    <div class="row" style="justify-content:center"><button data-a="wk" data-i="${i}" data-v="1">✓ Read it</button><button class="ghost" data-a="wk" data-i="${i}" data-v="0">Not yet</button>${canSpeak()?`<button class="ghost spk" data-a="say" data-v="${esc(w)}" aria-label="Hear ${esc(w)}">🔊</button>`:''}</div></div>`).join('')}</div>
+  <div class="note"><b>Talk about it</b> (not scored): ${esc(s.k)}</div>
+  <button class="pri" data-a="wkres" style="width:100%;margin-top:10px" ${all?'':'disabled'}>See results</button>`}
 function read(){
   const s=cur_s(),r=run;
   const cls=i=>['w',r.err.has(i)?'e':'',r.sug.has(i)&&!r.err.has(i)?'s':'',r.end!=null&&i>r.end?'after':'',i===r.end?'end':''].join(' ');
@@ -403,8 +424,17 @@ function questions(){
   <button class="pri" data-a="tores" style="width:100%;margin-top:14px" ${a.some(x=>x==null)||(V.check&&!V.expr)?'disabled':''}>See results</button>`;
 }
 function result(){
-  const R=V.res,c=child(),prev=R.rt==='Check'?null:data.sessions.filter(x=>x.child===c.id&&x.lesson===R.lesson&&x.id!==R.id).pop(),diff=prev?R.wcpm-prev.wcpm:null;
+  const R=V.res,c=child();
+  if(R.rt==='Words'){const right=R.read-R.errors;if(!V.cheered){V.cheered=true;setTimeout(()=>{sfx(right>=6?'cheer':'star');if(right>=7)leaves()},300)}
+    return `<h2 style="font-size:34px">${right>=6?'Galing':'Good work'}, ${esc(c.name)}!</h2>
+    <div class="big"><div><b>${right} of ${R.read}</b>words read</div></div>
+    <div class="note">${right>=7?'Almost every word! Two sessions like this and it’s time for Binhi stories.':right>=4?'Good progress. Practice the missed words together this week.':'Every try builds strength. Read the story together and point to each word.'}</div>
+    <label for="nt" class="muted">Note for the tutor (optional)</label><textarea id="nt" rows="2" maxlength="300"></textarea>
+    <div class="row" style="margin-top:14px"><button class="pri" data-a="savegrp">Save</button><button data-a="saveprog">Save and see progress</button><button class="ghost" data-a="grp" data-id="${V.group}">Don't save</button></div>`}
+  const prev=R.rt==='Check'?null:data.sessions.filter(x=>x.child===c.id&&x.lesson===R.lesson&&x.id!==R.id).pop(),diff=prev?R.wcpm-prev.wcpm:null;
   const msg=R.acc<0.9?'This story is still hard. Practice it together, then try a hot read.':R.acc<0.95?'Getting there! Read it together once, then try again.':R.q<2?'Good reading! Talk through the story again to build understanding.':'Excellent reading and understanding!';
+  if(!V.cheered){V.cheered=true;const up=diff!=null&&diff>0,chk=R.rt==='Check'&&data.sessions.some(s=>s.child===c.id&&s.rt==='Check'&&s.level===c.level)&&['pass','best'].includes(goalsCore([...data.sessions.filter(s=>s.child===c.id&&s.rt==='Check'&&s.level===c.level),R],c.level,isAdult(c)).status);
+    setTimeout(()=>{if(up||chk){sfx('cheer');leaves()}else sfx('star')},300)}
   return `<h2 style="font-size:34px">${R.acc>=0.95&&R.q>=2?'Galing, ':'Good work, '}${esc(c.name)}!</h2>
   <div class="big"><div><b>${R.wcpm}</b>words correct per minute</div><div><b>${Math.round(R.acc*100)}%</b>accuracy</div><div><b>${R.q}/3</b>questions</div></div>
   ${R.ins||R.rep?`<p class="muted" style="margin-top:-4px">Includes ${[R.ins?R.ins+' added word'+(R.ins>1?'s':''):'',R.rep?R.rep+' repeated word'+(R.rep>1?'s':''):''].filter(Boolean).join(' and ')}. These lower accuracy, but not words correct per minute.</p>`:''}
@@ -415,26 +445,29 @@ function result(){
   <div class="row" style="margin-top:14px"><button class="pri" data-a="savegrp">Save</button><button data-a="saveprog">Save and see progress</button><button class="ghost" data-a="grp" data-id="${V.group}">Don't save</button></div>`;
 }
 function checkNote(R,c){
-  const ch=data.sessions.filter(s=>s.child===c.id&&s.rt==='Check'&&s.level===c.level);
-  if(!ch.length){return R.acc<0.9&&c.level!=='binhi'?`<div class="note"><b>Baseline set.</b> Accuracy was below 90%, so this level may be too hard. Consider a placement check at ${LV[LVK[LVK.indexOf(c.level)-1]].n}.</div>`
-    :`<div class="note"><b>Baseline set: ${R.wcpm} WCPM.</b> At the next check, the passing goal is ${R.wcpm+GAIN[c.level][0]} WCPM and the best goal is ${R.wcpm+GAIN[c.level][1]} WCPM.</div>`}
-  const base=ch[0],i=ch.length,pass=base.wcpm+GAIN[c.level][0]*i,best=base.wcpm+GAIN[c.level][1]*i;
-  const st=R.wcpm>=best&&R.acc>=0.97&&R.q===3&&R.expr>=3?'best':R.wcpm>=pass&&R.acc>=0.9&&R.q>=2&&R.expr>=2?'pass':'support';
-  return `<div class="note"><b>${ST[st][0]}.</b> Goals for this check: passing ${pass} WCPM, best ${best} WCPM (baseline ${base.wcpm}). ${st==='support'?'Plan extra practice time, or read together more often.':st==='pass'?'Keep going!':'Wonderful growth!'}</div>`;
+  const ch=data.sessions.filter(s=>s.child===c.id&&s.rt==='Check'&&s.level===c.level),ad=isAdult(c);
+  if(!ch.length){if(R.acc<0.9&&c.level!=='binhi')return `<div class="note"><b>Baseline set.</b> Accuracy was below 90%, so this level may be too hard. Consider a placement check at ${LV[LVK[LVK.indexOf(c.level)-1]].n}.</div>`;
+    return ad?`<div class="note"><b>Baseline set: ${R.wcpm} WCPM.</b> At the next check, the goal is to read faster than this with 90% accuracy or better, and to beat it by as much as possible.</div>`
+      :`<div class="note"><b>Baseline set: ${R.wcpm} WCPM.</b> At the next check, the passing goal is ${R.wcpm+GAIN[c.level][0]} WCPM and the best goal is ${R.wcpm+GAIN[c.level][1]} WCPM.</div>`}
+  const G=goalsCore([...ch,R],c.level,ad),t=G.tgt(ch.length),st=G.status;
+  return `<div class="note"><b>${ST[st][0]}.</b> ${ad?`Goals for this check: faster than the baseline (${ch[0].wcpm} WCPM) to pass, and a new personal best (${t.best} WCPM or more) for best.`:`Goals for this check: passing ${t.pass} WCPM, best ${t.best} WCPM (baseline ${ch[0].wcpm}).`} ${st==='support'?'Plan extra practice time, or read together more often.':st==='pass'?'Keep going!':'Wonderful growth!'}</div>`;
 }
 function goalCard(c){
   const G=goals(c),nextCp=CP.find(x=>!(G&&G.done.has(x[0])));
   const chooser=`<p class="muted" style="margin:12px 0 0"><b>Start a check reading</b> (read cold, no practice):</p><div class="row" style="margin-top:6px">${CP.map(([k,n])=>{const ok=CK[k]&&CK[k][c.level];return `<button class="${nextCp&&nextCp[0]===k?'pri':'ghost'}" data-a="chk" data-v="${k}" ${ok?'':'disabled'} title="${ok?'':'Not written yet'}">${n.replace('Check: e','E')}${ok?'':' (not written yet)'}</button>`}).join('')}</div>`;
-  if(!G)return `<div class="card" style="margin:12px 0"><b>Goals</b><p class="muted" style="margin:4px 0 0">No check reading yet at ${LV[c.level].n}. Start with the placement check to set this child's baseline.</p>${chooser}</div>`;
+  if(c.level==='lupa')return `<div class="card" style="margin:12px 0"><b>Goals</b><p class="muted" style="margin:4px 0 0">Lupa readers practice the week's words. When they read 7 of 8 words in two sessions in a row, the app suggests moving to Binhi stories, where check readings begin.</p></div>`;
+  if(!G)return `<div class="card" style="margin:12px 0"><b>Goals</b><p class="muted" style="margin:4px 0 0">No check reading yet at ${LV[c.level].n}. Start with the placement check to set ${isAdult(c)?'this reader':'this child'}'s baseline.</p>${chooser}</div>`;
   return `<div class="card" style="margin:12px 0"><div class="row" style="justify-content:space-between"><b>Goals</b><span class="pill ${ST[G.status][1]}">${ST[G.status][0]}</span></div>
   <table style="margin-top:6px"><tbody>
   <tr><td>Baseline</td><td class="n">${G.base.wcpm} WCPM</td><td class="n">${Math.round(G.base.acc*100)}%</td><td class="muted">${G.base.date}</td></tr>
   ${G.lastI>0?`<tr><td>Latest check</td><td class="n">${G.last.wcpm} WCPM</td><td class="n">${Math.round(G.last.acc*100)}%</td><td class="muted">${G.last.date}</td></tr>`:''}
-  <tr><td>Next: passing</td><td class="n">${G.next.pass} WCPM</td><td class="n">90%+</td><td class="muted">2/3 questions, expression 2+</td></tr>
-  <tr><td>Next: best</td><td class="n">${G.next.best} WCPM</td><td class="n">97%+</td><td class="muted">3/3 questions, expression 3+</td></tr></tbody></table>
-  <p class="muted" style="margin:8px 0 0">Long-term direction: US first-language readers reach ${REF[c.level]}.</p>${chooser}</div>`;
+  <tr><td>Next: passing</td><td class="n">${G.adult?'Above '+G.base.wcpm:G.next.pass} WCPM</td><td class="n">90%+</td><td class="muted">2/3 questions, expression 2+</td></tr>
+  <tr><td>Next: best</td><td class="n">${G.adult?'New best: '+G.next.best:G.next.best} WCPM</td><td class="n">97%+</td><td class="muted">3/3 questions, expression 3+</td></tr></tbody></table>
+  <p class="muted" style="margin:8px 0 0">${G.adult?'Teens and adults are measured against their own baseline and personal best, not against children’s growth rates.':`Long-term direction: US first-language readers reach ${REF[c.level]}.`}</p>${chooser}</div>`;
 }
 function suggestion(c){
+  if(c.level==='lupa'){const w=data.sessions.filter(s=>s.child===c.id&&s.rt==='Words').slice(-2);
+    return w.length===2&&w.every(s=>s.read-s.errors>=7)?`<div class="note"><b>Ready for stories?</b> The last two word readings had 7 of 8 words or more. <button data-a="setlv" data-v="binhi" style="margin-top:6px">Move to Binhi</button></div>`:''}
   const cold=data.sessions.filter(s=>s.child===c.id&&s.rt==='Cold'&&s.level===c.level).slice(-3);
   if(cold.length<3)return '';const i=LVK.indexOf(c.level);
   if(i<2&&cold.every(s=>s.acc>=0.95&&s.q>=2))return `<div class="note"><b>Ready to move up?</b> The last 3 cold reads were 95% or better with at least 2 questions right. <button data-a="setlv" data-v="${LVK[i+1]}" style="margin-top:6px">Move to ${LV[LVK[i+1]].n}</button></div>`;
@@ -442,17 +475,17 @@ function suggestion(c){
   return '';
 }
 function progress(){
-  const c=child(),ss=data.sessions.filter(s=>s.child===c.id),max=Math.max(1,...ss.map(s=>s.wcpm));
+  const c=child(),ss=data.sessions.filter(s=>s.child===c.id),sr=ss.filter(s=>s.rt!=='Words'),max=Math.max(1,...sr.map(s=>s.wcpm));
   return `<button class="ghost" data-a="grp" data-id="${V.group}">← ${esc(grp().name)}</button>
   <h2 style="font-size:34px;margin:16px 0 6px">${esc(c.name)}'s progress</h2>
-  <div class="row"><span class="muted">Level</span><div class="seg">${LVK.map(k=>`<button class="${c.level===k?'on':''}" data-a="setlv" data-v="${k}">${LV[k].n}</button>`).join('')}</div></div>
+  <div class="row"><span class="muted">Level</span><div class="seg">${LVA.map(k=>`<button class="${c.level===k?'on':''}" data-a="setlv" data-v="${k}">${LV[k].n}</button>`).join('')}</div></div>
   ${suggestion(c)}
   ${goalCard(c)}
-  ${ss.length?`<div class="card" style="margin:12px 0"><b>Words correct per minute, oldest to newest</b>${ss.slice(-12).map(s=>`<div class="hb"><span>${s.date.slice(5)} ${s.rt==='Check'?'Check':'L'+s.lesson+' '+s.rt[0]}</span><i style="width:${s.wcpm/max*70}%"></i><span>${s.wcpm}</span></div>`).join('')}</div>
+  ${ss.length?`${sr.length?`<div class="card" style="margin:12px 0"><b>Words correct per minute, oldest to newest</b>${sr.slice(-12).map(s=>`<div class="hb"><span>${s.date.slice(5)} ${s.rt==='Check'?'Check':'L'+s.lesson+' '+s.rt[0]}</span><i style="width:${s.wcpm/max*70}%"></i><span>${s.wcpm}</span></div>`).join('')}</div>`:''}
   <div class="scroll"><table><thead><tr><th>Date</th><th>Lesson</th><th>Read</th><th class="n">WCPM</th><th class="n">Acc.</th><th class="n">Q</th><th></th></tr></thead><tbody>
-  ${ss.slice().reverse().map(s=>`<tr><td>${s.date}</td><td>${s.rt==='Check'?'<b>'+cpName(s.cp)+'</b>':s.lesson+'. '+esc(L[s.lesson-1].t)} <span class="muted">(${LV[s.level].n})</span></td><td>${s.rt}</td><td class="n">${s.wcpm}</td><td class="n">${Math.round(s.acc*100)}%</td><td class="n">${s.q}/3</td><td><button class="ghost" data-a="del" data-id="${s.id}" aria-label="Delete">${V.ask===s.id?'Sure?':'✕'}</button></td></tr>`).join('')}</tbody></table></div>
+  ${ss.slice().reverse().map(s=>`<tr><td>${s.date}</td><td>${s.rt==='Check'?'<b>'+cpName(s.cp)+'</b>':s.lesson+'. '+esc(L[s.lesson-1].t)} <span class="muted">(${LV[s.level].n})</span></td><td>${s.rt}</td><td class="n">${s.rt==='Words'?(s.read-s.errors)+'/'+s.read+' words':s.wcpm}</td><td class="n">${Math.round(s.acc*100)}%</td><td class="n">${s.rt==='Words'?'':s.q+'/3'}</td><td><button class="ghost" data-a="del" data-id="${s.id}" aria-label="Delete">${V.ask===s.id?'Sure?':'✕'}</button></td></tr>`).join('')}</tbody></table></div>
   <div class="row" style="margin-top:14px"><button data-a="copy">Copy rows for the progress tracker</button></div>`:'<p class="muted">No readings yet.</p>'}
-  <p style="margin-top:28px"><button class="ghost" data-a="rmkid">${V.ask==='rmk'?'Tap again to remove '+esc(c.name)+' and all readings':'Remove this child'}</button></p>`;
+  <p style="margin-top:28px"><button class="ghost" data-a="rmkid">${V.ask==='rmk'?'Tap again to remove '+esc(c.name)+' and all readings':isAdult(c)?'Remove this reader':'Remove this child'}</button></p>`;
 }
 
 /* ---------- timing ---------- */
@@ -473,7 +506,7 @@ async function finish(timeUp){
 app.addEventListener('submit',e=>{e.preventDefault();
   if(e.target.id==='xnew'){const n=$('xn').value.trim();if(!n){toast('Please type a name');return}const id=uid();
     data.learners.push({id,name:n,pic:V.np||'star',adult:$('xa').checked,level:null,done:[],lupaDone:[],tries:{},words:{},days:[],cur:null,created:today()});save();go('xme',{lr:id});return}
-  if(e.target.id==='addgrp'){const n=$('gn').value.trim();if(!n)return;data.groups.push({id:uid(),name:n,open:[1],done:[]});save();render();toast('Added '+n)}
+  if(e.target.id==='addgrp'){const n=$('gn').value.trim();if(!n)return;data.groups.push({id:uid(),name:n,kind:$('gk').value==='adult'?'adult':'kids',open:[1],done:[]});save();render();toast('Added '+n)}
   if(e.target.id==='addkid'){const n=$('kn').value.trim();if(!n)return;data.children.push({id:uid(),name:n,group:V.group,level:$('kl').value});save();render();toast('Added '+n)}});
 app.addEventListener('change',e=>{if(e.target.id==='xbud'&&V.xrun)V.xrun.buddy=e.target.checked;if(e.target.id==='ac')run.auto=e.target.checked;if(e.target.id==='rf'&&e.target.files[0])restore(e.target.files[0])});
 $('inst').addEventListener('click',async()=>{if(!installEvt)return;installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null;$('inst').hidden=true});
@@ -496,7 +529,10 @@ app.addEventListener('click',e=>{
   else if(a==='start')go('pick',{child:b.dataset.id,rt:'Cold',check:null});
   else if(a==='prog')go('progress',{child:b.dataset.id});
   else if(a==='rt'){V.rt=v;render()}
-  else if(a==='lsn')go('prep',{n,check:null});
+  else if(a==='wk'){V.wk[+b.dataset.i]=+v;sfx(+v?'right':'wrong');render()}
+  else if(a==='wkres'){const n=V.wk.length,right=V.wk.filter(x=>x===1).length;
+    V.res={id:uid(),child:V.child,date:today(),lesson:V.n,level:'lupa',rt:'Words',read:n,errors:n-right,secs:0,wcpm:0,acc:n?right/n:0,q:0,note:''};go('result')}
+  else if(a==='lsn'){if(child().level==='lupa'){V.wk=null;go('words',{n,check:null})}else go('prep',{n,check:null})}
   else if(a==='chk'){try{speechSynthesis.cancel()}catch(e){}run=newRun();go('read',{check:v,n:null,rt:'Check',expr:null})}
   else if(a==='expr'){V.expr=+v;render()}
   else if(a==='pickback')go('pick');
@@ -513,11 +549,12 @@ app.addEventListener('click',e=>{
   else if(a==='usesug'){run.sug.forEach(i=>run.err.add(i));run.sug.clear();render()}
   else if(a==='toq'){if(run.end==null){toast('First tap the last word read.');return}go('questions',{qa:[null,null,null]})}
   else if(a==='qa'){V.qa[+b.dataset.i]=+v;render()}
-  else if(a==='tores'){const sc=score(),q=V.qa.reduce((m,x)=>m+x,0);
+  else if(a==='tores'){V.cheered=false;const sc=score(),q=V.qa.reduce((m,x)=>m+x,0);
     V.res={id:uid(),child:V.child,date:today(),lesson:V.check?null:V.n,cp:V.check||undefined,expr:V.check?V.expr:undefined,level:child().level,rt:V.check?'Check':V.rt,read:sc.read,errors:sc.errors,ins:sc.ins||undefined,rep:sc.rep||undefined,secs:sc.secs,wcpm:sc.wcpm,acc:sc.acc,q,note:''};go('result')}
-  else if(a==='savegrp'||a==='saveprog'){V.res.note=($('nt').value||'').trim();data.sessions.push(V.res);save();toast('Saved');go(a==='savegrp'?'group':'progress',{check:null})}
+  else if(a==='savegrp'||a==='saveprog'){V.cheered=false;V.res.note=($('nt').value||'').trim();data.sessions.push(V.res);save();toast('Saved');go(a==='savegrp'?'group':'progress',{check:null})}
   else if(a==='setlv'){const c=child();if(c.level!==v){c.level=v;save();toast(c.name+' now reads at '+LV[v].n)}render()}
   else if(a==='del'){const id=b.dataset.id;if(V.ask===id){data.sessions=data.sessions.filter(s=>s.id!==id);V.ask=null;save()}else V.ask=id;render()}
+  else if(a==='gkind'){if(V.ask!=='gk'){V.ask='gk';render();return}const g=grp();g.kind=isAdultG(g)?'kids':'adult';V.ask=null;save();render()}
   else if(a==='rmkid'){if(V.ask==='rmk'){data.sessions=data.sessions.filter(s=>s.child!==V.child);data.children=data.children.filter(c=>c.id!==V.child);save();go('group')}else{V.ask='rmk';render()}}
   else if(a==='rmgrp'){if(V.ask==='rmg'){const ids=new Set(data.children.filter(c=>c.group===V.group).map(c=>c.id));data.sessions=data.sessions.filter(s=>!ids.has(s.child));data.children=data.children.filter(c=>c.group!==V.group);data.groups=data.groups.filter(g=>g.id!==V.group);save();go('home')}else{V.ask='rmg';render()}}
   else if(a==='backup')backup();
@@ -788,7 +825,7 @@ function xsess(){
    <div class="card" style="font-size:22px">${esc(s.k)}</div><button class="pri wide" data-a="x-step" style="margin-top:14px">Finish</button>`;
   return xresult(x)}
 function xresult(x){const c=x.cur,R=c.result||{},title=c.n?L[c.n-1].t:'';
-  if(!V.cheered){V.cheered=true;setTimeout(()=>{if(R.ok||R.review){sfx('cheer');if(!x.adult&&R.ok)leaves()}else sfx('star')},350)}
+  if(!V.cheered){V.cheered=true;setTimeout(()=>{if(R.ok||R.review){sfx('cheer');if(R.ok)leaves()}else sfx('star')},350)}
   if(R.review)return `<h2 style="font-size:34px">Review done!</h2><p style="font-size:22px">You found <b>${R.right}</b> of ${R.of} words. <span class="fil">Galing!</span></p><button class="pri wide" data-a="x-fin">Back to my page</button>`;
   if(R.lupa)return `<h2 style="font-size:34px;text-align:center">${R.ok?'Galing!':'Good work today!'}</h2>
    ${x.adult?'':starsHTML(R.stars,['Listened and said it','Found half the words','Knows the words'])}
@@ -855,7 +892,7 @@ function xAct(a,b){
   if(a==='x-drop'){x.cur=null;save();render();return}
   if(a==='x-rm'){if(V.ask==='xrm'){data.lsess=data.lsess.filter(s=>s.learner!==x.id);data.learners=data.learners.filter(l=>l.id!==x.id);save();go('xhome')}else{V.ask='xrm';render()}return}
   if(a==='x-exit'){try{speechSynthesis.cancel()}catch(e){}V.xplay=false;save();go('xme');return}
-  if(a==='x-fin'){const R=x.cur&&x.cur.result;V.grew=!!(R&&R.ok)&&!x.adult;V.cheered=false;x.cur=null;save();go('xme');if(V.grew)setTimeout(()=>{V.grew=false},1500);return}
+  if(a==='x-fin'){const R=x.cur&&x.cur.result;V.grew=!!(R&&R.ok);V.cheered=false;x.cur=null;save();go('xme');if(V.grew)setTimeout(()=>{V.grew=false},1500);return}
   if(a==='x-step'){nextStep(x);return}
   /* timer, shared by placement and sessions */
   if(a==='x-tgo'){const r=V.xrun;r.state='on';r.t0=performance.now();clearInterval(xAct.h);xAct.h=setInterval(()=>{const e=$('xclk');if(!V.xrun||V.xrun.state!=='on'){clearInterval(xAct.h);return}if(e)e.textContent=Math.floor((performance.now()-V.xrun.t0)/1000)},250);render();return}
@@ -924,7 +961,7 @@ function scheduleSync(){if(!SY())return;clearTimeout(syncT);syncT=setTimeout(try
 async function trySync(force){const s=SY();if(!s||syncing||s.state==='revoked'||(!navigator.onLine&&!force))return;
   syncing=true;
   const cur=g=>{const o=current(g);return o.length?o[0]:null};
-  const body={groups:data.groups.map(g=>({id:g.id,name:g.name,lesson:cur(g)})),
+  const body={groups:data.groups.map(g=>({id:g.id,name:g.name,lesson:cur(g),kind:g.kind==='adult'?'adult':'kids'})),
     children:data.children.map(c=>({id:c.id,name:c.name,group:c.group,level:c.level})),
     sessions:data.sessions.filter(x=>!x.up).map(x=>({id:x.id,child:x.child,date:x.date,rt:x.rt,cp:x.cp,lesson:x.lesson,level:x.level,read:x.read,errors:x.errors,ins:x.ins||0,rep:x.rep||0,secs:x.secs,wcpm:x.wcpm,acc:x.acc,q:x.q,expr:x.expr})),
     have:data.sessions.map(x=>x.id)};
@@ -942,7 +979,7 @@ setInterval(()=>{if(SY()&&unsent())trySync()},5*60*1000);
 const PRIV=`<p class="muted" style="margin:8px 0">Your coordinator will see the readings you save: each child's <b>first name and last initial</b> (for example "Ben R."), level and reading scores. Do not type full names, addresses or photos. Make sure parents have given permission.</p>`;
 function org(){const s=SY(),c=COORD;
   return `${modeTabs('o')}<h2 style="font-size:36px;margin-top:14px">Church or school</h2>
-  <p class="muted" style="margin:4px 0 0">Send this phone's reading-group records to your church or Christian school, so your coordinator can follow every child in one place.</p>
+  <p class="muted" style="margin:4px 0 0">Send this phone's reading-group records to your church or Christian school, so your coordinator can follow every reader in one place.</p>
   ${s?`<div class="card" style="margin-top:16px"><b style="font-size:20px">${esc(s.org)}</b><p class="muted" style="margin:2px 0 8px">Joined as ${esc(s.tutor)}</p>
     ${s.state==='revoked'?`<div class="note"><b>This phone can no longer send records.</b> Your coordinator removed its access, or your organization's account was paused. Please talk to your coordinator.</div>`
     :`<p style="margin:0">${unsent()?`<b>${unsent()} reading${unsent()>1?'s':''} waiting to send.</b> They send by themselves when the phone is online.`:'All readings are sent.'}</p>
@@ -956,7 +993,7 @@ function org(){const s=SY(),c=COORD;
     <label for="jn" style="font-weight:700">Your name</label><input id="jn" maxlength="60" autocomplete="name" placeholder="For example Ate Joy" style="margin:4px 0 4px">
     ${PRIV}<button class="pri" style="margin-top:4px">Join</button></form>`}
   <div class="card" style="margin-top:16px;max-width:560px"><b style="font-size:20px">Coordinators</b>
-    <p class="muted" style="margin:4px 0 10px">See all your tutors and children, and download your records as a spreadsheet.</p>
+    <p class="muted" style="margin:4px 0 10px">See all your tutors and readers, and download your records as a spreadsheet.</p>
     ${c&&c.token?`<div class="row"><button class="pri" data-a="o-coord">Open ${esc(c.org)}</button><button class="ghost" data-a="o-coordout">Sign out</button></div>`:`<button data-a="o-coordin">Coordinator sign in</button>`}</div>
   <div class="card" style="margin-top:16px;max-width:560px"><b style="font-size:20px">New to Dunong Basa?</b>
     <p class="muted" style="margin:4px 0 10px">Churches and Christian schools can ask to use Dunong Basa for their reading ministry. Each one gets its own private records.</p>
@@ -982,12 +1019,7 @@ function coordinV(){return `<h2 style="font-size:32px">Coordinator sign in</h2>
   <label for="cp" style="font-weight:700">Coordinator PIN</label><input id="cp" maxlength="12" autocomplete="off" type="password" style="margin:4px 0 12px;text-transform:uppercase">
   <button class="pri">Sign in</button></form><p class="muted">Lost the PIN? Ask Dunong for a new one.</p>`}
 
-function goalsFrom(ch,lv){if(!ch.length)return null;const base=ch[0],g=GAIN[lv],k=ch.length;
-  const tgt=i=>({pass:base.wcpm+g[0]*i,best:base.wcpm+g[1]*i});
-  const judge=(s,i)=>{if(i===0)return s.acc<0.9?'hard':'base';const t=tgt(i);
-    if(s.wcpm>=t.best&&s.acc>=0.97&&s.q===3&&(s.expr||0)>=3)return 'best';
-    if(s.wcpm>=t.pass&&s.acc>=0.9&&s.q>=2&&(s.expr||0)>=2)return 'pass';return 'support'};
-  return{base,last:ch[k-1],status:judge(ch[k-1],k-1)}}
+function goalsFrom(ch,lv,adult){return goalsCore(ch,lv,adult)}
 async function loadCoord(){const c=COORD;if(!c)return;V.cs={loading:true};render();
   try{V.cs=await api('/coord/summary',{token:c.token})}catch(e){if(e.status===401){COORD=null;saveKeys();toast(e.error);go('org');return}V.cs={err:e.error}}
   if(V.view==='coord')render()}
@@ -995,19 +1027,19 @@ function coordV(){const S=V.cs;
   if(!S||S.loading)return `<h2 style="font-size:32px">${esc(COORD?COORD.org:'')}</h2><p class="muted">Loading records…</p>`;
   if(S.err)return `<h2 style="font-size:32px">${esc(COORD?COORD.org:'')}</h2><div class="note">${esc(S.err)}</div><button data-a="o-reload">Try again</button>`;
   const T=Object.fromEntries(S.tutors.map(t=>[t.id,t])),G=Object.fromEntries(S.groups.map(g=>[g.id,g])),N=Object.fromEntries(S.counts.map(x=>[x.child_id,x]));
-  const rows=S.children.map(c=>{const ch=S.checks.filter(x=>x.child_id===c.id&&x.level===c.level),gl=goalsFrom(ch,c.level),n=N[c.id];
-    return{c,gl,n,t:T[c.tutor_id],g:G[c.group_id]}});
+  const rows=S.children.map(c=>{const ch=S.checks.filter(x=>x.child_id===c.id&&x.level===c.level),g=G[c.group_id],gl=c.level==='lupa'?null:goalsFrom(ch,c.level,!!(g&&g.kind==='adult')),n=N[c.id];
+    return{c,gl,n,t:T[c.tutor_id],g}});
   const tally={best:0,pass:0,support:0,base:0,hard:0,none:0};rows.forEach(r=>tally[r.gl?r.gl.status:'none']++);
   const ago=d=>d?new Date(d).toLocaleDateString():'never';
   return `<div class="row" style="justify-content:space-between"><h2 style="font-size:32px">${esc(S.org)}</h2><button class="ghost" data-a="o-reload">Refresh</button></div>
-  <div class="big"><div><b>${S.children.length}</b>children</div><div><b>${S.tutors.filter(t=>t.active).length}</b>tutors</div><div><b>${tally.best+tally.pass}</b>on track or better</div><div><b>${tally.support+tally.hard}</b>need support</div></div>
+  <div class="big"><div><b>${S.children.length}</b>readers</div><div><b>${S.tutors.filter(t=>t.active).length}</b>tutors</div><div><b>${tally.best+tally.pass}</b>on track or better</div><div><b>${tally.support+tally.hard}</b>need support</div></div>
   <div class="card" style="margin:12px 0"><b>Tutor join code: <span style="font-size:24px;letter-spacing:2px">${esc(S.code)}</span></b>
     <p class="muted" style="margin:4px 0 8px">Tutors type this code in the app under <i>Church or school</i>. Making a new code stops new tutors from joining with the old one; tutors already joined keep working.</p>
     <div class="row"><button class="pri" data-a="o-dl">Download spreadsheet (CSV)</button><button class="ghost" data-a="o-newcode">${V.ask==='nc'?'Tap again to make a new code':'Make a new code'}</button></div></div>
-  <h3 style="font-size:24px;margin-top:18px">Children</h3>
-  <div class="scroll"><table><thead><tr><th>Child</th><th>Level</th><th>Tutor · group</th><th class="n">Latest check</th><th>Status</th><th class="n">Readings</th><th>Last</th><th></th></tr></thead><tbody>
-  ${rows.map(r=>`<tr><td><b>${esc(r.c.name)}</b></td><td>${LV[r.c.level].n}</td><td class="muted">${esc(r.t?r.t.name:'?')}${r.g?' · '+esc(r.g.name)+(r.g.lesson?' (L'+r.g.lesson+')':''):''}</td>
-    <td class="n">${r.gl?r.gl.last.wcpm+' WCPM':'–'}</td><td>${r.gl?`<span class="pill ${ST[r.gl.status][1]}">${ST[r.gl.status][0]}</span>`:'<span class="muted">No check yet</span>'}</td>
+  <h3 style="font-size:24px;margin-top:18px">Readers</h3>
+  <div class="scroll"><table><thead><tr><th>Reader</th><th>Level</th><th>Tutor · group</th><th class="n">Latest check</th><th>Status</th><th class="n">Readings</th><th>Last</th><th></th></tr></thead><tbody>
+  ${rows.map(r=>`<tr><td><b>${esc(r.c.name)}</b></td><td>${(LV[r.c.level]||LV.usbong).n}</td><td class="muted">${esc(r.t?r.t.name:'?')}${r.g?' · '+esc(r.g.name)+(r.g.kind==='adult'?' (teens and adults)':'')+(r.g.lesson?' (L'+r.g.lesson+')':''):''}</td>
+    <td class="n">${r.gl?r.gl.last.wcpm+' WCPM':'–'}</td><td>${r.gl?`<span class="pill ${ST[r.gl.status][1]}">${ST[r.gl.status][0]}</span>`:(r.c.level==='lupa'?'<span class="muted">Word reading</span>':'<span class="muted">No check yet</span>')}</td>
     <td class="n">${r.n?r.n.n:0}</td><td class="muted">${r.n?r.n.last:''}</td>
     <td><button class="ghost" data-a="o-erase" data-id="${esc(r.c.id)}" aria-label="Delete ${esc(r.c.name)}'s records" style="${V.ask==='e'+r.c.id?'border-color:var(--red);color:var(--red);font-weight:700':''}">${V.ask==='e'+r.c.id?'Tap again to delete for good':'Delete records'}</button></td></tr>`).join('')||'<tr><td colspan="8" class="muted">No children yet. They appear here once a tutor joins and saves readings.</td></tr>'}</tbody></table></div>
   <h3 style="font-size:24px;margin-top:22px">Tutors</h3>

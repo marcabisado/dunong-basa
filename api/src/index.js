@@ -5,7 +5,7 @@
 
 const ALLOWED_ORIGINS = ['https://basa.dunong.org', 'http://127.0.0.1:8780', 'http://localhost:8780'];
 const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // no 0/O, 1/I/L
-const LEVELS = ['binhi', 'usbong', 'bunga'];
+const LEVELS = ['lupa', 'binhi', 'usbong', 'bunga'];
 
 const now = () => new Date().toISOString();
 const str = (v, max) => String(v == null ? '' : v).trim().slice(0, max);
@@ -130,9 +130,9 @@ async function sync(req, env) {
   const sessions = Array.isArray(b.sessions) ? b.sessions.slice(0, 2000) : [];
   for (const g of groups) {
     const id = str(g.id, 40); if (!id) continue;
-    stmts.push(env.DB.prepare(`INSERT INTO groups_(org_id,id,tutor_id,name,lesson,removed,updated_at) VALUES(?,?,?,?,?,0,?)
-      ON CONFLICT(org_id,id) DO UPDATE SET tutor_id=excluded.tutor_id,name=excluded.name,lesson=excluded.lesson,removed=0,updated_at=excluded.updated_at`)
-      .bind(org, id, tu.id, str(g.name, 60) || 'Group', int(g.lesson), ts));
+    stmts.push(env.DB.prepare(`INSERT INTO groups_(org_id,id,tutor_id,name,lesson,kind,removed,updated_at) VALUES(?,?,?,?,?,?,0,?)
+      ON CONFLICT(org_id,id) DO UPDATE SET tutor_id=excluded.tutor_id,name=excluded.name,lesson=excluded.lesson,kind=excluded.kind,removed=0,updated_at=excluded.updated_at`)
+      .bind(org, id, tu.id, str(g.name, 60) || 'Group', int(g.lesson), g.kind === 'adult' ? 'adult' : 'kids', ts));
   }
   for (const c of children) {
     const id = str(c.id, 40); if (!id || gone.has(id)) continue;
@@ -199,7 +199,7 @@ async function coordSummary(req, env, url) {
   const o = co.org_id;
   const [tutors, groups, children, checks, counts] = await Promise.all([
     env.DB.prepare(`SELECT id,name,active,created_at,last_seen FROM tutors WHERE org_id=? ORDER BY name`).bind(o).all(),
-    env.DB.prepare(`SELECT id,tutor_id,name,lesson FROM groups_ WHERE org_id=? AND removed=0`).bind(o).all(),
+    env.DB.prepare(`SELECT id,tutor_id,name,lesson,kind FROM groups_ WHERE org_id=? AND removed=0`).bind(o).all(),
     env.DB.prepare(`SELECT id,tutor_id,group_id,name,level FROM children WHERE org_id=? AND removed=0 ORDER BY name`).bind(o).all(),
     env.DB.prepare(`SELECT child_id,date,cp,level,wcpm,acc,q,expr FROM readings WHERE org_id=? AND removed=0 AND kind='check' ORDER BY date, received_at`).bind(o).all(),
     env.DB.prepare(`SELECT child_id, COUNT(*) AS n, MAX(date) AS last FROM readings WHERE org_id=? AND removed=0 GROUP BY child_id`).bind(o).all(),
@@ -211,16 +211,16 @@ async function coordSummary(req, env, url) {
 async function coordExport(req, env, url) {
   const co = await asCoord(req, env, url);
   if (!co) return fail(req, 'Please sign in again.', 401);
-  const r = await env.DB.prepare(`SELECT r.date, t.name AS tutor, g.name AS grp, c.name AS child, r.level, r.kind, r.lesson, r.cp, r.rt,
+  const r = await env.DB.prepare(`SELECT r.date, t.name AS tutor, g.name AS grp, g.kind AS gkind, c.name AS child, r.level, r.kind, r.lesson, r.cp, r.rt,
       r.words, r.errors, r.ins, r.rep, r.secs, r.wcpm, r.acc, r.q, r.expr
     FROM readings r LEFT JOIN tutors t ON t.id=r.tutor_id LEFT JOIN children c ON c.org_id=r.org_id AND c.id=r.child_id
     LEFT JOIN groups_ g ON g.org_id=c.org_id AND g.id=c.group_id
     WHERE r.org_id=? AND r.removed=0 ORDER BY r.date, c.name`).bind(co.org_id).all();
   const CP = { P: 'Placement check', Q1: 'Check, end of Months 1-3', Q2: 'Check, end of Months 4-6', Q3: 'Check, end of Months 7-9', Q4: 'Check, end of Months 10-12' };
   const esc = v => { const s = v == null ? '' : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
-  const rows = [['Date', 'Tutor', 'Group', 'Child', 'Level', 'Reading', 'Type', 'Words read', 'Errors', 'Added words', 'Repeated words', 'Seconds', 'WCPM', 'Accuracy %', 'Questions right (of 3)', 'Expression (1-4)']];
-  for (const x of r.results) rows.push([x.date, x.tutor, x.grp, x.child, x.level, x.kind === 'check' ? CP[x.cp] || 'Check' : 'Lesson ' + x.lesson, x.rt,
-    x.words, x.errors, x.ins || 0, x.rep || 0, x.secs, x.wcpm, x.acc == null ? '' : Math.round(x.acc * 100), x.q, x.expr == null ? '' : x.expr]);
+  const rows = [['Date', 'Tutor', 'Group', 'Group type', 'Reader', 'Level', 'Reading', 'Type', 'Words read', 'Errors', 'Added words', 'Repeated words', 'Seconds', 'WCPM', 'Accuracy %', 'Questions right (of 3)', 'Expression (1-4)']];
+  for (const x of r.results) rows.push([x.date, x.tutor, x.grp, x.gkind === 'adult' ? 'Teens and adults' : "Children's", x.child, x.level, x.kind === 'check' ? CP[x.cp] || 'Check' : 'Lesson ' + x.lesson, x.rt === 'Words' ? 'Word reading (Lupa)' : x.rt,
+    x.words, x.errors, x.ins || 0, x.rep || 0, ...(x.rt === 'Words' ? ['', '', x.acc == null ? '' : Math.round(x.acc * 100), ''] : [x.secs, x.wcpm, x.acc == null ? '' : Math.round(x.acc * 100), x.q]), x.expr == null ? '' : x.expr]);
   const csv = '﻿' + rows.map(r => r.map(esc).join(',')).join('\r\n');
   const fname = 'dunong-basa-' + co.name.replace(/[^A-Za-z0-9]+/g, '-').slice(0, 40) + '-' + now().slice(0, 10) + '.csv';
   return new Response(csv, { headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="${fname}"`, 'Cache-Control': 'no-store', ...cors(req) } });
