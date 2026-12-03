@@ -364,8 +364,11 @@ function pick(){
   ${c.level==='lupa'?'<p class="muted">Lupa readers practice 8 words from the Binhi story. Pick the week’s story.</p>':''}
   <div class="row" ${c.level==='lupa'?'hidden':''}><span class="muted">This reading is a</span><div class="seg">${['Cold','Hot'].map(x=>`<button class="${x===rt?'on':''}" data-a="rt" data-v="${x}">${x} read</button>`).join('')}</div></div>
   <p class="muted">Cold read: first try at a new story. Hot read: after practicing it 2–3 times.</p>
+  ${c.level!=='lupa'&&!placement(c)&&V.skipP!==c.id?`<div class="card" style="margin:14px 0;border-color:var(--teal,#63cccb)"><b>Placement check first</b>
+    <p class="muted" style="margin:4px 0 10px">Before ${isAdult(c)?'this reader':'this child'} reads any story at ${LV[c.level].n}, do the placement check. It shows whether this level fits and sets the starting point for every goal.</p>
+    <div class="row"><button class="pri" data-a="chk" data-v="P">Start the placement check</button><button class="ghost" data-a="skipP">Skip for now</button></div></div>`:`
   ${cur.length?`<h3 style="font-size:21px;margin-top:16px">Open now</h3><div class="levels">${cur.map(card).join('')}</div>`:''}
-  ${rev.length?`<h3 style="font-size:21px">Review</h3><div class="levels">${rev.map(card).join('')}</div>`:''}`;
+  ${rev.length?`<h3 style="font-size:21px">Review</h3><div class="levels">${rev.map(card).join('')}</div>`:''}`}`;
 }
 function prep(){
   const s=story(V.n,child().level);
@@ -446,15 +449,33 @@ function result(){
 }
 function checkNote(R,c){
   const ch=data.sessions.filter(s=>s.child===c.id&&s.rt==='Check'&&s.level===c.level),ad=isAdult(c);
-  if(!ch.length){if(R.acc<0.9&&c.level!=='binhi')return `<div class="note"><b>Baseline set.</b> Accuracy was below 90%, so this level may be too hard. Consider a placement check at ${LV[LVK[LVK.indexOf(c.level)-1]].n}.</div>`;
+  if(!ch.length){if(R.acc<0.9&&c.level==='binhi')return `<div class="note"><b>Baseline set.</b> Accuracy was below 90%, so Binhi stories may be too hard for now. Consider moving to <b>Lupa (words first)</b> on the progress page, and try Binhi again later.</div>`;if(R.acc<0.9&&c.level!=='binhi')return `<div class="note"><b>Baseline set.</b> Accuracy was below 90%, so this level may be too hard. Consider a placement check at ${LV[LVK[LVK.indexOf(c.level)-1]].n}.</div>`;
     return ad?`<div class="note"><b>Baseline set: ${R.wcpm} WCPM.</b> At the next check, the goal is to read faster than this with 90% accuracy or better, and to beat it by as much as possible.</div>`
       :`<div class="note"><b>Baseline set: ${R.wcpm} WCPM.</b> At the next check, the passing goal is ${R.wcpm+GAIN[c.level][0]} WCPM and the best goal is ${R.wcpm+GAIN[c.level][1]} WCPM.</div>`}
   const G=goalsCore([...ch,R],c.level,ad),t=G.tgt(ch.length),st=G.status;
   return `<div class="note"><b>${ST[st][0]}.</b> ${ad?`Goals for this check: faster than the baseline (${ch[0].wcpm} WCPM) to pass, and a new personal best (${t.best} WCPM or more) for best.`:`Goals for this check: passing ${t.pass} WCPM, best ${t.best} WCPM (baseline ${ch[0].wcpm}).`} ${st==='support'?'Plan extra practice time, or read together more often.':st==='pass'?'Keep going!':'Wonderful growth!'}</div>`;
 }
+/* Check rules: placement first; each end-of-quarter check opens when the group finishes Lesson 12, 24, 36 or 48;
+   checks the group had already passed when the child was placed are skipped; each check is done once. */
+const CPQ={Q1:12,Q2:24,Q3:36,Q4:48};
+const lessonsDone=c=>(grpOf(c).done||[]).length;
+const placement=c=>data.sessions.filter(s=>s.child===c.id&&s.rt==='Check'&&s.level===c.level)[0]||null;
+function cpState(c,k){const ch=data.sessions.filter(s=>s.child===c.id&&s.rt==='Check'&&s.level===c.level);
+  if(ch.some(s=>s.cp===k))return 'done';
+  if(k==='P')return ch.length?'skip':'due';
+  const P=placement(c);if(!P)return 'needP';
+  if((P.at||0)>=CPQ[k])return 'skip';
+  return lessonsDone(c)>=CPQ[k]?'due':'locked'}
 function goalCard(c){
-  const G=goals(c),nextCp=CP.find(x=>!(G&&G.done.has(x[0])));
-  const chooser=`<p class="muted" style="margin:12px 0 0"><b>Start a check reading</b> (read cold, no practice):</p><div class="row" style="margin-top:6px">${CP.map(([k,n])=>{const ok=CK[k]&&CK[k][c.level];return `<button class="${nextCp&&nextCp[0]===k?'pri':'ghost'}" data-a="chk" data-v="${k}" ${ok?'':'disabled'} title="${ok?'':'Not written yet'}">${n.replace('Check: e','E')}${ok?'':' (not written yet)'}</button>`}).join('')}</div>`;
+  const G=goals(c),nextCp=CP.find(([k])=>cpState(c,k)==='due');
+  const cpBtn=([k,n])=>{const ok=CK[k]&&CK[k][c.level],st=cpState(c,k),nm=n.replace('Check: e','E');
+    if(st==='skip')return '';
+    if(!ok)return `<button class="ghost" disabled>${nm} (not written yet)</button>`;
+    if(st==='done')return `<button class="ghost" data-a="chk" data-v="${k}" data-redo="1">${V.ask==='rc'+k?'Tap again to redo '+nm:'✓ '+nm}</button>`;
+    if(st==='needP')return `<button class="ghost" disabled>${nm} (after placement)</button>`;
+    if(st==='locked')return `<button class="ghost" disabled>${nm} (opens after Lesson ${CPQ[k]})</button>`;
+    return `<button class="${nextCp&&nextCp[0]===k?'pri':'ghost'}" data-a="chk" data-v="${k}">${nm}</button>`};
+  const chooser=`<p class="muted" style="margin:12px 0 0"><b>Check readings</b> (read cold, no practice). Each one opens when the group reaches it.</p><div class="row" style="margin-top:6px">${CP.map(cpBtn).join('')}</div>`;
   if(c.level==='lupa')return `<div class="card" style="margin:12px 0"><b>Goals</b><p class="muted" style="margin:4px 0 0">Lupa readers practice the week's words. When they read 7 of 8 words in two sessions in a row, the app suggests moving to Binhi stories, where check readings begin.</p></div>`;
   if(!G)return `<div class="card" style="margin:12px 0"><b>Goals</b><p class="muted" style="margin:4px 0 0">No check reading yet at ${LV[c.level].n}. Start with the placement check to set ${isAdult(c)?'this reader':'this child'}'s baseline.</p>${chooser}</div>`;
   return `<div class="card" style="margin:12px 0"><div class="row" style="justify-content:space-between"><b>Goals</b><span class="pill ${ST[G.status][1]}">${ST[G.status][0]}</span></div>
@@ -529,11 +550,12 @@ app.addEventListener('click',e=>{
   else if(a==='start')go('pick',{child:b.dataset.id,rt:'Cold',check:null});
   else if(a==='prog')go('progress',{child:b.dataset.id});
   else if(a==='rt'){V.rt=v;render()}
+  else if(a==='skipP'){V.skipP=V.child;render()}
   else if(a==='wk'){V.wk[+b.dataset.i]=+v;sfx(+v?'right':'wrong');render()}
   else if(a==='wkres'){const n=V.wk.length,right=V.wk.filter(x=>x===1).length;
     V.res={id:uid(),child:V.child,date:today(),lesson:V.n,level:'lupa',rt:'Words',read:n,errors:n-right,secs:0,wcpm:0,acc:n?right/n:0,q:0,note:''};go('result')}
   else if(a==='lsn'){if(child().level==='lupa'){V.wk=null;go('words',{n,check:null})}else go('prep',{n,check:null})}
-  else if(a==='chk'){try{speechSynthesis.cancel()}catch(e){}run=newRun();go('read',{check:v,n:null,rt:'Check',expr:null})}
+  else if(a==='chk'){if(b.dataset.redo&&V.ask!=='rc'+v){V.ask='rc'+v;render();return}V.ask=null;try{speechSynthesis.cancel()}catch(e){}run=newRun();go('read',{check:v,n:null,rt:'Check',expr:null})}
   else if(a==='expr'){V.expr=+v;render()}
   else if(a==='pickback')go('pick');
   else if(a==='say')speak(v,0.75);
@@ -551,7 +573,7 @@ app.addEventListener('click',e=>{
   else if(a==='qa'){V.qa[+b.dataset.i]=+v;render()}
   else if(a==='tores'){V.cheered=false;const sc=score(),q=V.qa.reduce((m,x)=>m+x,0);
     V.res={id:uid(),child:V.child,date:today(),lesson:V.check?null:V.n,cp:V.check||undefined,expr:V.check?V.expr:undefined,level:child().level,rt:V.check?'Check':V.rt,read:sc.read,errors:sc.errors,ins:sc.ins||undefined,rep:sc.rep||undefined,secs:sc.secs,wcpm:sc.wcpm,acc:sc.acc,q,note:''};go('result')}
-  else if(a==='savegrp'||a==='saveprog'){V.cheered=false;V.res.note=($('nt').value||'').trim();data.sessions.push(V.res);save();toast('Saved');go(a==='savegrp'?'group':'progress',{check:null})}
+  else if(a==='savegrp'||a==='saveprog'){V.cheered=false;V.res.note=($('nt').value||'').trim();const R=V.res;if(R.rt==='Check'){if(R.cp==='P'&&R.at==null){const old=placement(child());R.at=old&&old.cp==='P'&&old.at!=null?old.at:lessonsDone(child())}data.sessions=data.sessions.filter(s=>!(s.child===R.child&&s.rt==='Check'&&s.cp===R.cp&&s.level===R.level&&s.id!==R.id))}data.sessions.push(R);save();toast('Saved');go(a==='savegrp'?'group':'progress',{check:null})}
   else if(a==='setlv'){const c=child();if(c.level!==v){c.level=v;save();toast(c.name+' now reads at '+LV[v].n)}render()}
   else if(a==='del'){const id=b.dataset.id;if(V.ask===id){data.sessions=data.sessions.filter(s=>s.id!==id);V.ask=null;save()}else V.ask=id;render()}
   else if(a==='gkind'){if(V.ask!=='gk'){V.ask='gk';render();return}const g=grp();g.kind=isAdultG(g)?'kids':'adult';V.ask=null;save();render()}
