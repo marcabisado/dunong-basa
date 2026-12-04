@@ -14,4 +14,4 @@ Tutors join with their organization's code; coordinators sign in with the code a
 
 ## Dunong sites strip
 
-The "Bahagi ng Dunong" block just before `</body>` (between `<!-- dunong-family -->` comments) links Balitang Panalo, Dunong Basa and Dunong Lingkod. The same block is on all three sites; change it in all three repos together.
+The "Bahagi ng Dunong" block just before `</body>` (between `<!-- dunong-family -->` comments) links Balitang Panalo, Dunong Basa and Dunong Agapay. The same block is on all three sites; change it in all three repos together.
