@@ -1,9 +1,9 @@
-// Dunong Basa central records API (api.dunong.org).
+// Dunong central API (api.dunong.org): Dunong Basa records and Dunong Laro leaderboards.
 // Organizations (churches, Christian schools) ask to join; the Dunong admin approves them.
 // Tutors join with their organization's code and send readings; coordinators sign in with code + PIN
 // and see only their own organization's records.
 
-const ALLOWED_ORIGINS = ['https://basa.dunong.org', 'http://127.0.0.1:8780', 'http://localhost:8780'];
+const ALLOWED_ORIGINS = ['https://basa.dunong.org', 'https://laro.dunong.org', 'http://127.0.0.1:8780', 'http://localhost:8780', 'http://127.0.0.1:8781', 'http://localhost:8781'];
 const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // no 0/O, 1/I/L
 const LEVELS = ['lupa', 'binhi', 'usbong', 'bunga'];
 
@@ -316,6 +316,50 @@ async function adminAct(req, env) {
   return fail(req, 'Unknown action');
 }
 
+/* ---------- Dunong Laro leaderboards (laro.dunong.org) ---------- */
+const GAMES = {
+  'shepherd-squad': { stages: 4, modes: ['easy', 'normal', 'hard'], groups: ['Primary', 'Middlers', 'Juniors', 'Teens', 'Leader'], max: 60000 },
+};
+const cleanName = v => str(v, 40).replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 16);
+
+async function laroList(req, env, url) {
+  const game = str(url.searchParams.get('game'), 40), G = GAMES[game];
+  if (!G) return fail(req, 'Unknown game', 404);
+  const since = Math.max(0, int(url.searchParams.get('since')) || 0);
+  const st = url.searchParams.get('stage');
+  const stage = st != null && st !== '' && st !== 'all' ? int(st) : null;
+  const q = stage == null
+    ? env.DB.prepare(`SELECT id,name,grp,stage,mode,score,ts FROM game_scores WHERE game=? AND ts>=? ORDER BY score DESC, ts LIMIT 400`).bind(game, since)
+    : env.DB.prepare(`SELECT id,name,grp,stage,mode,score,ts FROM game_scores WHERE game=? AND ts>=? AND stage=? ORDER BY score DESC, ts LIMIT 400`).bind(game, since, stage);
+  const r = await q.all();
+  return json(req, { ok: true, scores: r.results.map(x => ({ id: x.id, name: x.name, group: x.grp, stage: x.stage, mode: x.mode, score: x.score, ts: x.ts })) });
+}
+
+async function laroAdd(req, env) {
+  const b = await body(req);
+  const game = str(b.game, 40), G = GAMES[game];
+  if (!G) return fail(req, 'Unknown game', 404);
+  const name = cleanName(b.name), score = int(b.score), stage = int(b.stage);
+  if (!name) return fail(req, 'Please type your name.');
+  if (score == null || score < 0 || score > G.max) return fail(req, 'That score cannot be saved.');
+  if (stage == null || stage < 0 || stage >= G.stages) return fail(req, 'Unknown round.');
+  const mode = G.modes.includes(b.mode) ? b.mode : G.modes[0], grp = G.groups.includes(b.group) ? b.group : null;
+  const k = 'laro:' + ipOf(req);
+  if (await limited(env, k, 60, 60)) return fail(req, 'Too many scores saved. Please wait a while.', 429);
+  await failed(env, k, 60);
+  const id = crypto.randomUUID();
+  await env.DB.prepare(`INSERT INTO game_scores(id,game,name,grp,stage,mode,score,ts,ip_hash) VALUES(?,?,?,?,?,?,?,?,?)`)
+    .bind(id, game, name, grp, stage, mode, score, Date.now(), (await sha('laro:' + ipOf(req))).slice(0, 16)).run();
+  return json(req, { ok: true, id });
+}
+
+async function laroDelete(req, env) {
+  if (!(await isAdmin(req, env))) return fail(req, 'Admin key not accepted.', 401);
+  const b = await body(req);
+  await env.DB.prepare('DELETE FROM game_scores WHERE id=?').bind(str(b.id, 40)).run();
+  return json(req, { ok: true });
+}
+
 /* Runs the clean-up at most once a day, after the first request of the day (no timer setup needed). */
 async function dailyCleanup(env) {
   const day = now().slice(0, 10);
@@ -341,12 +385,15 @@ export default {
         if (p === '/v1/coord/newcode') return await coordNewCode(req, env, url);
         if (p === '/v1/coord/erase') return await coordErase(req, env, url);
         if (p === '/v1/admin/act') return await adminAct(req, env);
+        if (p === '/v1/laro/scores') return await laroAdd(req, env);
+        if (p === '/v1/laro/delete') return await laroDelete(req, env);
       }
       if (req.method === 'GET') {
         if (p === '/v1/me') return await me(req, env);
         if (p === '/v1/coord/summary') return await coordSummary(req, env, url);
         if (p === '/v1/coord/export.csv') return await coordExport(req, env, url);
         if (p === '/v1/admin/orgs') return await adminList(req, env);
+        if (p === '/v1/laro/scores') return await laroList(req, env, url);
       }
       return fail(req, 'Not found', 404);
     } catch (e) {
