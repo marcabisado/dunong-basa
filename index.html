@@ -37,7 +37,8 @@ header h1{font-size:30px;font-weight:800}header p{margin:0;font-size:15px;opacit
 header .sp{flex:1}
 header #back,header #homeb{border-color:currentColor;color:inherit;min-height:40px;padding:6px 12px;font-weight:700;background:transparent}
 main{max-width:880px;margin:0 auto;padding:22px max(4vw,14px) 60px}
-button{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:2px solid var(--ink);background:transparent;color:var(--ink);padding:8px 16px;cursor:pointer}
+button,a.btn{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:2px solid var(--ink);background:transparent;color:var(--ink);padding:8px 16px;cursor:pointer}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
 button.pri{background:var(--pri);border-color:var(--pri);color:var(--prink);font-weight:700}
 button.ghost{border-color:var(--line)}
 button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
@@ -338,7 +339,8 @@ function home(){
   <input id="gn" maxlength="40" placeholder="e.g. Saturday group" style="flex:1 1 200px" autocomplete="off">
   <select id="gk" style="font:inherit;font-size:16px;min-height:44px;border:2px solid var(--line);border-radius:12px;padding:8px;background:var(--bg);color:var(--ink)"><option value="kids">Children's group</option><option value="adult">Teens and adults group</option></select>
   <button class="pri">Add</button></form>
-  <div class="card" style="margin-top:22px"><b>🏅 Certificates</b><p class="muted" style="margin:4px 0 10px">Print or save certificates for month badges, surprise rewards, moving up a level, or your own award.</p><button data-a="cert">Make certificates</button></div>
+  <div class="card" style="margin-top:22px"><b>📘 Guides for parents and tutors</b><p class="muted" style="margin:4px 0 10px">Reading tips for parents and how to run a reading group, in English and Tagalog. Print them as handouts.</p><div class="row"><a class="btn" href="guides/" style="text-decoration:none">English</a><a class="btn" href="gabay/" style="text-decoration:none">Tagalog</a></div></div>
+  <div class="card" style="margin-top:14px"><b>🏅 Certificates</b><p class="muted" style="margin:4px 0 10px">Print or save certificates for month badges, surprise rewards, moving up a level, or your own award.</p><button data-a="cert">Make certificates</button></div>
   <div class="card" style="margin-top:14px"><b>Backup</b><p class="muted" style="margin:4px 0 10px">Everything is saved only on this phone. Save a backup file now and then, especially before changing phones.</p>
   <div class="row"><button data-a="backup">Save backup file</button><label class="muted" style="display:inline-flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:12px;padding:8px 14px;min-height:44px;cursor:pointer">Restore from file<input type="file" id="rf" accept=".json,application/json" hidden></label></div></div>
   <p class="muted" style="margin-top:18px;font-size:14px">Story pictures: Sweet Publishing, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>, from <a href="https://www.openbiblestories.org" target="_blank" rel="noopener">unfoldingWord Open Bible Stories</a> and Wikimedia Commons.</p>`;

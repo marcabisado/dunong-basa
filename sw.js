@@ -6,8 +6,11 @@ self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.
 self.addEventListener('fetch',e=>{
   const req=e.request;if(req.method!=='GET')return;
   const url=new URL(req.url);
-  if(req.mode==='navigate'){ // page: try the network first so updates arrive, fall back to the saved copy
-    e.respondWith(fetch(req).then(r=>{const c=r.clone();caches.open(CACHE).then(x=>x.put('index.html',c));return r}).catch(()=>caches.match('index.html')));return}
+  const isApp=url.origin===location.origin&&(url.pathname==='/'||url.pathname==='/index.html');
+  if(req.mode==='navigate'&&isApp){ // the app: try the network first so updates arrive, fall back to the saved copy
+    e.respondWith(fetch(req).then(r=>{if(r.ok&&!r.redirected){const c=r.clone();caches.open(CACHE).then(x=>x.put('index.html',c))}return r}).catch(()=>caches.match('index.html')));return}
+  if(req.mode==='navigate'){ // guide pages: network first, keep a copy for offline reading
+    e.respondWith(fetch(req).then(r=>{if(r.ok){const c=r.clone();caches.open(CACHE).then(x=>x.put(req,c))}return r}).catch(()=>caches.match(req).then(h=>h||caches.match('index.html'))));return}
   if(url.origin===location.origin||/fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)){
     e.respondWith(caches.match(req).then(hit=>hit||fetch(req).then(r=>{if(r.ok||r.type==='opaque'){const c=r.clone();caches.open(CACHE).then(x=>x.put(req,c))}return r})));return}
   // story pictures (Sweet Publishing, via Open Bible Stories and Wikimedia Commons): keep a copy once seen
