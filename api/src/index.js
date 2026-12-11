@@ -568,11 +568,27 @@ async function churchAct(req, env) {
     ]);
     return json(req, { ok: true });
   }
+  if (b.action === 'delete-account') { // the church deletes itself and all its sets; needs the PIN again
+    const row = await env.DB.prepare('SELECT pin_hash FROM feud_churches WHERE id=?').bind(c.id).first();
+    const k = 'feud-login:' + c.code;
+    if (await limited(env, k, 8, 30)) return fail(req, 'Too many tries. Please wait 30 minutes.', 429);
+    if (!row || !sameText(row.pin_hash, await sha(c.id + ':' + normPin(b.pin)))) { await failed(env, k, 30); return fail(req, 'The PIN is not right.', 403); }
+    await deleteChurch(env, c.id);
+    return json(req, { ok: true, deleted: true });
+  }
   if (b.action === 'logout') {
     await env.DB.prepare('DELETE FROM feud_sessions WHERE token_hash=?').bind(await sha(bearer(req))).run();
     return json(req, { ok: true });
   }
   return fail(req, 'Unknown action');
+}
+
+async function deleteChurch(env, id) {
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM feud_sets WHERE church_id=?').bind(id),
+    env.DB.prepare('DELETE FROM feud_sessions WHERE church_id=?').bind(id),
+    env.DB.prepare('DELETE FROM feud_churches WHERE id=?').bind(id),
+  ]);
 }
 
 async function libraryList(req, env, url) {
@@ -623,6 +639,18 @@ async function feudAdmin(req, env, url) {
   if (b.action === 'unpublish') {
     await env.DB.prepare('UPDATE feud_sets SET public=0 WHERE id=?').bind(str(b.id, 40)).run();
     return json(req, { ok: true });
+  }
+  if (b.action === 'church') { // look up a church by code
+    const c = await env.DB.prepare('SELECT id, code, name, created_at FROM feud_churches WHERE code=?').bind(normCode(b.code)).first();
+    if (!c) return fail(req, 'Church not found.', 404);
+    const n = await env.DB.prepare('SELECT COUNT(*) AS n, SUM(public) AS pub FROM feud_sets WHERE church_id=?').bind(c.id).first();
+    return json(req, { ok: true, code: c.code, name: c.name, created: c.created_at, sets: n.n, shared: n.pub || 0 });
+  }
+  if (b.action === 'delete-church') {
+    const c = await env.DB.prepare('SELECT id FROM feud_churches WHERE code=?').bind(normCode(b.code)).first();
+    if (!c) return fail(req, 'Church not found.', 404);
+    await deleteChurch(env, c.id);
+    return json(req, { ok: true, deleted: true });
   }
   if (b.action === 'pin') { // a church forgot its PIN
     const c = await env.DB.prepare('SELECT id FROM feud_churches WHERE code=?').bind(normCode(b.code)).first(), pin = normPin(b.pin);
