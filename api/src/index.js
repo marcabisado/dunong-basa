@@ -500,6 +500,25 @@ function cleanRounds(v) {
   return out;
 }
 
+const GAMES_SETS = ['bakbakan', 'quizbee'];
+const ROUNDS_QB = ['easy', 'average', 'difficult', 'clincher'];
+function cleanQuiz(d) {
+  if (!d || typeof d !== 'object') return null;
+  const qs = (Array.isArray(d.qs) ? d.qs : []).slice(0, 150).map(x => {
+    const type = ['mc', 'tf', 'id'].includes(x && x.type) ? x.type : 'id';
+    const o = { round: ROUNDS_QB.includes(x && x.round) ? x.round : 'easy', type, q: cleanText(x && x.q, 300), qt: cleanText(x && x.qt, 300), a: cleanText(x && x.a, 160), at: cleanText(x && x.at, 160), ref: cleanText(x && x.ref, 40) };
+    if (type === 'mc') { o.choices = (Array.isArray(x.choices) ? x.choices : []).slice(0, 4).map(c => cleanText(c, 120)); if (Array.isArray(x.ct)) o.ct = x.ct.slice(0, 4).map(c => cleanText(c, 120)); o.ai = Math.max(0, Math.min(3, int(x.ai) || 0)); }
+    if (type === 'tf') o.ai = int(x.ai) === 1 ? 1 : 0;
+    return o;
+  }).filter(x => x.q);
+  const dr = d.drill || {};
+  const drill = { on: !!dr.on, mode: dr.mode === 'book' ? 'book' : 'verse', items: (Array.isArray(dr.items) ? dr.items : []).slice(0, 60).map(i => cleanText(i, 40)).filter(Boolean),
+    pts: (Array.isArray(dr.pts) ? dr.pts : [3, 2, 1]).slice(0, 3).map(n => Math.max(0, Math.min(100, int(n) || 0))) };
+  const set = {};
+  for (const r of ROUNDS_QB) { const v = (d.set || {})[r] || {}; set[r] = { p: Math.max(0, Math.min(100, int(v.p) || 0)), t: Math.max(5, Math.min(600, int(v.t) || 30)) }; }
+  const order = (Array.isArray(d.order) ? d.order : []).filter(x => ['easy', 'average', 'difficult', 'drill'].includes(x)).slice(0, 4);
+  return { qs, drill, set, order };
+}
 async function churchNew(req, env) {
   const b = await body(req);
   const name = cleanText(b.name, 80), pin = normPin(b.pin);
@@ -530,8 +549,12 @@ async function churchLogin(req, env) {
 async function churchMe(req, env) {
   const c = await asChurch(req, env);
   if (!c) return fail(req, 'Please sign in again.', 401);
-  const r = await env.DB.prepare(`SELECT id,name,data,rounds,lang,public,hidden,uses,updated_at FROM feud_sets WHERE church_id=? ORDER BY updated_at DESC LIMIT 200`).bind(c.id).all();
-  return json(req, { ok: true, code: c.code, name: c.name, sets: r.results.map(x => ({ id: x.id, name: x.name, rounds: JSON.parse(x.data), lang: x.lang, public: !!x.public, hidden: !!x.hidden, uses: x.uses, updated: x.updated_at })) });
+  const r = await env.DB.prepare(`SELECT id,name,data,rounds,lang,public,hidden,uses,updated_at,game FROM feud_sets WHERE church_id=? ORDER BY updated_at DESC LIMIT 200`).bind(c.id).all();
+  return json(req, { ok: true, code: c.code, name: c.name, sets: r.results.map(x => {
+    const o = { id: x.id, name: x.name, game: x.game, count: x.rounds, lang: x.lang, public: !!x.public, hidden: !!x.hidden, uses: x.uses, updated: x.updated_at };
+    if (x.game === 'quizbee') o.data = JSON.parse(x.data); else o.rounds = JSON.parse(x.data);
+    return o;
+  }) });
 }
 
 async function churchAct(req, env) {
@@ -539,22 +562,26 @@ async function churchAct(req, env) {
   if (!c) return fail(req, 'Please sign in again.', 401);
   const b = await body(req);
   if (b.action === 'save') {
-    const name = cleanText(b.name, 80), rounds = cleanRounds(b.rounds);
+    const game = GAMES_SETS.includes(b.game) ? b.game : 'bakbakan';
+    const name = cleanText(b.name, 80), rounds = game === 'quizbee' ? null : cleanRounds(b.rounds), quiz = game === 'quizbee' ? cleanQuiz(b.data) : null;
+    const items = quiz ? quiz.qs.length + (quiz.drill.on ? quiz.drill.items.length : 0) : rounds ? rounds.length : 0;
     if (!name) return fail(req, 'Please give the set a name.');
-    if (!rounds || !rounds.length) return fail(req, 'The set has no questions.');
+    if (!items) return fail(req, 'The set has no questions.');
     const pub = b.public ? 1 : 0, lang = LANGS.includes(b.lang) ? b.lang : 'mix', t = Date.now();
-    if (pub && rounds.some(r => !r.answers.length)) return fail(req, 'To share a set, every question needs answers.');
+    if (pub && rounds && rounds.some(r => !r.answers.length)) return fail(req, 'To share a set, every question needs answers.');
+    if (pub && quiz && quiz.qs.some(q => q.type === 'id' ? !q.a : q.type === 'mc' && !q.choices[q.ai])) return fail(req, 'To share a set, every question needs an answer.');
+    const data = JSON.stringify(quiz || rounds), count = quiz ? quiz.qs.length : rounds.length;
     if (b.id) {
-      const r = await env.DB.prepare('UPDATE feud_sets SET name=?, data=?, rounds=?, lang=?, public=?, updated_at=? WHERE id=? AND church_id=?')
-        .bind(name, JSON.stringify(rounds), rounds.length, lang, pub, t, str(b.id, 40), c.id).run();
+      const r = await env.DB.prepare('UPDATE feud_sets SET name=?, data=?, rounds=?, lang=?, public=?, updated_at=? WHERE id=? AND church_id=? AND game=?')
+        .bind(name, data, count, lang, pub, t, str(b.id, 40), c.id, game).run();
       if (!r.meta || !r.meta.changes) return fail(req, 'Set not found.', 404);
       return json(req, { ok: true, id: str(b.id, 40) });
     }
     const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM feud_sets WHERE church_id=?').bind(c.id).first();
     if (n && n.n >= 200) return fail(req, 'You can keep up to 200 sets. Please delete some first.');
     const id = crypto.randomUUID();
-    await env.DB.prepare('INSERT INTO feud_sets(id,church_id,name,data,rounds,lang,public,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)')
-      .bind(id, c.id, name, JSON.stringify(rounds), rounds.length, lang, pub, t, t).run();
+    await env.DB.prepare('INSERT INTO feud_sets(id,church_id,name,data,rounds,lang,public,created_at,updated_at,game) VALUES(?,?,?,?,?,?,?,?,?,?)')
+      .bind(id, c.id, name, data, count, lang, pub, t, t, game).run();
     return json(req, { ok: true, id });
   }
   if (b.action === 'delete') {
@@ -597,12 +624,17 @@ async function libraryList(req, env, url) {
   const q = cleanText(url.searchParams.get('q'), 60).toLowerCase(), lang = url.searchParams.get('lang');
   const sort = url.searchParams.get('sort') === 'new' ? 's.updated_at DESC' : 's.uses DESC, s.updated_at DESC';
   const off = Math.max(0, Math.min(2000, int(url.searchParams.get('offset')) || 0));
-  const where = ['s.public=1', 's.hidden=0'], args = [];
+  const game = GAMES_SETS.includes(url.searchParams.get('game')) ? url.searchParams.get('game') : 'bakbakan';
+  const where = ['s.public=1', 's.hidden=0', 's.game=?'], args = [game];
   if (LANGS.includes(lang)) { where.push('s.lang=?'); args.push(lang); }
   if (q) { where.push('(lower(s.name) LIKE ? OR lower(s.data) LIKE ? OR lower(c.name) LIKE ?)'); const l = '%' + q.replace(/[%_]/g, '') + '%'; args.push(l, l, l); }
-  const r = await env.DB.prepare(`SELECT s.id, s.name, s.rounds, s.lang, s.uses, s.updated_at, s.data, s.church_id, c.name AS church FROM feud_sets s JOIN feud_churches c ON c.id=s.church_id
+  const r = await env.DB.prepare(`SELECT s.id, s.name, s.rounds, s.lang, s.uses, s.updated_at, s.data, s.game, s.church_id, c.name AS church FROM feud_sets s JOIN feud_churches c ON c.id=s.church_id
     WHERE ${where.join(' AND ')} ORDER BY ${sort} LIMIT 30 OFFSET ${off}`).bind(...args).all();
-  return json(req, { ok: true, sets: r.results.map(x => ({ id: x.id, name: x.name, church: x.church, count: x.rounds, lang: x.lang, uses: x.uses, official: x.church_id === OFFICIAL, updated: x.updated_at, rounds: JSON.parse(x.data) })) });
+  return json(req, { ok: true, sets: r.results.map(x => {
+    const o = { id: x.id, name: x.name, church: x.church, game: x.game, count: x.rounds, lang: x.lang, uses: x.uses, official: x.church_id === OFFICIAL, updated: x.updated_at };
+    if (x.game === 'quizbee') o.data = JSON.parse(x.data); else o.rounds = JSON.parse(x.data);
+    return o;
+  }) });
 }
 
 async function libraryAct(req, env) {
@@ -669,7 +701,7 @@ async function pinRequest(req, env) {
 async function feudAdmin(req, env, url) {
   if (!(await isAdmin(req, env))) return fail(req, 'Admin key not accepted.', 401);
   if (req.method === 'GET') {
-    const r = await env.DB.prepare(`SELECT s.id, s.name, s.rounds, s.lang, s.uses, s.reports, s.hidden, s.updated_at, c.name AS church, c.code
+    const r = await env.DB.prepare(`SELECT s.id, s.name, s.rounds, s.lang, s.uses, s.reports, s.hidden, s.updated_at, s.game, c.name AS church, c.code
       FROM feud_sets s JOIN feud_churches c ON c.id=s.church_id WHERE s.public=1 ORDER BY s.hidden DESC, s.reports DESC, s.updated_at DESC LIMIT 300`).all();
     return json(req, { ok: true, sets: r.results });
   }
