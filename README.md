@@ -14,7 +14,7 @@ Tutors join with their organization's code; coordinators sign in with the code a
 
 ## Dunong Laro
 
-The same Worker serves Dunong Laro (laro.dunong.org): shared leaderboards (`/v1/laro/scores`, table `game_scores`) and Bible Bakbakan surveys (`/v1/laro/feud/*`, tables `feud_surveys` and `feud_answers`, erased after 90 days). See the dunong-laro README.
+The same Worker serves Dunong Laro (laro.dunong.org): shared leaderboards (`/v1/laro/scores`, table `game_scores`) and Bible Bakbakan surveys, church accounts, saved question sets and the public library (`/v1/laro/feud/*`, tables `feud_surveys`, `feud_answers`, `feud_churches`, `feud_sessions`, `feud_sets`; surveys are erased after 90 days). See the dunong-laro README.
 
 ## Dunong sites strip
 

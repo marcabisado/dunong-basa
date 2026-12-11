@@ -275,6 +275,7 @@ async function cleanup(env) {
 
     env.DB.prepare('DELETE FROM feud_answers WHERE code IN (SELECT code FROM feud_surveys WHERE created_at < ?)').bind(Date.now() - FEUD_DAYS * 864e5),
     env.DB.prepare('DELETE FROM feud_surveys WHERE created_at < ?').bind(Date.now() - FEUD_DAYS * 864e5),
+    env.DB.prepare('DELETE FROM feud_sessions WHERE expires_at < ?').bind(Date.now()),
   ]);
   return left.results.length;
 }
@@ -460,6 +461,182 @@ async function feudSet(req, env) {
   return json(req, { ok: true, open: !!b.open });
 }
 
+
+/* ---------- Bible Bakbakan: church accounts, saved question sets, public library ----------
+   A church makes an account with only a name and a PIN (no email); it gets a church code.
+   Code + PIN open its saved sets on any device. A set can be shared in the public library. */
+const LANGS = ['en', 'tl', 'mix'];
+const normPin = v => String(v == null ? '' : v).replace(/\D/g, '');
+async function churchCode(env) {
+  for (;;) {
+    const c = rand(6);
+    if (!(await env.DB.prepare('SELECT 1 FROM feud_churches WHERE code=?').bind(c).first())) return c;
+  }
+}
+async function churchSession(env, id) {
+  const t = token();
+  await env.DB.prepare('INSERT INTO feud_sessions(token_hash,church_id,expires_at) VALUES(?,?,?)').bind(await sha(t), id, Date.now() + 365 * 864e5).run();
+  return t;
+}
+async function asChurch(req, env) {
+  const t = bearer(req);
+  if (!t) return null;
+  return await env.DB.prepare(`SELECT c.id, c.code, c.name FROM feud_sessions s JOIN feud_churches c ON c.id=s.church_id
+    WHERE s.token_hash=? AND s.expires_at>?`).bind(await sha(t), Date.now()).first();
+}
+function cleanRounds(v) {
+  if (!Array.isArray(v)) return null;
+  const out = [];
+  for (const r of v.slice(0, 40)) {
+    const q = cleanText(r && r.q, 160);
+    const answers = (Array.isArray(r && r.answers) ? r.answers : []).slice(0, 8)
+      .map(a => ({ t: cleanText(a && a.t, 40), p: Math.max(0, Math.min(100, int(a && a.p) || 0)) })).filter(a => a.t);
+    if (!q) continue;
+    const m = int(r.mult);
+    out.push({ q, answers, mult: m === 2 || m === 3 ? m : 1 });
+  }
+  return out;
+}
+
+async function churchNew(req, env) {
+  const b = await body(req);
+  const name = cleanText(b.name, 80), pin = normPin(b.pin);
+  if (name.length < 3) return fail(req, 'Please type the name of your church or group.');
+  if (pin.length < 4 || pin.length > 8) return fail(req, 'The PIN must be 4 to 8 numbers.');
+  const k = 'feud-church:' + ipOf(req);
+  if (await limited(env, k, 10, 60)) return fail(req, 'Too many accounts made. Please wait an hour.', 429);
+  await failed(env, k, 60);
+  const id = crypto.randomUUID(), code = await churchCode(env);
+  await env.DB.prepare('INSERT INTO feud_churches(id,code,name,pin_hash,created_at,ip_hash) VALUES(?,?,?,?,?,?)')
+    .bind(id, code, name, await sha(id + ':' + pin), Date.now(), (await sha('feud:' + ipOf(req))).slice(0, 16)).run();
+  return json(req, { ok: true, code, name, token: await churchSession(env, id) });
+}
+
+async function churchLogin(req, env) {
+  const b = await body(req), code = normCode(b.code), pin = normPin(b.pin);
+  if (!code || !pin) return fail(req, 'Please type the church code and PIN.');
+  const k = 'feud-login:' + code, kip = 'feud-loginip:' + ipOf(req);
+  if (await limited(env, k, 8, 30) || await limited(env, kip, 30, 60)) return fail(req, 'Too many tries. Please wait 30 minutes.', 429);
+  const c = await env.DB.prepare('SELECT id, code, name, pin_hash FROM feud_churches WHERE code=?').bind(code).first();
+  if (!c || !sameText(c.pin_hash, await sha(c.id + ':' + pin))) {
+    await failed(env, k, 30); await failed(env, kip, 60);
+    return fail(req, 'The church code or PIN is not right.', 401);
+  }
+  return json(req, { ok: true, code: c.code, name: c.name, token: await churchSession(env, c.id) });
+}
+
+async function churchMe(req, env) {
+  const c = await asChurch(req, env);
+  if (!c) return fail(req, 'Please sign in again.', 401);
+  const r = await env.DB.prepare(`SELECT id,name,data,rounds,lang,public,hidden,uses,updated_at FROM feud_sets WHERE church_id=? ORDER BY updated_at DESC LIMIT 200`).bind(c.id).all();
+  return json(req, { ok: true, code: c.code, name: c.name, sets: r.results.map(x => ({ id: x.id, name: x.name, rounds: JSON.parse(x.data), lang: x.lang, public: !!x.public, hidden: !!x.hidden, uses: x.uses, updated: x.updated_at })) });
+}
+
+async function churchAct(req, env) {
+  const c = await asChurch(req, env);
+  if (!c) return fail(req, 'Please sign in again.', 401);
+  const b = await body(req);
+  if (b.action === 'save') {
+    const name = cleanText(b.name, 80), rounds = cleanRounds(b.rounds);
+    if (!name) return fail(req, 'Please give the set a name.');
+    if (!rounds || !rounds.length) return fail(req, 'The set has no questions.');
+    const pub = b.public ? 1 : 0, lang = LANGS.includes(b.lang) ? b.lang : 'mix', t = Date.now();
+    if (pub && rounds.some(r => !r.answers.length)) return fail(req, 'To share a set, every question needs answers.');
+    if (b.id) {
+      const r = await env.DB.prepare('UPDATE feud_sets SET name=?, data=?, rounds=?, lang=?, public=?, updated_at=? WHERE id=? AND church_id=?')
+        .bind(name, JSON.stringify(rounds), rounds.length, lang, pub, t, str(b.id, 40), c.id).run();
+      if (!r.meta || !r.meta.changes) return fail(req, 'Set not found.', 404);
+      return json(req, { ok: true, id: str(b.id, 40) });
+    }
+    const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM feud_sets WHERE church_id=?').bind(c.id).first();
+    if (n && n.n >= 200) return fail(req, 'You can keep up to 200 sets. Please delete some first.');
+    const id = crypto.randomUUID();
+    await env.DB.prepare('INSERT INTO feud_sets(id,church_id,name,data,rounds,lang,public,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)')
+      .bind(id, c.id, name, JSON.stringify(rounds), rounds.length, lang, pub, t, t).run();
+    return json(req, { ok: true, id });
+  }
+  if (b.action === 'delete') {
+    await env.DB.prepare('DELETE FROM feud_sets WHERE id=? AND church_id=?').bind(str(b.id, 40), c.id).run();
+    return json(req, { ok: true });
+  }
+  if (b.action === 'pin') {
+    const pin = normPin(b.pin);
+    if (pin.length < 4 || pin.length > 8) return fail(req, 'The PIN must be 4 to 8 numbers.');
+    await env.DB.batch([
+      env.DB.prepare('UPDATE feud_churches SET pin_hash=? WHERE id=?').bind(await sha(c.id + ':' + pin), c.id),
+      env.DB.prepare('DELETE FROM feud_sessions WHERE church_id=? AND token_hash<>?').bind(c.id, await sha(bearer(req))),
+    ]);
+    return json(req, { ok: true });
+  }
+  if (b.action === 'logout') {
+    await env.DB.prepare('DELETE FROM feud_sessions WHERE token_hash=?').bind(await sha(bearer(req))).run();
+    return json(req, { ok: true });
+  }
+  return fail(req, 'Unknown action');
+}
+
+async function libraryList(req, env, url) {
+  const q = cleanText(url.searchParams.get('q'), 60).toLowerCase(), lang = url.searchParams.get('lang');
+  const sort = url.searchParams.get('sort') === 'new' ? 's.updated_at DESC' : 's.uses DESC, s.updated_at DESC';
+  const off = Math.max(0, Math.min(2000, int(url.searchParams.get('offset')) || 0));
+  const where = ['s.public=1', 's.hidden=0'], args = [];
+  if (LANGS.includes(lang)) { where.push('s.lang=?'); args.push(lang); }
+  if (q) { where.push('(lower(s.name) LIKE ? OR lower(s.data) LIKE ? OR lower(c.name) LIKE ?)'); const l = '%' + q.replace(/[%_]/g, '') + '%'; args.push(l, l, l); }
+  const r = await env.DB.prepare(`SELECT s.id, s.name, s.rounds, s.lang, s.uses, s.updated_at, s.data, c.name AS church FROM feud_sets s JOIN feud_churches c ON c.id=s.church_id
+    WHERE ${where.join(' AND ')} ORDER BY ${sort} LIMIT 30 OFFSET ${off}`).bind(...args).all();
+  return json(req, { ok: true, sets: r.results.map(x => ({ id: x.id, name: x.name, church: x.church, count: x.rounds, lang: x.lang, uses: x.uses, updated: x.updated_at, rounds: JSON.parse(x.data) })) });
+}
+
+async function libraryAct(req, env) {
+  const b = await body(req), id = str(b.id, 40);
+  const s = await env.DB.prepare('SELECT id, reports FROM feud_sets WHERE id=? AND public=1').bind(id).first();
+  if (!s) return fail(req, 'Set not found.', 404);
+  const who = (await sha('feud:' + ipOf(req))).slice(0, 16);
+  if (b.action === 'use') {
+    const k = 'feud-use:' + id + ':' + who;
+    if (!(await limited(env, k, 1, 1440))) { await failed(env, k, 1440); await env.DB.prepare('UPDATE feud_sets SET uses=uses+1 WHERE id=?').bind(id).run(); }
+    return json(req, { ok: true });
+  }
+  if (b.action === 'report') {
+    const k = 'feud-rep:' + id + ':' + who;
+    if (!(await limited(env, k, 1, 60 * 24 * 365))) {
+      await failed(env, k, 60 * 24 * 365);
+      await env.DB.prepare('UPDATE feud_sets SET reports=reports+1, hidden=CASE WHEN reports+1>=3 THEN 1 ELSE hidden END WHERE id=?').bind(id).run();
+    }
+    return json(req, { ok: true });
+  }
+  return fail(req, 'Unknown action');
+}
+
+async function feudAdmin(req, env, url) {
+  if (!(await isAdmin(req, env))) return fail(req, 'Admin key not accepted.', 401);
+  if (req.method === 'GET') {
+    const r = await env.DB.prepare(`SELECT s.id, s.name, s.rounds, s.lang, s.uses, s.reports, s.hidden, s.updated_at, c.name AS church, c.code
+      FROM feud_sets s JOIN feud_churches c ON c.id=s.church_id WHERE s.public=1 ORDER BY s.hidden DESC, s.reports DESC, s.updated_at DESC LIMIT 300`).all();
+    return json(req, { ok: true, sets: r.results });
+  }
+  const b = await body(req);
+  if (b.action === 'hide' || b.action === 'unhide') {
+    await env.DB.prepare('UPDATE feud_sets SET hidden=?, reports=CASE WHEN ?=0 THEN 0 ELSE reports END WHERE id=?').bind(b.action === 'hide' ? 1 : 0, b.action === 'hide' ? 1 : 0, str(b.id, 40)).run();
+    return json(req, { ok: true });
+  }
+  if (b.action === 'unpublish') {
+    await env.DB.prepare('UPDATE feud_sets SET public=0 WHERE id=?').bind(str(b.id, 40)).run();
+    return json(req, { ok: true });
+  }
+  if (b.action === 'pin') { // a church forgot its PIN
+    const c = await env.DB.prepare('SELECT id FROM feud_churches WHERE code=?').bind(normCode(b.code)).first(), pin = normPin(b.pin);
+    if (!c) return fail(req, 'Church not found.', 404);
+    if (pin.length < 4 || pin.length > 8) return fail(req, 'The PIN must be 4 to 8 numbers.');
+    await env.DB.batch([
+      env.DB.prepare('UPDATE feud_churches SET pin_hash=? WHERE id=?').bind(await sha(c.id + ':' + pin), c.id),
+      env.DB.prepare('DELETE FROM feud_sessions WHERE church_id=?').bind(c.id),
+    ]);
+    return json(req, { ok: true });
+  }
+  return fail(req, 'Unknown action');
+}
+
 /* Runs the clean-up at most once a day, after the first request of the day (no timer setup needed). */
 async function dailyCleanup(env) {
   const day = now().slice(0, 10);
@@ -490,6 +667,11 @@ export default {
         if (p === '/v1/laro/feud/new') return await feudNew(req, env);
         if (p === '/v1/laro/feud/answer') return await feudAnswer(req, env);
         if (p === '/v1/laro/feud/set') return await feudSet(req, env);
+        if (p === '/v1/laro/feud/church/new') return await churchNew(req, env);
+        if (p === '/v1/laro/feud/church/login') return await churchLogin(req, env);
+        if (p === '/v1/laro/feud/church') return await churchAct(req, env);
+        if (p === '/v1/laro/feud/library') return await libraryAct(req, env);
+        if (p === '/v1/laro/feud/admin') return await feudAdmin(req, env, url);
       }
       if (req.method === 'GET') {
         if (p === '/v1/me') return await me(req, env);
@@ -499,6 +681,9 @@ export default {
         if (p === '/v1/laro/scores') return await laroList(req, env, url);
         if (p === '/v1/laro/feud/survey') return await feudGet(req, env, url);
         if (p === '/v1/laro/feud/results') return await feudResults(req, env, url);
+        if (p === '/v1/laro/feud/church') return await churchMe(req, env);
+        if (p === '/v1/laro/feud/library') return await libraryList(req, env, url);
+        if (p === '/v1/laro/feud/admin') return await feudAdmin(req, env, url);
       }
       return fail(req, 'Not found', 404);
     } catch (e) {
