@@ -12,6 +12,10 @@ Tutors join with their organization's code; coordinators sign in with the code a
 `.github/workflows/deploy-api.yml` deploys it on every change under `api/`, using the repository secrets
 `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and `DUNONG_ADMIN_KEY`.
 
+## Dunong Laro
+
+The same Worker serves Dunong Laro (laro.dunong.org): shared leaderboards (`/v1/laro/scores`, table `game_scores`) and Bible Bakbakan surveys (`/v1/laro/feud/*`, tables `feud_surveys` and `feud_answers`, erased after 90 days). See the dunong-laro README.
+
 ## Dunong sites strip
 
 The "Bahagi ng Dunong" block just before `</body>` (between `<!-- dunong-family -->` comments) links Balitang Panalo, Dunong Basa and Dunong Agapay. The same block is on all three sites; change it in all three repos together.

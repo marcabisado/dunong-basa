@@ -50,4 +50,5 @@ jobs:
           echo "admin list: $code"; test "$code" = 200
           curl -sS -o /dev/null -D - -X OPTIONS -H 'Origin: https://basa.dunong.org' https://api.dunong.org/v1/join | grep -qi 'access-control-allow-origin: https://basa.dunong.org'
           curl -fsS "https://api.dunong.org/v1/laro/scores?game=shepherd-squad" | grep -q '"ok":true'
+          curl -sS "https://api.dunong.org/v1/laro/feud/survey?code=ZZZZZ" | grep -q '"ok":false'
           echo "All checks passed"

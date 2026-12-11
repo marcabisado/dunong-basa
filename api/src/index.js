@@ -272,6 +272,9 @@ async function cleanup(env) {
     env.DB.prepare('DELETE FROM groups_ WHERE removed=1 AND updated_at < ?').bind(yearAgo),
     env.DB.prepare('DELETE FROM sessions_ WHERE expires_at < ?').bind(now()),
     env.DB.prepare("DELETE FROM attempts WHERE until < ? AND key <> 'cleanup-day'").bind(now()),
+
+    env.DB.prepare('DELETE FROM feud_answers WHERE code IN (SELECT code FROM feud_surveys WHERE created_at < ?)').bind(Date.now() - FEUD_DAYS * 864e5),
+    env.DB.prepare('DELETE FROM feud_surveys WHERE created_at < ?').bind(Date.now() - FEUD_DAYS * 864e5),
   ]);
   return left.results.length;
 }
@@ -360,6 +363,103 @@ async function laroDelete(req, env) {
   return json(req, { ok: true });
 }
 
+
+/* ---------- Dunong Laro "Bible Bakbakan" surveys (Family Feud-style game) ----------
+   A host makes a survey (gets a code and a secret host key); people answer on their phones with the code;
+   only the host key can read the answers. Surveys and answers are erased 90 days after they are made. */
+const FEUD_DAYS = 90;
+const cleanText = (v, max) => str(v, max * 2).replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+
+async function feudCode(env) {
+  for (;;) {
+    const c = rand(5);
+    if (!(await env.DB.prepare('SELECT 1 FROM feud_surveys WHERE code=?').bind(c).first())) return c;
+  }
+}
+async function feudSurvey(env, code) {
+  const r = await env.DB.prepare('SELECT code,key_hash,title,questions,open,created_at FROM feud_surveys WHERE code=?').bind(normCode(code)).first();
+  if (!r || r.created_at < Date.now() - FEUD_DAYS * 864e5) return null;
+  return r;
+}
+async function feudHost(req, env, code) {
+  const s = await feudSurvey(env, code), k = bearer(req);
+  if (!s || !k || !sameText(await sha('feud:' + k), s.key_hash)) return null;
+  return s;
+}
+
+async function feudNew(req, env) {
+  const b = await body(req);
+  const title = cleanText(b.title, 80);
+  const qs = (Array.isArray(b.questions) ? b.questions : []).map(q => cleanText(q, 160)).filter(Boolean).slice(0, 20);
+  if (!qs.length) return fail(req, 'Please add at least one question.');
+  const k = 'feud-new:' + ipOf(req);
+  if (await limited(env, k, 30, 60)) return fail(req, 'Too many surveys made. Please wait an hour.', 429);
+  await failed(env, k, 60);
+  const code = await feudCode(env), key = token();
+  await env.DB.prepare('INSERT INTO feud_surveys(code,key_hash,title,questions,open,created_at,ip_hash) VALUES(?,?,?,?,1,?,?)')
+    .bind(code, await sha('feud:' + key), title, JSON.stringify(qs), Date.now(), (await sha('feud:' + ipOf(req))).slice(0, 16)).run();
+  return json(req, { ok: true, code, key });
+}
+
+async function feudGet(req, env, url) {
+  const s = await feudSurvey(env, url.searchParams.get('code'));
+  if (!s) return fail(req, 'Survey not found. Check the code.', 404);
+  return json(req, { ok: true, code: s.code, title: s.title, questions: JSON.parse(s.questions), open: !!s.open });
+}
+
+async function feudAnswer(req, env) {
+  const b = await body(req);
+  const s = await feudSurvey(env, b.code);
+  if (!s) return fail(req, 'Survey not found. Check the code.', 404);
+  if (!s.open) return fail(req, 'This survey is closed.', 403);
+  const rid = str(b.rid, 40).replace(/[^A-Za-z0-9_-]/g, '');
+  if (rid.length < 8) return fail(req, 'Please reload the page and try again.');
+  const n = JSON.parse(s.questions).length;
+  const ans = (Array.isArray(b.answers) ? b.answers : []).slice(0, n).map(a => cleanText(a, 60));
+  if (!ans.some(Boolean)) return fail(req, 'Please answer at least one question.');
+  const k = 'feud-ans:' + ipOf(req); // many people share one church Wi-Fi, so this is generous
+  if (await limited(env, k, 600, 60)) return fail(req, 'Too many answers from this network. Please wait a while.', 429);
+  await failed(env, k, 60);
+  const people = await env.DB.prepare('SELECT COUNT(DISTINCT rid) AS n FROM feud_answers WHERE code=?').bind(s.code).first();
+  const again = await env.DB.prepare('SELECT 1 FROM feud_answers WHERE code=? AND rid=? LIMIT 1').bind(s.code, rid).first();
+  if (!again && people && people.n >= 3000) return fail(req, 'This survey is full.', 403);
+  const t = Date.now();
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM feud_answers WHERE code=? AND rid=?').bind(s.code, rid),
+    ...ans.map((a, q) => a ? env.DB.prepare('INSERT INTO feud_answers(code,rid,q,answer,ts) VALUES(?,?,?,?,?)').bind(s.code, rid, q, a, t) : null).filter(Boolean),
+  ]);
+  return json(req, { ok: true, again: !!again });
+}
+
+async function feudResults(req, env, url) {
+  const s = await feudHost(req, env, url.searchParams.get('code'));
+  if (!s) return fail(req, 'Host key not accepted.', 401);
+  const qs = JSON.parse(s.questions);
+  const g = await env.DB.prepare(`SELECT q, MIN(answer) AS text, COUNT(*) AS n FROM feud_answers WHERE code=?
+      GROUP BY q, lower(answer) ORDER BY q, n DESC`).bind(s.code).all();
+  const per = await env.DB.prepare('SELECT q, COUNT(DISTINCT rid) AS n FROM feud_answers WHERE code=? GROUP BY q').bind(s.code).all();
+  const total = await env.DB.prepare('SELECT COUNT(DISTINCT rid) AS n FROM feud_answers WHERE code=?').bind(s.code).first();
+  const out = qs.map(text => ({ text, people: 0, answers: [] }));
+  for (const r of per.results) if (out[r.q]) out[r.q].people = r.n;
+  for (const r of g.results) if (out[r.q] && out[r.q].answers.length < 400) out[r.q].answers.push({ text: r.text, n: r.n });
+  return json(req, { ok: true, code: s.code, title: s.title, open: !!s.open, people: total ? total.n : 0, created: s.created_at, questions: out });
+}
+
+async function feudSet(req, env) {
+  const b = await body(req);
+  const s = await feudHost(req, env, b.code);
+  if (!s) return fail(req, 'Host key not accepted.', 401);
+  if (b.action === 'delete') {
+    await env.DB.batch([
+      env.DB.prepare('DELETE FROM feud_answers WHERE code=?').bind(s.code),
+      env.DB.prepare('DELETE FROM feud_surveys WHERE code=?').bind(s.code),
+    ]);
+    return json(req, { ok: true, deleted: true });
+  }
+  await env.DB.prepare('UPDATE feud_surveys SET open=? WHERE code=?').bind(b.open ? 1 : 0, s.code).run();
+  return json(req, { ok: true, open: !!b.open });
+}
+
 /* Runs the clean-up at most once a day, after the first request of the day (no timer setup needed). */
 async function dailyCleanup(env) {
   const day = now().slice(0, 10);
@@ -387,6 +487,9 @@ export default {
         if (p === '/v1/admin/act') return await adminAct(req, env);
         if (p === '/v1/laro/scores') return await laroAdd(req, env);
         if (p === '/v1/laro/delete') return await laroDelete(req, env);
+        if (p === '/v1/laro/feud/new') return await feudNew(req, env);
+        if (p === '/v1/laro/feud/answer') return await feudAnswer(req, env);
+        if (p === '/v1/laro/feud/set') return await feudSet(req, env);
       }
       if (req.method === 'GET') {
         if (p === '/v1/me') return await me(req, env);
@@ -394,6 +497,8 @@ export default {
         if (p === '/v1/coord/export.csv') return await coordExport(req, env, url);
         if (p === '/v1/admin/orgs') return await adminList(req, env);
         if (p === '/v1/laro/scores') return await laroList(req, env, url);
+        if (p === '/v1/laro/feud/survey') return await feudGet(req, env, url);
+        if (p === '/v1/laro/feud/results') return await feudResults(req, env, url);
       }
       return fail(req, 'Not found', 404);
     } catch (e) {
