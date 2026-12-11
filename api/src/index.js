@@ -467,6 +467,7 @@ async function feudSet(req, env) {
    A church makes an account with only a name and a PIN (no email); it gets a church code.
    Code + PIN open its saved sets on any device. A set can be shared in the public library. */
 const LANGS = ['en', 'tl', 'mix'];
+const OFFICIAL = 'dunong-official'; // ready-made sets from Dunong (migration 0009); nobody can sign in to this account
 const normPin = v => String(v == null ? '' : v).replace(/\D/g, '');
 async function churchCode(env) {
   for (;;) {
@@ -599,9 +600,9 @@ async function libraryList(req, env, url) {
   const where = ['s.public=1', 's.hidden=0'], args = [];
   if (LANGS.includes(lang)) { where.push('s.lang=?'); args.push(lang); }
   if (q) { where.push('(lower(s.name) LIKE ? OR lower(s.data) LIKE ? OR lower(c.name) LIKE ?)'); const l = '%' + q.replace(/[%_]/g, '') + '%'; args.push(l, l, l); }
-  const r = await env.DB.prepare(`SELECT s.id, s.name, s.rounds, s.lang, s.uses, s.updated_at, s.data, c.name AS church FROM feud_sets s JOIN feud_churches c ON c.id=s.church_id
+  const r = await env.DB.prepare(`SELECT s.id, s.name, s.rounds, s.lang, s.uses, s.updated_at, s.data, s.church_id, c.name AS church FROM feud_sets s JOIN feud_churches c ON c.id=s.church_id
     WHERE ${where.join(' AND ')} ORDER BY ${sort} LIMIT 30 OFFSET ${off}`).bind(...args).all();
-  return json(req, { ok: true, sets: r.results.map(x => ({ id: x.id, name: x.name, church: x.church, count: x.rounds, lang: x.lang, uses: x.uses, updated: x.updated_at, rounds: JSON.parse(x.data) })) });
+  return json(req, { ok: true, sets: r.results.map(x => ({ id: x.id, name: x.name, church: x.church, count: x.rounds, lang: x.lang, uses: x.uses, official: x.church_id === OFFICIAL, updated: x.updated_at, rounds: JSON.parse(x.data) })) });
 }
 
 async function libraryAct(req, env) {
@@ -618,7 +619,7 @@ async function libraryAct(req, env) {
     const k = 'feud-rep:' + id + ':' + who;
     if (!(await limited(env, k, 1, 60 * 24 * 365))) {
       await failed(env, k, 60 * 24 * 365);
-      await env.DB.prepare('UPDATE feud_sets SET reports=reports+1, hidden=CASE WHEN reports+1>=3 THEN 1 ELSE hidden END WHERE id=?').bind(id).run();
+      await env.DB.prepare('UPDATE feud_sets SET reports=reports+1, hidden=CASE WHEN reports+1>=3 AND church_id!=? THEN 1 ELSE hidden END WHERE id=?').bind(OFFICIAL, id).run();
     }
     return json(req, { ok: true });
   }
