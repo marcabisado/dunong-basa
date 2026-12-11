@@ -276,6 +276,7 @@ async function cleanup(env) {
     env.DB.prepare('DELETE FROM feud_answers WHERE code IN (SELECT code FROM feud_surveys WHERE created_at < ?)').bind(Date.now() - FEUD_DAYS * 864e5),
     env.DB.prepare('DELETE FROM feud_surveys WHERE created_at < ?').bind(Date.now() - FEUD_DAYS * 864e5),
     env.DB.prepare('DELETE FROM feud_sessions WHERE expires_at < ?').bind(Date.now()),
+    env.DB.prepare('DELETE FROM feud_pin_requests WHERE created_at < ?').bind(Date.now() - 365 * 864e5),
   ]);
   return left.results.length;
 }
@@ -624,6 +625,46 @@ async function libraryAct(req, env) {
   return fail(req, 'Unknown action');
 }
 
+
+/* "Forgot my PIN": a church asks the Dunong admin to reset its PIN. Saved here and emailed to the admin. */
+const ADMIN_EMAIL = 'balitangpanalo@gmail.com';
+async function pinRequest(req, env) {
+  const b = await body(req);
+  const code = normCode(b.code).slice(0, 8), churchName = cleanText(b.church, 80), who = cleanText(b.name, 60),
+    contact = cleanText(b.contact, 100), message = cleanText(b.message, 500);
+  if (!churchName && !code) return fail(req, 'Please type your church code or church name.');
+  if (!who || !contact) return fail(req, 'Please type your name and how we can reach you.');
+  const k = 'feud-pinreq:' + ipOf(req);
+  if (await limited(env, k, 5, 60)) return fail(req, 'Too many requests. Please wait an hour.', 429);
+  await failed(env, k, 60);
+  const c = code ? await env.DB.prepare('SELECT name FROM feud_churches WHERE code=?').bind(code).first() : null;
+  const id = crypto.randomUUID(), t = Date.now();
+  await env.DB.prepare(`INSERT INTO feud_pin_requests(id,code,found_name,church_name,contact_name,contact,message,created_at,ip_hash) VALUES(?,?,?,?,?,?,?,?,?)`)
+    .bind(id, code, c ? c.name : null, churchName, who, contact, message, t, (await sha('feud:' + ipOf(req))).slice(0, 16)).run();
+  let emailed = false;
+  if (env.MAIL) {
+    const when = new Date(t).toLocaleString('en-PH', { timeZone: 'Asia/Manila' });
+    const text = [
+      'A church asked for a Bible Bakbakan PIN reset.', '',
+      'Church code: ' + (code || '(not given)') + (code ? (c ? '  ✓ found: ' + c.name : '  ✗ no church with this code') : ''),
+      'Church name they typed: ' + (churchName || '(not given)'),
+      'Name: ' + who,
+      'Contact: ' + contact,
+      'Message: ' + (message || '(none)'),
+      'Sent: ' + when + ' (Manila time)', '',
+      'To reset the PIN: open https://laro.dunong.org/bakbakan/play/#admin , type the admin key if asked,',
+      'then in "Admin: church account" type the code, a new PIN, and press Reset PIN.',
+      'Then send the new PIN to the contact above. Check first that the person really belongs to that church.',
+    ].join('\n');
+    const mail = { to: ADMIN_EMAIL, from: { email: 'noreply@dunong.org', name: 'Dunong Laro' },
+      subject: 'PIN reset request: ' + (c ? c.name : churchName || code) + (code ? ' (' + code + ')' : ''), text };
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) mail.replyTo = contact;
+    try { await env.MAIL.send(mail); emailed = true; } catch (e) { emailed = false; }
+    if (emailed) await env.DB.prepare('UPDATE feud_pin_requests SET emailed=1 WHERE id=?').bind(id).run();
+  }
+  return json(req, { ok: true });
+}
+
 async function feudAdmin(req, env, url) {
   if (!(await isAdmin(req, env))) return fail(req, 'Admin key not accepted.', 401);
   if (req.method === 'GET') {
@@ -638,6 +679,14 @@ async function feudAdmin(req, env, url) {
   }
   if (b.action === 'unpublish') {
     await env.DB.prepare('UPDATE feud_sets SET public=0 WHERE id=?').bind(str(b.id, 40)).run();
+    return json(req, { ok: true });
+  }
+  if (b.action === 'pin-requests') {
+    const r = await env.DB.prepare('SELECT id,code,found_name,church_name,contact_name,contact,message,created_at,done,emailed FROM feud_pin_requests ORDER BY done, created_at DESC LIMIT 100').all();
+    return json(req, { ok: true, requests: r.results });
+  }
+  if (b.action === 'pin-request-done') {
+    await env.DB.prepare('UPDATE feud_pin_requests SET done=1 WHERE id=?').bind(str(b.id, 40)).run();
     return json(req, { ok: true });
   }
   if (b.action === 'church') { // look up a church by code
@@ -699,6 +748,7 @@ export default {
         if (p === '/v1/laro/feud/church/login') return await churchLogin(req, env);
         if (p === '/v1/laro/feud/church') return await churchAct(req, env);
         if (p === '/v1/laro/feud/library') return await libraryAct(req, env);
+        if (p === '/v1/laro/feud/pin-request') return await pinRequest(req, env);
         if (p === '/v1/laro/feud/admin') return await feudAdmin(req, env, url);
       }
       if (req.method === 'GET') {

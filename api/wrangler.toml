@@ -9,3 +9,9 @@ binding = "DB"
 database_name = "dunong"
 database_id = "__D1_ID__"   # filled in by the deploy workflow
 migrations_dir = "migrations"
+
+# Bible Bakbakan PIN-reset requests are emailed to the Dunong admin (sender domain dunong.org must be set up
+# for Cloudflare Email Sending, and the address must be a verified destination).
+[[send_email]]
+name = "MAIL"
+destination_address = "balitangpanalo@gmail.com"
