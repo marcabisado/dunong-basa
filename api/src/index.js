@@ -483,7 +483,7 @@ async function churchSession(env, id) {
 async function asChurch(req, env) {
   const t = bearer(req);
   if (!t) return null;
-  return await env.DB.prepare(`SELECT c.id, c.code, c.name FROM feud_sessions s JOIN feud_churches c ON c.id=s.church_id
+  return await env.DB.prepare(`SELECT c.id, c.code, c.name, c.kind FROM feud_sessions s JOIN feud_churches c ON c.id=s.church_id
     WHERE s.token_hash=? AND s.expires_at>?`).bind(await sha(t), Date.now()).first();
 }
 function cleanRounds(v) {
@@ -521,16 +521,16 @@ function cleanQuiz(d) {
 }
 async function churchNew(req, env) {
   const b = await body(req);
-  const name = cleanText(b.name, 80), pin = normPin(b.pin);
-  if (name.length < 3) return fail(req, 'Please type the name of your church or group.');
+  const name = cleanText(b.name, 80), pin = normPin(b.pin), kind = b.kind === 'person' ? 'person' : 'church';
+  if (name.length < (kind === 'person' ? 2 : 3)) return fail(req, kind === 'person' ? 'Please type your name.' : 'Please type the name of your church or group.');
   if (pin.length < 4 || pin.length > 8) return fail(req, 'The PIN must be 4 to 8 numbers.');
   const k = 'feud-church:' + ipOf(req);
   if (await limited(env, k, 10, 60)) return fail(req, 'Too many accounts made. Please wait an hour.', 429);
   await failed(env, k, 60);
   const id = crypto.randomUUID(), code = await churchCode(env);
-  await env.DB.prepare('INSERT INTO feud_churches(id,code,name,pin_hash,created_at,ip_hash) VALUES(?,?,?,?,?,?)')
-    .bind(id, code, name, await sha(id + ':' + pin), Date.now(), (await sha('feud:' + ipOf(req))).slice(0, 16)).run();
-  return json(req, { ok: true, code, name, token: await churchSession(env, id) });
+  await env.DB.prepare('INSERT INTO feud_churches(id,code,name,pin_hash,created_at,ip_hash,kind) VALUES(?,?,?,?,?,?,?)')
+    .bind(id, code, name, await sha(id + ':' + pin), Date.now(), (await sha('feud:' + ipOf(req))).slice(0, 16), kind).run();
+  return json(req, { ok: true, code, name, kind, token: await churchSession(env, id) });
 }
 
 async function churchLogin(req, env) {
@@ -538,19 +538,21 @@ async function churchLogin(req, env) {
   if (!code || !pin) return fail(req, 'Please type the church code and PIN.');
   const k = 'feud-login:' + code, kip = 'feud-loginip:' + ipOf(req);
   if (await limited(env, k, 8, 30) || await limited(env, kip, 30, 60)) return fail(req, 'Too many tries. Please wait 30 minutes.', 429);
-  const c = await env.DB.prepare('SELECT id, code, name, pin_hash FROM feud_churches WHERE code=?').bind(code).first();
+  const c = await env.DB.prepare('SELECT id, code, name, kind, pin_hash FROM feud_churches WHERE code=?').bind(code).first();
   if (!c || !sameText(c.pin_hash, await sha(c.id + ':' + pin))) {
     await failed(env, k, 30); await failed(env, kip, 60);
-    return fail(req, 'The church code or PIN is not right.', 401);
+    return fail(req, 'The account code or PIN is not right.', 401);
   }
-  return json(req, { ok: true, code: c.code, name: c.name, token: await churchSession(env, c.id) });
+  return json(req, { ok: true, code: c.code, name: c.name, kind: c.kind, token: await churchSession(env, c.id) });
 }
 
 async function churchMe(req, env) {
   const c = await asChurch(req, env);
   if (!c) return fail(req, 'Please sign in again.', 401);
   const r = await env.DB.prepare(`SELECT id,name,data,rounds,lang,public,hidden,uses,updated_at,game FROM feud_sets WHERE church_id=? ORDER BY updated_at DESC LIMIT 200`).bind(c.id).all();
-  return json(req, { ok: true, code: c.code, name: c.name, sets: r.results.map(x => {
+  const url = new URL(req.url), pg = GAMES_SETS.includes(url.searchParams.get('played')) ? url.searchParams.get('played') : null;
+  const played = pg ? (await env.DB.prepare('SELECT k, at FROM feud_played WHERE church_id=? AND game=? ORDER BY at DESC LIMIT 3000').bind(c.id, pg).all()).results : undefined;
+  return json(req, { ok: true, code: c.code, name: c.name, kind: c.kind || 'church', played, sets: r.results.map(x => {
     const o = { id: x.id, name: x.name, game: x.game, count: x.rounds, lang: x.lang, public: !!x.public, hidden: !!x.hidden, uses: x.uses, updated: x.updated_at };
     if (x.game === 'quizbee') o.data = JSON.parse(x.data); else o.rounds = JSON.parse(x.data);
     return o;
@@ -561,6 +563,18 @@ async function churchAct(req, env) {
   const c = await asChurch(req, env);
   if (!c) return fail(req, 'Please sign in again.', 401);
   const b = await body(req);
+  if (b.action === 'played-add' || b.action === 'played-reset') { // questions this account already played (per game)
+    const game = GAMES_SETS.includes(b.game) ? b.game : 'bakbakan';
+    if (b.action === 'played-reset') {
+      await env.DB.prepare('DELETE FROM feud_played WHERE church_id=? AND game=?').bind(c.id, game).run();
+      return json(req, { ok: true });
+    }
+    const t = Date.now(), keys = [...new Set((Array.isArray(b.keys) ? b.keys : []).slice(0, 60).map(k => str(k, 120)).filter(Boolean))];
+    if (keys.length) await env.DB.batch(keys.map(k => env.DB.prepare('INSERT INTO feud_played(church_id,game,k,at) VALUES(?,?,?,?) ON CONFLICT(church_id,game,k) DO UPDATE SET at=excluded.at').bind(c.id, game, k, t)));
+    const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM feud_played WHERE church_id=? AND game=?').bind(c.id, game).first();
+    if (n && n.n > 3000) await env.DB.prepare('DELETE FROM feud_played WHERE church_id=? AND game=? AND k IN (SELECT k FROM feud_played WHERE church_id=? AND game=? ORDER BY at LIMIT ?)').bind(c.id, game, c.id, game, n.n - 3000).run();
+    return json(req, { ok: true });
+  }
   if (b.action === 'save') {
     const game = GAMES_SETS.includes(b.game) ? b.game : 'bakbakan';
     const name = cleanText(b.name, 80), rounds = game === 'quizbee' ? null : cleanRounds(b.rounds), quiz = game === 'quizbee' ? cleanQuiz(b.data) : null;
@@ -616,6 +630,7 @@ async function deleteChurch(env, id) {
   await env.DB.batch([
     env.DB.prepare('DELETE FROM feud_sets WHERE church_id=?').bind(id),
     env.DB.prepare('DELETE FROM feud_sessions WHERE church_id=?').bind(id),
+    env.DB.prepare('DELETE FROM feud_played WHERE church_id=?').bind(id),
     env.DB.prepare('DELETE FROM feud_churches WHERE id=?').bind(id),
   ]);
 }
@@ -723,10 +738,10 @@ async function feudAdmin(req, env, url) {
     return json(req, { ok: true });
   }
   if (b.action === 'church') { // look up a church by code
-    const c = await env.DB.prepare('SELECT id, code, name, created_at FROM feud_churches WHERE code=?').bind(normCode(b.code)).first();
+    const c = await env.DB.prepare('SELECT id, code, name, kind, created_at FROM feud_churches WHERE code=?').bind(normCode(b.code)).first();
     if (!c) return fail(req, 'Church not found.', 404);
     const n = await env.DB.prepare('SELECT COUNT(*) AS n, SUM(public) AS pub FROM feud_sets WHERE church_id=?').bind(c.id).first();
-    return json(req, { ok: true, code: c.code, name: c.name, created: c.created_at, sets: n.n, shared: n.pub || 0 });
+    return json(req, { ok: true, code: c.code, name: c.name, kind: c.kind, created: c.created_at, sets: n.n, shared: n.pub || 0 });
   }
   if (b.action === 'delete-church') {
     const c = await env.DB.prepare('SELECT id FROM feud_churches WHERE code=?').bind(normCode(b.code)).first();
