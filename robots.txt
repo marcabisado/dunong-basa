@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /admin/
+Disallow: /coord/
 
 Sitemap: https://basa.dunong.org/sitemap.xml
