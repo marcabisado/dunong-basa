@@ -500,7 +500,19 @@ function cleanRounds(v) {
   return out;
 }
 
-const GAMES_SETS = ['bakbakan', 'quizbee'];
+const GAMES_SETS = ['bakbakan', 'quizbee', 'akyatan'];
+const TIERS = ['easy', 'average', 'difficult'];
+/* Bible Akyatan (ladder quiz): multiple-choice questions with 4 choices, each in a tier */
+function cleanLadder(d) {
+  if (!d || typeof d !== 'object') return null;
+  const qs = (Array.isArray(d.qs) ? d.qs : []).slice(0, 150).map(x => {
+    const o = { tier: TIERS.includes(x && x.tier) ? x.tier : 'easy', q: cleanText(x && x.q, 300), qt: cleanText(x && x.qt, 300), ref: cleanText(x && x.ref, 40),
+      choices: (Array.isArray(x && x.choices) ? x.choices : []).slice(0, 4).map(c => cleanText(c, 120)), ai: Math.max(0, Math.min(3, int(x && x.ai) || 0)) };
+    if (Array.isArray(x && x.ct)) o.ct = x.ct.slice(0, 4).map(c => cleanText(c, 120));
+    return o;
+  }).filter(x => x.q && x.choices.filter(Boolean).length >= 2 && x.choices[x.ai]);
+  return { qs };
+}
 const ROUNDS_QB = ['easy', 'average', 'difficult', 'clincher'];
 function cleanQuiz(d) {
   if (!d || typeof d !== 'object') return null;
@@ -554,7 +566,7 @@ async function churchMe(req, env) {
   const played = pg ? (await env.DB.prepare('SELECT k, at FROM feud_played WHERE church_id=? AND game=? ORDER BY at DESC LIMIT 3000').bind(c.id, pg).all()).results : undefined;
   return json(req, { ok: true, code: c.code, name: c.name, kind: c.kind || 'church', played, sets: r.results.map(x => {
     const o = { id: x.id, name: x.name, game: x.game, count: x.rounds, lang: x.lang, public: !!x.public, hidden: !!x.hidden, uses: x.uses, updated: x.updated_at };
-    if (x.game === 'quizbee') o.data = JSON.parse(x.data); else o.rounds = JSON.parse(x.data);
+    if (x.game === 'quizbee' || x.game === 'akyatan') o.data = JSON.parse(x.data); else o.rounds = JSON.parse(x.data);
     return o;
   }) });
 }
@@ -577,13 +589,13 @@ async function churchAct(req, env) {
   }
   if (b.action === 'save') {
     const game = GAMES_SETS.includes(b.game) ? b.game : 'bakbakan';
-    const name = cleanText(b.name, 80), rounds = game === 'quizbee' ? null : cleanRounds(b.rounds), quiz = game === 'quizbee' ? cleanQuiz(b.data) : null;
-    const items = quiz ? quiz.qs.length + (quiz.drill.on ? quiz.drill.items.length : 0) : rounds ? rounds.length : 0;
+    const name = cleanText(b.name, 80), rounds = game === 'bakbakan' ? cleanRounds(b.rounds) : null, quiz = game === 'quizbee' ? cleanQuiz(b.data) : game === 'akyatan' ? cleanLadder(b.data) : null;
+    const items = quiz ? quiz.qs.length + (quiz.drill && quiz.drill.on ? quiz.drill.items.length : 0) : rounds ? rounds.length : 0;
     if (!name) return fail(req, 'Please give the set a name.');
     if (!items) return fail(req, 'The set has no questions.');
     const pub = b.public ? 1 : 0, lang = LANGS.includes(b.lang) ? b.lang : 'mix', t = Date.now();
     if (pub && rounds && rounds.some(r => !r.answers.length)) return fail(req, 'To share a set, every question needs answers.');
-    if (pub && quiz && quiz.qs.some(q => q.type === 'id' ? !q.a : q.type === 'mc' && !q.choices[q.ai])) return fail(req, 'To share a set, every question needs an answer.');
+    if (pub && quiz && game === 'quizbee' && quiz.qs.some(q => q.type === 'id' ? !q.a : q.type === 'mc' && !q.choices[q.ai])) return fail(req, 'To share a set, every question needs an answer.');
     const data = JSON.stringify(quiz || rounds), count = quiz ? quiz.qs.length : rounds.length;
     if (b.id) {
       const r = await env.DB.prepare('UPDATE feud_sets SET name=?, data=?, rounds=?, lang=?, public=?, updated_at=? WHERE id=? AND church_id=? AND game=?')
@@ -647,7 +659,7 @@ async function libraryList(req, env, url) {
     WHERE ${where.join(' AND ')} ORDER BY ${sort} LIMIT 30 OFFSET ${off}`).bind(...args).all();
   return json(req, { ok: true, sets: r.results.map(x => {
     const o = { id: x.id, name: x.name, church: x.church, game: x.game, count: x.rounds, lang: x.lang, uses: x.uses, official: x.church_id === OFFICIAL, updated: x.updated_at };
-    if (x.game === 'quizbee') o.data = JSON.parse(x.data); else o.rounds = JSON.parse(x.data);
+    if (x.game === 'quizbee' || x.game === 'akyatan') o.data = JSON.parse(x.data); else o.rounds = JSON.parse(x.data);
     return o;
   }) });
 }
