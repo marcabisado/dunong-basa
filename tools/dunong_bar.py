@@ -65,6 +65,35 @@ def strip_icons(html):
     return html
 
 
+# A "May mali o suggestion?" line at the end of the strip, linking to dunong.org/feedback/ with this page's address.
+FB_CSS_AT = ".dfam em{font-style:normal;font-size:12px;opacity:.7}"
+FB_CSS = ".dfam-fb{margin:12px 0 0;font-size:13.5px;opacity:.85}.dfam-fb a{color:inherit;font-weight:700}"
+
+
+def feedback_line(html):
+    from urllib.parse import quote
+    html = re.sub(r'<p class="dfam-fb"[^>]*>.*?</p>', '', html)
+    cm = re.search(r'<link rel="canonical" href="([^"]+)"', html)
+    lm = re.search(r'<html[^>]*\blang="([^"]+)"', html)
+    en = bool(lm and lm.group(1).lower().startswith("en"))
+    base = "https://dunong.org/en/feedback/" if en else "https://dunong.org/feedback/"
+    href = base + ("?page=" + quote(cm.group(1), safe="") if cm else "")
+    text = ("Found a mistake or have a suggestion? <a href=\"%s\">Tell us ›</a>" if en else
+            "May mali o suggestion? <a href=\"%s\">Sabihin sa amin ›</a>") % href
+    i = html.find("<!-- /dunong-family -->")
+    j = html.rfind("</ul></div></nav>", 0, i)
+    if j < 0:
+        return html
+    tl_attr = ""
+    if en:  # Agapay swaps in Tagalog through data-tl when the visitor picks Tagalog
+        tl_href = "https://dunong.org/feedback/" + ("?page=" + quote(cm.group(1), safe="") if cm else "")
+        tl_attr = ' data-tl="May mali o suggestion? &lt;a href=&quot;%s&quot;&gt;Sabihin sa amin ›&lt;/a&gt;"' % tl_href
+    html = html[:j + 5] + f'<p class="dfam-fb"{tl_attr}>{text}</p>' + html[j + 5:]
+    if FB_CSS not in html:
+        html = html.replace(FB_CSS_AT, FB_CSS_AT + FB_CSS)
+    return html
+
+
 # Page titles across Dunong: "Brand: tagline" on a home page, "Page | Brand" everywhere else.
 def _title(t):
     if " | " in t:
@@ -186,7 +215,7 @@ def apply(html, strand):
     html = re.sub(re.escape(START) + r".*?" + re.escape(END) + r"\n?", "", html, flags=re.S)
     if FAMILY not in html or 'http-equiv="refresh"' in html:
         return html
-    html = one_h1(titles(fit(strip_icons(html))))
+    html = feedback_line(one_h1(titles(fit(strip_icons(html)))))
     m = re.search(r"<body\b[^>]*>", html, re.I)
     if not m:
         return html
