@@ -4,7 +4,8 @@ It shows the Dunong lamp and "Dunong", then the strand's name, so every page
 says it belongs to Dunong. It goes right after <body> on every page that has the
 "Bahagi ng Dunong" strip (<!-- dunong-family -->), so full-screen pages (games,
 TV screens, join pages) and redirects are left alone. It also swaps the strip's emoji for the strand icons and keeps page titles in one
-pattern. It is marked with
+pattern, keeps titles and descriptions short enough for Google results, and leaves
+one main heading (h1) per page on bilingual pages. It is marked with
 <!-- dunong-bar --> comments, so running it again replaces it without duplicates.
 
 The same file lives in every strand repo. Change it in one, copy it to the others.
@@ -13,6 +14,7 @@ Use:  python3 dunong_bar.py <site-root> <strand>
       strand = balita | basa | agapay | laro | bantay | asenso
 """
 import os, re, sys
+from html import unescape, escape
 
 STRANDS = {
     "balita": ("Balitang Panalo", "https://balita.dunong.org/", "#ffb733"),
@@ -84,6 +86,92 @@ def titles(html):
                   lambda m: m.group(1) + _title(m.group(2)) + m.group(3), html)
 
 
+# ---------- search: one main heading, titles and descriptions that fit ----------
+
+# ---------- one main heading per page ----------
+LANG_ATTR = re.compile(r'(?:\blang="(en|tl|fil)"|data-ab="(en|tl)"|class="[^"]*\bl-(en|tl)\b)')
+
+def _h1_lang(html, start, tag):
+    m = LANG_ATTR.search(tag)
+    if m:
+        v = next(x for x in m.groups() if x)
+        return 'tl' if v in ('tl', 'fil') else 'en'
+    # nearest data-ab="…" block opened shortly before this heading
+    back = html[max(0, start - 400):start]
+    ms = list(re.finditer(r'data-ab="(en|tl)"', back))
+    if ms:
+        return ms[-1].group(1)
+    return None
+
+H1_CSS_MARK = '/*h1x*/'
+
+def _dup_h1_css(css):
+    tok = re.compile(r'(?<![\w.#-])h1(?![\w-])')
+    def rule(m):
+        sels = m.group(1)
+        if not tok.search(sels) or '@' in sels:
+            return m.group(0)
+        parts = [s for s in sels.split(',')]
+        extra = [tok.sub('.h1', s) for s in parts if tok.search(s)]
+        return ','.join(parts + extra) + '{'
+    return re.sub(r'([^{}]+)\{', rule, css)
+
+def one_h1(html):
+    lm = re.search(r'<html[^>]*\blang="([^"]+)"', html)
+    page = 'tl' if lm and lm.group(1).lower().startswith(('fil', 'tl')) else 'en'
+    # only look outside scripts and styles
+    spans = [(m.start(), m.end()) for m in re.finditer(r'<(script|style)\b.*?</\1>', html, re.S)]
+    def inside(i): return any(a <= i < b for a, b in spans)
+    heads = [m for m in re.finditer(r'<h1\b([^>]*)>', html) if not inside(m.start())]
+    if len(heads) < 2:
+        return html
+    langs = [_h1_lang(html, m.start(), m.group(0)) for m in heads]
+    if page not in langs:
+        return html
+    keep = langs.index(page)
+    out = html; shift = 0
+    for i, m in enumerate(heads):
+        if i == keep or langs[i] is None or langs[i] == page:
+            continue
+        a, b = m.start() + shift, m.end() + shift
+        attrs = m.group(1)
+        if 'class="' in attrs:
+            attrs = attrs.replace('class="', 'class="h1 ', 1)
+        else:
+            attrs = ' class="h1"' + attrs
+        new_open = f'<p{attrs} role="heading" aria-level="1">'
+        close = out.find('</h1>', b)
+        out = out[:a] + new_open + out[b:close] + '</p>' + out[close + 5:]
+        shift += len(new_open) - (b - a) + len('</p>') - len('</h1>')
+    if out != html and H1_CSS_MARK not in out:
+        out = re.sub(r'<style>(.*?)</style>', lambda m: '<style>' + _dup_h1_css(m.group(1)) + '</style>', out, flags=re.S)
+        out = out.replace('</head>', f'<style>{H1_CSS_MARK}:where(p.h1){{display:block;margin-top:0;font-weight:700}}</style></head>', 1)
+    return out
+
+# ---------- titles and descriptions that fit in Google results ----------
+def short_title(t):
+    if len(t) > 65 and ' | ' in t:
+        t = t.rsplit(' | ', 1)[0]           # Google already shows the site name above the result
+    return t
+
+def short_desc(d):
+    raw = unescape(d)
+    if len(raw) <= 165:
+        return d
+    cut = raw[:160]
+    i = max(cut.rfind('. '), cut.rfind('! '), cut.rfind('? '))
+    if i >= 90:
+        raw = cut[:i + 1]
+    else:
+        raw = cut[:cut.rfind(' ')].rstrip(',;:–- ') + '…'
+    return escape(raw, quote=True)
+
+def fit(html):
+    html = re.sub(r'<title>([^<]*)</title>', lambda m: '<title>' + escape(short_title(unescape(m.group(1))), quote=False) + '</title>', html, count=1)
+    html = re.sub(r'(<meta name="description" content=")([^"]*)(")', lambda m: m.group(1) + short_desc(m.group(2)) + m.group(3), html, count=1)
+    return html
+
+
 def block(strand):
     name, url, color = STRANDS[strand]
     return (f'{START}<nav class="dbar" aria-label="Dunong"><style>{CSS}</style><div class="dbar-in">'
@@ -98,7 +186,7 @@ def apply(html, strand):
     html = re.sub(re.escape(START) + r".*?" + re.escape(END) + r"\n?", "", html, flags=re.S)
     if FAMILY not in html or 'http-equiv="refresh"' in html:
         return html
-    html = titles(strip_icons(html))
+    html = one_h1(titles(fit(strip_icons(html))))
     m = re.search(r"<body\b[^>]*>", html, re.I)
     if not m:
         return html
