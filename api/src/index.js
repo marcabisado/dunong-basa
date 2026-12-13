@@ -500,7 +500,7 @@ function cleanRounds(v) {
   return out;
 }
 
-const GAMES_SETS = ['bakbakan', 'quizbee', 'akyatan'];
+const GAMES_SETS = ['bakbakan', 'quizbee', 'akyatan', 'henyo'];
 const TIERS = ['easy', 'average', 'difficult'];
 /* Bible Akyatan (ladder quiz): multiple-choice questions with 4 choices, each in a tier */
 function cleanLadder(d) {
@@ -511,6 +511,14 @@ function cleanLadder(d) {
     if (Array.isArray(x && x.ct)) o.ct = x.ct.slice(0, 4).map(c => cleanText(c, 120));
     return o;
   }).filter(x => x.q && x.choices.filter(Boolean).length >= 2 && x.choices[x.ai]);
+  return { qs };
+}
+/* Bible Henyo (guess-the-word): words with a category and a tier */
+const HENYO_CATS = ['person', 'place', 'thing', 'animal', 'event'];
+function cleanHenyo(d) {
+  if (!d || typeof d !== 'object') return null;
+  const qs = (Array.isArray(d.qs) ? d.qs : []).slice(0, 300).map(x => ({ tier: TIERS.includes(x && x.tier) ? x.tier : 'easy', cat: HENYO_CATS.includes(x && x.cat) ? x.cat : 'thing',
+    w: cleanText(x && x.w, 60), wt: cleanText(x && x.wt, 60), ref: cleanText(x && x.ref, 40) })).filter(x => x.w);
   return { qs };
 }
 const ROUNDS_QB = ['easy', 'average', 'difficult', 'clincher'];
@@ -566,7 +574,7 @@ async function churchMe(req, env) {
   const played = pg ? (await env.DB.prepare('SELECT k, at FROM feud_played WHERE church_id=? AND game=? ORDER BY at DESC LIMIT 3000').bind(c.id, pg).all()).results : undefined;
   return json(req, { ok: true, code: c.code, name: c.name, kind: c.kind || 'church', played, sets: r.results.map(x => {
     const o = { id: x.id, name: x.name, game: x.game, count: x.rounds, lang: x.lang, public: !!x.public, hidden: !!x.hidden, uses: x.uses, updated: x.updated_at };
-    if (x.game === 'quizbee' || x.game === 'akyatan') o.data = JSON.parse(x.data); else o.rounds = JSON.parse(x.data);
+    if (x.game === 'quizbee' || x.game === 'akyatan' || x.game === 'henyo') o.data = JSON.parse(x.data); else o.rounds = JSON.parse(x.data);
     return o;
   }) });
 }
@@ -589,7 +597,7 @@ async function churchAct(req, env) {
   }
   if (b.action === 'save') {
     const game = GAMES_SETS.includes(b.game) ? b.game : 'bakbakan';
-    const name = cleanText(b.name, 80), rounds = game === 'bakbakan' ? cleanRounds(b.rounds) : null, quiz = game === 'quizbee' ? cleanQuiz(b.data) : game === 'akyatan' ? cleanLadder(b.data) : null;
+    const name = cleanText(b.name, 80), rounds = game === 'bakbakan' ? cleanRounds(b.rounds) : null, quiz = game === 'quizbee' ? cleanQuiz(b.data) : game === 'akyatan' ? cleanLadder(b.data) : game === 'henyo' ? cleanHenyo(b.data) : null;
     const items = quiz ? quiz.qs.length + (quiz.drill && quiz.drill.on ? quiz.drill.items.length : 0) : rounds ? rounds.length : 0;
     if (!name) return fail(req, 'Please give the set a name.');
     if (!items) return fail(req, 'The set has no questions.');
@@ -659,7 +667,7 @@ async function libraryList(req, env, url) {
     WHERE ${where.join(' AND ')} ORDER BY ${sort} LIMIT 30 OFFSET ${off}`).bind(...args).all();
   return json(req, { ok: true, sets: r.results.map(x => {
     const o = { id: x.id, name: x.name, church: x.church, game: x.game, count: x.rounds, lang: x.lang, uses: x.uses, official: x.church_id === OFFICIAL, updated: x.updated_at };
-    if (x.game === 'quizbee' || x.game === 'akyatan') o.data = JSON.parse(x.data); else o.rounds = JSON.parse(x.data);
+    if (x.game === 'quizbee' || x.game === 'akyatan' || x.game === 'henyo') o.data = JSON.parse(x.data); else o.rounds = JSON.parse(x.data);
     return o;
   }) });
 }
