@@ -19,3 +19,7 @@ The same Worker serves Dunong Laro (laro.dunong.org): shared leaderboards (`/v1/
 ## Dunong sites strip
 
 The "Bahagi ng Dunong" block just before `</body>` (between `<!-- dunong-family -->` comments) links Balitang Panalo, Dunong Basa and Dunong Agapay. The same block is on all three sites; change it in all three repos together.
+
+## Dunong bar
+
+`tools/dunong_bar.py` puts the Dunong lamp bar at the top of every page that has the Dunong strip. After adding or changing a page, run `python3 tools/dunong_bar.py . basa`.
