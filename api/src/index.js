@@ -500,7 +500,7 @@ function cleanRounds(v) {
   return out;
 }
 
-const GAMES_SETS = ['bakbakan', 'quizbee', 'akyatan', 'henyo'];
+const GAMES_SETS = ['bakbakan', 'quizbee', 'akyatan', 'henyo', 'sinoako'];
 const TIERS = ['easy', 'average', 'difficult'];
 /* Bible Akyatan (ladder quiz): multiple-choice questions with 4 choices, each in a tier */
 function cleanLadder(d) {
@@ -519,6 +519,17 @@ function cleanHenyo(d) {
   if (!d || typeof d !== 'object') return null;
   const qs = (Array.isArray(d.qs) ? d.qs : []).slice(0, 300).map(x => ({ tier: TIERS.includes(x && x.tier) ? x.tier : 'easy', cat: HENYO_CATS.includes(x && x.cat) ? x.cat : 'thing',
     w: cleanText(x && x.w, 60), wt: cleanText(x && x.wt, 60), ref: cleanText(x && x.ref, 40) })).filter(x => x.w);
+  return { qs };
+}
+/* Bible Sino Ako? (clue-by-clue guessing): an answer, 5 clues from hardest to easiest, 'who' (people) or 'what' (things, places, events) */
+function cleanSinoAko(d) {
+  if (!d || typeof d !== 'object') return null;
+  const five = (a) => { const o = (Array.isArray(a) ? a : []).slice(0, 5).map(c => cleanText(c, 160)); while (o.length < 5) o.push(''); return o; };
+  const qs = (Array.isArray(d.qs) ? d.qs : []).slice(0, 200).map(x => {
+    const o = { tier: TIERS.includes(x && x.tier) ? x.tier : 'easy', m: x && x.m === 'what' ? 'what' : 'who', a: cleanText(x && x.a, 60), at: cleanText(x && x.at, 60), c: five(x && x.c), ref: cleanText(x && x.ref, 40) };
+    const ct = five(x && x.ct); if (ct.some(Boolean)) o.ct = ct;
+    return o;
+  }).filter(x => x.a && x.c.every(Boolean));
   return { qs };
 }
 const ROUNDS_QB = ['easy', 'average', 'difficult', 'clincher'];
@@ -574,7 +585,7 @@ async function churchMe(req, env) {
   const played = pg ? (await env.DB.prepare('SELECT k, at FROM feud_played WHERE church_id=? AND game=? ORDER BY at DESC LIMIT 3000').bind(c.id, pg).all()).results : undefined;
   return json(req, { ok: true, code: c.code, name: c.name, kind: c.kind || 'church', played, sets: r.results.map(x => {
     const o = { id: x.id, name: x.name, game: x.game, count: x.rounds, lang: x.lang, public: !!x.public, hidden: !!x.hidden, uses: x.uses, updated: x.updated_at };
-    if (x.game === 'quizbee' || x.game === 'akyatan' || x.game === 'henyo') o.data = JSON.parse(x.data); else o.rounds = JSON.parse(x.data);
+    if (x.game === 'quizbee' || x.game === 'akyatan' || x.game === 'henyo' || x.game === 'sinoako') o.data = JSON.parse(x.data); else o.rounds = JSON.parse(x.data);
     return o;
   }) });
 }
@@ -597,7 +608,7 @@ async function churchAct(req, env) {
   }
   if (b.action === 'save') {
     const game = GAMES_SETS.includes(b.game) ? b.game : 'bakbakan';
-    const name = cleanText(b.name, 80), rounds = game === 'bakbakan' ? cleanRounds(b.rounds) : null, quiz = game === 'quizbee' ? cleanQuiz(b.data) : game === 'akyatan' ? cleanLadder(b.data) : game === 'henyo' ? cleanHenyo(b.data) : null;
+    const name = cleanText(b.name, 80), rounds = game === 'bakbakan' ? cleanRounds(b.rounds) : null, quiz = game === 'quizbee' ? cleanQuiz(b.data) : game === 'akyatan' ? cleanLadder(b.data) : game === 'henyo' ? cleanHenyo(b.data) : game === 'sinoako' ? cleanSinoAko(b.data) : null;
     const items = quiz ? quiz.qs.length + (quiz.drill && quiz.drill.on ? quiz.drill.items.length : 0) : rounds ? rounds.length : 0;
     if (!name) return fail(req, 'Please give the set a name.');
     if (!items) return fail(req, 'The set has no questions.');
@@ -667,7 +678,7 @@ async function libraryList(req, env, url) {
     WHERE ${where.join(' AND ')} ORDER BY ${sort} LIMIT 30 OFFSET ${off}`).bind(...args).all();
   return json(req, { ok: true, sets: r.results.map(x => {
     const o = { id: x.id, name: x.name, church: x.church, game: x.game, count: x.rounds, lang: x.lang, uses: x.uses, official: x.church_id === OFFICIAL, updated: x.updated_at };
-    if (x.game === 'quizbee' || x.game === 'akyatan' || x.game === 'henyo') o.data = JSON.parse(x.data); else o.rounds = JSON.parse(x.data);
+    if (x.game === 'quizbee' || x.game === 'akyatan' || x.game === 'henyo' || x.game === 'sinoako') o.data = JSON.parse(x.data); else o.rounds = JSON.parse(x.data);
     return o;
   }) });
 }
