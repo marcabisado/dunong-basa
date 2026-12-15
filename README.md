@@ -18,7 +18,7 @@ The same Worker serves Dunong Laro (laro.dunong.org): shared leaderboards (`/v1/
 
 ## Dunong sites strip
 
-The "Bahagi ng Dunong" block just before `</body>` (between `<!-- dunong-family -->` comments) links Balitang Panalo, Dunong Basa and Dunong Agapay. The same block is on all three sites; change it in all three repos together.
+The "Bahagi ng Dunong" block just before `</body>` (between `<!-- dunong-family -->` comments) links all six Dunong sites: Balitang Panalo, Dunong Basa, Dunong Agapay, Dunong Laro, Dunong Bantay and Dunong Asenso. The same block is on every Dunong site; change it in all six repos together.
 
 ## Dunong bar
 

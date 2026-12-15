@@ -50,7 +50,7 @@ ICONS = {
     "⭐ Dunong Agapay":   "https://dunong.org/assets/strands/agapay-128.png",
     "🎮 Dunong Laro":     "https://dunong.org/assets/strands/laro-128.png",
     "🛡️ Dunong Bantay":   "https://dunong.org/assets/strands/bantay-128.png",
-    "🌱 Dunong Asenso":   "https://asenso.dunong.org/strand-128.png",
+    "🌱 Dunong Asenso":   "https://dunong.org/assets/strands/asenso-128.png",
 }
 ICON_CSS_AT = ".dfam b{display:block;font-size:15px}"
 ICON_CSS = ".dfam b img{width:20px;height:20px;border-radius:5px;vertical-align:-4px;margin-right:7px}"
