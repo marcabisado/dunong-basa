@@ -8,6 +8,9 @@ pattern, keeps titles and descriptions short enough for Google results, and leav
 one main heading (h1) per page on bilingual pages. It is marked with
 <!-- dunong-bar --> comments, so running it again replaces it without duplicates.
 
+After placing the bar it runs dunong_follow.py (same folder), which adds the follow strip
+under the bar (not on Balitang Panalo).
+
 The same file lives in every strand repo. Change it in one, copy it to the others.
 
 Use:  python3 dunong_bar.py <site-root> <strand>
@@ -240,6 +243,14 @@ def apply_all(root, strand, skip=()):
                 with open(p, "w", encoding="utf-8") as f:
                     f.write(new)
                 n += 1
+    # The follow strip (Dunong's social channels) sits right under the bar; see dunong_follow.py.
+    if strand != "balita":
+        try:
+            import dunong_follow
+        except ImportError:
+            dunong_follow = None
+        if dunong_follow:
+            dunong_follow.apply_all(root, strand)
     return n
 
 
