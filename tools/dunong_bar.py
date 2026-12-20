@@ -5,7 +5,9 @@ says it belongs to Dunong. It goes right after <body> on every page that has the
 "Bahagi ng Dunong" strip (<!-- dunong-family -->), so full-screen pages (games,
 TV screens, join pages) and redirects are left alone. It also swaps the strip's emoji for the strand icons and keeps page titles in one
 pattern, keeps titles and descriptions short enough for Google results, and leaves
-one main heading (h1) per page on bilingual pages. It is marked with
+one main heading (h1) per page on bilingual pages. A page with <!-- dunong-keep-title --> keeps its
+title and description as written. A page without the strip keeps a bar it already has (it opted in)
+and only gets it refreshed. It is marked with
 <!-- dunong-bar --> comments, so running it again replaces it without duplicates.
 
 After placing the bar it runs dunong_follow.py (same folder), which adds the follow strip
@@ -45,6 +47,8 @@ CSS = (".dbar{display:block;width:100%;box-sizing:border-box;background:#14386c;
 
 START, END = "<!-- dunong-bar -->", "<!-- /dunong-bar -->"
 FAMILY = "<!-- dunong-family -->"
+# A page with this marker keeps its <title>, description and og/twitter titles exactly as written.
+KEEP_TITLE = "<!-- dunong-keep-title -->"
 
 # The strip at the bottom shows each strand's icon (the Dunong icon family) in place of its emoji.
 ICONS = {
@@ -215,14 +219,31 @@ def block(strand):
 
 def apply(html, strand):
     """Return html with the bar placed (or refreshed) right after <body>."""
-    html = re.sub(re.escape(START) + r".*?" + re.escape(END) + r"\n?", "", html, flags=re.S)
+    bar = re.compile(re.escape(START) + r".*?" + re.escape(END), re.S)
+    if FAMILY not in html and 'http-equiv="refresh"' not in html and bar.search(html):
+        # A page without the strip that already has the bar opted in (Agapay's Pagbati app):
+        # keep its bar where it is and only refresh it.
+        return _search(bar.sub(lambda m: block(strand), html, count=1), strand)
+    html = re.sub(bar.pattern + r"\n?", "", html, flags=re.S)
     if FAMILY not in html or 'http-equiv="refresh"' in html:
         return html
-    html = feedback_line(one_h1(titles(fit(strip_icons(html)))))
+    if KEEP_TITLE in html:  # titles and descriptions written on purpose (Agapay's Tunog pages)
+        html = feedback_line(one_h1(strip_icons(html)))
+    else:
+        html = feedback_line(one_h1(titles(fit(strip_icons(html)))))
     m = re.search(r"<body\b[^>]*>", html, re.I)
     if not m:
         return html
-    return html[:m.end()] + "\n" + block(strand) + "\n" + html[m.end():].lstrip("\n")
+    return _search(html[:m.end()] + "\n" + block(strand) + "\n" + html[m.end():].lstrip("\n"), strand)
+
+
+def _search(html, strand):
+    """The 🔍 Hanap button at the right end of the bar; see dunong_search.py (skips live apps)."""
+    try:
+        import dunong_search
+    except ImportError:
+        return html
+    return dunong_search.apply(html, strand)
 
 
 def apply_all(root, strand, skip=()):
@@ -251,6 +272,13 @@ def apply_all(root, strand, skip=()):
             dunong_follow = None
         if dunong_follow:
             dunong_follow.apply_all(root, strand)
+    # The search button in the bar: removed again on live apps (WSS, games, Akay…); see dunong_search.py.
+    try:
+        import dunong_search
+    except ImportError:
+        dunong_search = None
+    if dunong_search:
+        dunong_search.apply_all(root, strand)
     return n
 
 
