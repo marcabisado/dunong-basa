@@ -817,7 +817,7 @@ function xhome(){
   <div class="kids">${data.learners.map(x=>`<button class="card who" data-a="x-me" data-id="${x.id}"><span class="pic">${pic(x.pic,44)}</span><span><b>${esc(x.name)} ${badge(monthOf(lessonsOf(PX(x)).size),26)}</b><span class="muted">${x.level?XN[x.level]+(x.adult?'':' · '+XG[x.level]):'New: start with placement'}</span></span></button>`).join('')}</div>
   <div class="row" style="margin-top:16px"><button class="pri" data-a="x-new">+ Add a learner</button></div>
   <p class="muted" style="margin-top:22px">Learner records stay on this phone and are included in the backup file on the Reading groups page.</p>`}
-const NOTA_READY=false; // gawing true kapag naka-publish na ang /nota/ guide
+const NOTA_READY=true; // gawing true kapag naka-publish na ang /nota/ guide
 function appsStrip(){return `<div class="apps"><div class="app here"><b>Bihasa</b><p class="muted">Bumilis at gumaling sa pagbasa gamit ang mga kuwento mula sa Biblia</p><span class="go"><span class="pill done">Nandito ka</span></span></div>${NOTA_READY?`<a class="app" href="nota/"><b>Paano Magbasa ng Nota</b><p class="muted">Gabay sa piano at pag-awit mula sa hymn sheet</p><span class="go">Buksan ang gabay ›</span></a>`:`<div class="app"><b>Paano Magbasa ng Nota</b><p class="muted">Gabay sa piano at pag-awit mula sa hymn sheet</p><span class="go"><span class="pill open">Malapit na</span></span></div>`}</div>`}
 function modeTabs(on){return appsStrip()+`<div class="seg" role="tablist"><button class="${on==='g'?'on':''}" data-a="home">Reading groups</button><button class="${on==='x'?'on':''}" data-a="x-home">Self-learners</button><button class="${on==='o'?'on':''}" data-a="o-home">Simbahan o school</button></div>`}
 function xnew(){const p=V.np||PICK[0];
