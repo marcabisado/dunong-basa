@@ -31,10 +31,10 @@ STRANDS = {
 LAMP = "https://dunong.org/assets/logo-96.png"
 
 CSS = (".dbar{display:block;width:100%;box-sizing:border-box;background:#14386c;color:#fff;"
-       "font:600 15px/1 Outfit,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;padding:7px max(5vw,16px);"
+       "font:600 15px/1 Outfit,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;padding:0 max(5vw,16px);"
        "position:relative;z-index:5;flex:none}"
-       ".dbar-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:9px;min-height:28px}"
-       ".dbar a{color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:8px}"
+       ".dbar-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:9px;min-height:42px}"
+       ".dbar a{color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:8px;min-height:42px}"
        ".dbar a:hover{text-decoration:underline;text-underline-offset:3px}"
        ".dbar a:focus-visible{outline:2px solid #40e0d0;outline-offset:3px;border-radius:4px}"
        ".dbar img{width:28px;height:28px;border-radius:7px;display:block}"
