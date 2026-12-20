@@ -1,27 +1,27 @@
 {
-  "name": "Dunong Basa: Bilis at Galing sa Pagbasa",
+  "name": "Dunong Basa: Bihasa at Paano Magbasa ng Nota",
   "short_name": "Dunong Basa",
-  "description": "Bible stories for reading fluency practice with a tutor.",
-  "start_url": "./",
-  "scope": "./",
+  "description": "Bihasa: Bible stories for reading fluency practice. Plus a guide to reading music notes.",
+  "start_url": "/bihasa/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#63cccb",
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-512.png",
+      "src": "/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-maskable-512.png",
+      "src": "/icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
