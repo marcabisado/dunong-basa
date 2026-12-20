@@ -119,6 +119,7 @@ details summary{min-height:32px}
 @media(max-width:560px){header{flex-wrap:wrap;row-gap:2px}header svg{display:none}header>div{min-width:0;flex:0 1 auto}header h1{overflow:hidden;text-overflow:ellipsis}
   header #sync{order:9;flex:1 0 100%;max-width:none;text-align:left}}
 /* first run: start-here steps */
+.apps{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin:0 0 18px}.app{display:flex;flex-direction:column;gap:4px;background:var(--card);border:2px solid var(--line);border-left:6px solid var(--band);border-radius:18px;padding:14px 16px;color:var(--ink);text-decoration:none;min-height:112px}.app b{font-family:"Baloo 2",system-ui,sans-serif;font-size:24px;line-height:1.1}.app .muted{margin:0}.app .go{margin-top:auto;font-weight:700;font-size:15px}.app.here{border-color:var(--band)}a.app:hover,a.app:focus-visible{background:var(--hl)}
 .start{border:3px solid var(--band);margin:16px 0}.start ol{margin:8px 0 12px;padding-left:24px}.start li{margin:6px 0}
 /* long words fit their buttons */
 .choices button{overflow-wrap:anywhere}.choices button.long{font-size:clamp(17px,4.6vw,22px);padding:8px 4px}
@@ -165,7 +166,7 @@ details.rw{background:var(--card);border-radius:14px;padding:10px 14px;margin:8p
 <header>
   <button id="back" hidden aria-label="Back">←<span class="hl"> Back</span></button><button id="homeb" aria-label="Home">🏠<span class="hl"> Home</span></button>
   <svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 10c7-2 13-1 18 3 5-4 11-5 18-3v28c-7-2-13-1-18 3-5-4-11-5-18-3z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M24 13v28" stroke="currentColor" stroke-width="3"/></svg>
-  <div><h1>Dunong Basa</h1><p>Bilis at Galing sa Pagbasa · Bible stories for reading fluency</p></div>
+  <div><h1>Dunong Basa</h1><p>Bihasa · Paano Magbasa ng Nota</p></div>
   <span class="sp"></span><span class="muted" id="sync" style="color:inherit"></span><button id="inst" hidden style="border-color:currentColor;color:inherit">Install<span class="hl"> app</span></button>
 </header>
 <main id="app"></main>
@@ -816,7 +817,9 @@ function xhome(){
   <div class="kids">${data.learners.map(x=>`<button class="card who" data-a="x-me" data-id="${x.id}"><span class="pic">${pic(x.pic,44)}</span><span><b>${esc(x.name)} ${badge(monthOf(lessonsOf(PX(x)).size),26)}</b><span class="muted">${x.level?XN[x.level]+(x.adult?'':' · '+XG[x.level]):'New: start with placement'}</span></span></button>`).join('')}</div>
   <div class="row" style="margin-top:16px"><button class="pri" data-a="x-new">+ Add a learner</button></div>
   <p class="muted" style="margin-top:22px">Learner records stay on this phone and are included in the backup file on the Reading groups page.</p>`}
-function modeTabs(on){return `<div class="seg" role="tablist"><button class="${on==='g'?'on':''}" data-a="home">Reading groups</button><button class="${on==='x'?'on':''}" data-a="x-home">Self-learners</button><button class="${on==='o'?'on':''}" data-a="o-home">Simbahan o school</button></div>`}
+const NOTA_READY=false; // gawing true kapag naka-publish na ang /nota/ guide
+function appsStrip(){return `<div class="apps"><div class="app here"><b>Bihasa</b><p class="muted">Bumilis at gumaling sa pagbasa gamit ang mga kuwento mula sa Biblia</p><span class="go"><span class="pill done">Nandito ka</span></span></div>${NOTA_READY?`<a class="app" href="nota/"><b>Paano Magbasa ng Nota</b><p class="muted">Gabay sa piano at pag-awit mula sa hymn sheet</p><span class="go">Buksan ang gabay ›</span></a>`:`<div class="app"><b>Paano Magbasa ng Nota</b><p class="muted">Gabay sa piano at pag-awit mula sa hymn sheet</p><span class="go"><span class="pill open">Malapit na</span></span></div>`}</div>`}
+function modeTabs(on){return appsStrip()+`<div class="seg" role="tablist"><button class="${on==='g'?'on':''}" data-a="home">Reading groups</button><button class="${on==='x'?'on':''}" data-a="x-home">Self-learners</button><button class="${on==='o'?'on':''}" data-a="o-home">Simbahan o school</button></div>`}
 function xnew(){const p=V.np||PICK[0];
   return `<button class="ghost" data-a="x-home">← Learners</button>
   <h2 style="font-size:32px;margin:16px 0 8px">New learner</h2>
