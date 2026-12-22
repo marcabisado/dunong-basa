@@ -157,6 +157,7 @@ details.rw{background:var(--card);border-radius:14px;padding:10px 14px;margin:8p
  body.print-certs header,body.print-certs main>*:not(#certs),body.print-certs .noprint,body.print-certs .toast{display:none!important}
  body.print-certs main{padding:0;max-width:none}body.print-certs #certs .cert{page:cert;break-after:page;margin:0}body.print-certs #certs .certsvg{box-shadow:none;border-radius:0;width:100%;height:auto}
  body.print-script header,body.print-script main>*:not(.script):not(h2),body.print-script .toast{display:none!important}body.print-script .script .ln.dim{opacity:1}}
+#icard{max-width:900px;margin:0 auto;padding:14px 16px 0;box-sizing:border-box}#icard .dinst{margin:0}
 </style>
 </head>
 <body>
@@ -168,8 +169,10 @@ details.rw{background:var(--card);border-radius:14px;padding:10px 14px;margin:8p
   <div><h1>Bihasa</h1><p>Bumilis at gumaling sa pagbasa · Dunong Basa</p></div>
   <span class="sp"></span><span class="muted" id="sync" style="color:inherit"></span><button id="inst" hidden style="border-color:currentColor;color:inherit">Install<span class="hl"> app</span></button>
 </header>
+<div id="icard" hidden></div>
 <main id="app"></main>
 <div class="toast" id="toast"></div>
+<script src="/assets/install-card.js"></script>
 <script>
 {
 const ICON={
@@ -337,7 +340,16 @@ const pill=s=>`<span class="pill ${s}">${s==='done'?'Done':s==='open'?'Open':'Lo
 function markDone(g,n){if(!g.done.includes(n))g.done.push(n);const next=L.find(l=>!g.open.includes(l.n));if(next)g.open.push(next.n);save();return next}
 function unlock(g,n){if(!g.open.includes(n))g.open.push(n);save()}
 
-function render(){
+/* the shared home-screen invite (/assets/install-card.js): on the two home pages, after the first finished reading */
+let ICARD=null;
+function installCard(){if(!window.DunongInstall)return;
+  if(!ICARD)ICARD=DunongInstall({box:$('icard'),app:'Bihasa',icon:'/icon-192.png',key:'bihasa',lang:()=>'tl',
+    when:()=>['home','xhome'].includes(V.view)&&(data.sessions.length>0||(data.learners||[]).some(x=>x.lastDone||(x.done||[]).length)),
+    why:{tl:'Isang tap na lang sa susunod na pagbasa, kahit walang internet. <b>Dunong Basa</b> ang pangalan nito sa home screen.',en:''},
+    iosNote:{tl:'May records ka na rito? Mag-backup muna. Hiwalay ang records ng naka-install na app sa iPhone, kaya i-restore mo roon ang backup.',en:'Already have records here? Back up first. On iPhone the installed app keeps its own records, so restore the backup there.'},
+    inAppNote:{tl:'May records ka na rito? Mag-backup muna. Hindi kusang lilipat ang mga ito sa ibang browser.',en:'Already have records here? Back up first. They do not move to another browser by themselves.'}});
+  else ICARD.draw()}
+function render(){ installCard();
   const f={skits,skit,certs,home,group,plan,lesson,pick,prep,words,read,questions,result,progress,xhome,xnew,xme,xsess,xplace,org,apply:applyV,coordin:coordinV,coord:coordV,admin:adminV}[V.view]||home;
   app.innerHTML=f();
   const bk=$('back');if(bk)bk.hidden=!HS.length||V.view==='home';const hb=$('homeb');if(hb)hb.hidden=['home','xhome','org'].includes(V.view);

@@ -1,6 +1,6 @@
 // Dunong Basa offline support: keeps the app, its fonts and the story pictures on the phone.
-const CACHE='dunong-basa-v31', PICS='dunong-pics';
-const CORE=['./','bihasa/','manifest.webmanifest','icon-192.png','icon-512.png'];
+const CACHE='dunong-basa-v32', PICS='dunong-pics';
+const CORE=['./','bihasa/','manifest.webmanifest','icon-192.png','icon-512.png','assets/install-card.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&k!==PICS).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

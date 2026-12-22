@@ -23,3 +23,7 @@ The "Bahagi ng Dunong" block just before `</body>` (between `<!-- dunong-family 
 ## Dunong bar
 
 `tools/dunong_bar.py` puts the Dunong lamp bar at the top of every page that has the Dunong strip. After adding or changing a page, run `python3 tools/dunong_bar.py . basa`.
+
+## Home-screen invite
+
+`assets/install-card.js` is an exact copy of `assets/install-card.js` in `dunong-hub`: change it there first, then copy it to every site. Bihasa shows it on its two home pages after the first finished reading, never on a child's page. Bump `CACHE` in `sw.js` after changing it.
