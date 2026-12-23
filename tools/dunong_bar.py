@@ -39,7 +39,7 @@ CSS = (".dbar{display:block;width:100%;box-sizing:border-box;background:#14386c;
        ".dbar a{color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:8px}"
        ".dbar a:hover{text-decoration:underline;text-underline-offset:3px}"
        ".dbar a:focus-visible{outline:2px solid #40e0d0;outline-offset:3px;border-radius:4px}"
-       ".dbar img{width:28px;height:28px;border-radius:7px;display:block}"
+       ".dbar img{width:28px;height:28px;border-radius:7px;display:block}.dbar img.dbar-w{width:auto;height:17px;border-radius:0;position:relative;top:2px}"
        ".dbar-sep{opacity:.5;font-weight:400}"
        ".dbar-s:before{content:'';width:10px;height:10px;border-radius:50%;background:var(--dbc);"
        "box-shadow:0 0 0 2px rgba(255,255,255,.25)}"
@@ -211,7 +211,7 @@ def fit(html):
 def block(strand):
     name, url, color = STRANDS[strand]
     return (f'{START}<nav class="dbar" aria-label="Dunong"><style>{CSS}</style><div class="dbar-in">'
-            f'<a class="dbar-d" href="https://dunong.org/"><img src="{LAMP}" alt="" width="28" height="28">Dunong</a>'
+            f'<a class="dbar-d" href="https://dunong.org/"><img src="{LAMP}" alt="" width="28" height="28"><img class="dbar-w" src="https://dunong.org/assets/dunong-wordmark.svg" alt="Dunong" width="65" height="17"></a>'
             f'<span class="dbar-sep" aria-hidden="true">/</span>'
             f'<a class="dbar-s" href="{url}" style="--dbc:{color}">{name}</a>'
             f'</div></nav>{END}')
