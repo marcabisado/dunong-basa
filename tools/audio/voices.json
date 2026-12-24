@@ -1,7 +1,7 @@
 {
  "voices": {
   "en": {
-   "Talia": "OZ0L6eISlOejga3XjDFt"
+   "Jen": "HyI7lAFGUyIWLOTuaREJ"
   },
   "fil": {
    "Jen": "HyI7lAFGUyIWLOTuaREJ"
@@ -80,11 +80,27 @@
   "tuyo"
  ],
  "lead_in": {
+  "en": "Here is the next English word to read aloud.",
   "fil": "Magandang umaga, mga bata. Basahin natin ang mga pantig at salitang Filipino."
  },
- "say_after": {
-  "Listen and say the word.": ["a", "air", "all", "anoint", "are", "been", "before", "big", "Boaz", "but", "covet", "dew", "die", "dove", "Eden", "father", "for", "heart", "hit", "Israel", "joy", "man", "manna", "me", "misuse", "Moab", "Moses", "pity", "pole", "Sarai", "sea", "sin", "sit", "son", "sun", "ten", "the", "us"],
-  "Here is the next English word to read aloud.": ["altar", "am", "an", "ate", "can", "care", "check", "come", "do", "done", "Eliab", "Eve", "familiar", "fifteen", "goodbye", "had", "hid", "honey", "hugged", "I", "in", "it", "long", "Orpah", "put", "robe", "sad", "Saul", "seas", "shone", "Sinai", "that", "twenty", "twenty-five", "wall", "wormy", "wove"]
+ "say_inside": {
+  "kangkong": "kahng-kohng",
+  "dilis": "dee-lees",
+  "po": "poh",
+  "barrio": "bah-ryo",
+  "merienda": "meh-ryen-dah",
+  "bisita": "bee-see-tah",
+  "lolas": "loh-lahs",
+  "banig": "bah-neeg",
+  "bayong": "bah-yong",
+  "tsinelas": "chi-neh-las",
+  "pandesal": "pahn-deh-sahl",
+  "bagyo": "bahg-yo",
+  "eskinita": "es-kee-nee-tah",
+  "panis": "pah-nees",
+  "tindahan": "tin-dah-hahn",
+  "lechon": "leh-chon",
+  "palay": "pah-lie"
  },
  "say_as": {
   "sa": "sa.",

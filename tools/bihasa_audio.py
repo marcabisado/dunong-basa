@@ -19,11 +19,14 @@ What to make is in tools/audio/run.json; anything it leaves out, such as the voi
     lists         optional: files next to run.json with other approved clips, as [{file, lang, voice, text}], at the "word" speed;
                   an entry can have a lead_in of its own.
                   For text approved ahead of its page, such as the letters level
+    say_inside    optional: Filipino word -> how to write it for the voice inside an English story, line or answer, so that it is not
+                  read the English way. One word each, with hyphens if needed: the word timings count spaces
     say_as        optional: Filipino word -> what to send instead, when the word alone comes out wrong
     say_after     optional: a sentence -> English words to say as if that sentence came just before, with a full stop. For words that
                   come out in another language when sent alone ("sea", "die", "do"). The sentence is not spoken
-    lead_in       optional, for lists and for one or two Filipino words alone: language -> a sentence the voice should imagine it has just said. It is not spoken.
-                  It keeps very short text in the right language, because this model has no language setting
+    lead_in       optional: language -> a sentence the voice should imagine it has just said. It is not spoken. It keeps very short
+                  text (one or two words, and lists) in the right language, because this model has no language setting.
+                  In English such text also gets a full stop
     find_voices   optional: list library voices for these languages in voices.json (costs no credits)
 
 --content must be the published copy (main): text there has been approved. A word or line that is not in it is refused,
@@ -89,13 +92,20 @@ def plan(run, folder, stories, filipino, page):
                           "voice": name, "voice_id": voice, "speed": speed, "settings": settings, "text": text,
                           **({"lead_in": lead_in} if lead_in else {}), **({"say": say} if say else {})})
 
+    inside = run.get("say_inside", {})
+
+    def respelled(text):
+        """The text with its Filipino words written for the voice, or None if it has none."""
+        said = re.sub(r"[A-Za-z]+", lambda m: inside.get(m[0], m[0]), text)
+        return said if said != text else None
+
     for ref in run.get("stories", []):
         n, lv = ref.split()
         if (int(n), lv) not in stories:
             stop(f"Story {ref} is not published yet, so it cannot be recorded")
         text = " ".join(stories[int(n), lv]["x"].split())
         for speed in run["story_speeds"]:
-            add("story", f"lesson {n} {lv}", "en", text, speed)
+            add("story", f"lesson {n} {lv}", "en", text, speed, say=respelled(text))
     foreign = set(run.get("filipino_words", []))
     texts = {kind: {lang: list(t) for lang, t in run.get(kind + "s", {}).items()} for kind in ("word", "line")}
     for n in run.get("lessons", []):
@@ -106,7 +116,8 @@ def plan(run, folder, stories, filipino, page):
             if f"{n} {s['lv']}" in run.get("hold", []):
                 continue
             for speed in run["story_speeds"]:
-                add("story", f"lesson {n} {s['lv']}", "en", " ".join(s["x"].split()), speed)
+                text = " ".join(s["x"].split())
+                add("story", f"lesson {n} {s['lv']}", "en", text, speed, say=respelled(text))
             texts["word"].setdefault("en", []).extend(filter(None, map(bare, s["x"].split())))
             texts["word"]["en"] += [e for e, _ in s["v"]]
             texts["line"].setdefault("en", []).extend([s["k"], *(q for q, _ in s["q"]), *(c for m in s["mc"] for c in m)])
@@ -127,8 +138,14 @@ def plan(run, folder, stories, filipino, page):
             for text in dict.fromkeys(wanted):
                 if text not in approved:
                     stop(f"Not in the published app, so not recorded: {text}")
-                lead_in = after.get(text) if lang == "en" else None  # a line too: some answers are one word
-                add(kind, text[:40], lang, text, "word" if kind == "word" else run["line_speeds"][lang], None, lead_in, lead_in and text + ".")
+                lead_in = say = None
+                if lang == "en":
+                    say = respelled(text)
+                    if len(text.split()) < 3:  # a line too: some answers are one word
+                        lead_in = after.get(text) or run.get("lead_in", {}).get("en")
+                        say = say or text
+                        say += "" if re.search("[.!?][\"'”’]*$", say) else "."
+                add(kind, text[:40], lang, text, "word" if kind == "word" else run["line_speeds"][lang], None, lead_in, say)
     everywhere = {bare_fil(w) for s in filipino.values() for w in s["x"].split()}
     for n in run.get("lessons_fil", []):
         lesson = [s for s in filipino.values() if s["n"] == n]
