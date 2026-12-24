@@ -1,502 +1,110 @@
 [
 {
-"id": "1usbong:kangkong:slow",
-"f": "bihasa/audio/en/fd79e94568664b8b.mp3",
-"word": "kangkong",
-"around": "to kangkong. He",
-"start": 19.71,
-"end": 21.33,
-"a": 19.55,
-"z": 21.58
+"id": "bayong-talia2",
+"f": "tools/audio/out/talia-0a4e1381f51b6cff.mp3",
+"start": 4.72,
+"end": 5.98,
+"a": 4.63,
+"z": 6.25,
+"around": "bahyohng,"
 },
 {
-"id": "1usbong:kangkong:natural",
-"f": "bihasa/audio/en/283cf576ec05d85c.mp3",
-"word": "kangkong",
-"around": "to kangkong. He",
-"start": 15.81,
-"end": 16.92,
-"a": 15.67,
-"z": 17.08
+"id": "bayong-talia1",
+"f": "tools/audio/out/talia-019218cdd3126652.mp3",
+"start": 4.91,
+"end": 6.04,
+"a": 4.82,
+"z": 6.3,
+"around": "bah-yong,"
 },
 {
-"id": "1bunga:dilis:slow",
-"f": "bihasa/audio/en/21212f2028f6fe72.mp3",
-"word": "dilis",
-"around": "tiny dilis to",
-"start": 45.52,
-"end": 46.13,
-"a": 44.93,
-"z": 46.36
-},
-{
-"id": "1bunga:dilis:natural",
-"f": "bihasa/audio/en/3dfd5d84c9ed8bc5.mp3",
-"word": "dilis",
-"around": "tiny dilis to",
-"start": 34.09,
-"end": 34.49,
-"a": 33.72,
-"z": 34.64
-},
-{
-"id": "1bunga:carabaos:slow",
-"f": "bihasa/audio/en/21212f2028f6fe72.mp3",
-"word": "carabaos",
-"around": "from carabaos to",
-"start": 53.79,
-"end": 54.74,
-"a": 53.45,
-"z": 54.91
-},
-{
-"id": "1bunga:carabaos:natural",
-"f": "bihasa/audio/en/3dfd5d84c9ed8bc5.mp3",
-"word": "carabaos",
-"around": "from carabaos to",
-"start": 39.74,
-"end": 40.34,
-"a": 39.52,
-"z": 40.46
-},
-{
-"id": "2bunga:Siya:slow",
-"f": "bihasa/audio/en/287d5bc5bdf020bf.mp3",
-"word": "Siya",
-"around": "say, \"Siya po",
-"start": 54.02,
-"end": 54.42,
-"a": 53.14,
-"z": 54.66
-},
-{
-"id": "2bunga:Siya:natural",
-"f": "bihasa/audio/en/eec54a95e3a2a8e9.mp3",
-"word": "Siya",
-"around": "say, \"Siya po",
-"start": 37.17,
-"end": 37.5,
-"a": 36.58,
-"z": 37.7
-},
-{
-"id": "2bunga:po:slow",
-"f": "bihasa/audio/en/287d5bc5bdf020bf.mp3",
-"word": "po",
-"around": "\"Siya po ang",
-"start": 54.42,
-"end": 54.66,
-"a": 54.02,
-"z": 54.86
-},
-{
-"id": "2bunga:po:natural",
-"f": "bihasa/audio/en/eec54a95e3a2a8e9.mp3",
-"word": "po",
-"around": "\"Siya po ang",
-"start": 37.5,
-"end": 37.7,
-"a": 37.17,
-"z": 37.81
-},
-{
-"id": "2bunga:ang:slow",
-"f": "bihasa/audio/en/287d5bc5bdf020bf.mp3",
-"word": "ang",
-"around": "po ang nauna!\"",
-"start": 54.66,
-"end": 54.86,
-"a": 54.42,
-"z": 56.47
-},
-{
-"id": "2bunga:ang:natural",
-"f": "bihasa/audio/en/eec54a95e3a2a8e9.mp3",
-"word": "ang",
-"around": "po ang nauna!\"",
-"start": 37.7,
-"end": 37.81,
-"a": 37.5,
-"z": 38.86
-},
-{
-"id": "2bunga:nauna:slow",
-"f": "bihasa/audio/en/287d5bc5bdf020bf.mp3",
-"word": "nauna",
-"around": "ang nauna!\" This",
-"start": 54.86,
-"end": 56.47,
-"a": 54.66,
-"z": 56.85
-},
-{
-"id": "2bunga:nauna:natural",
-"f": "bihasa/audio/en/eec54a95e3a2a8e9.mp3",
-"word": "nauna",
-"around": "ang nauna!\" This",
-"start": 37.81,
-"end": 38.86,
-"a": 37.7,
-"z": 39.11
-},
-{
-"id": "line:carabaos",
-"f": "bihasa/audio/en/de08a4221a22fbe6.mp3",
-"word": "carabaos",
-"around": "carabaos",
-"start": 0,
+"id": "lechon-jen",
+"f": "tools/audio/out/jen-18e707a7f7d00e92.mp3",
+"start": 5.24,
 "end": null,
-"a": 0,
-"z": null
+"a": 5.13,
+"z": null,
+"around": "lechon!"
 },
 {
-"id": "5bunga:barrio:slow",
-"f": "bihasa/audio/en/2e5d293414746ccc.mp3",
-"word": "barrio",
-"around": "the barrio for",
-"start": 35.9,
-"end": 36.48,
-"a": 35.75,
-"z": 36.68
+"id": "bayong-jen",
+"f": "tools/audio/out/jen-5a90f81e1ec3ef90.mp3",
+"start": 6.88,
+"end": 8.21,
+"a": 6.78,
+"z": 8.52,
+"around": "bayong,"
 },
 {
-"id": "5bunga:barrio:natural",
-"f": "bihasa/audio/en/1cef53ade6921f41.mp3",
-"word": "barrio",
-"around": "the barrio for",
-"start": 26.85,
-"end": 27.27,
-"a": 26.75,
-"z": 27.43
-},
-{
-"id": "6usbong:merienda:slow",
-"f": "bihasa/audio/en/4cd4cad9a9a5cfb3.mp3",
-"word": "merienda",
-"around": "sharing merienda with",
-"start": 12.92,
-"end": 13.54,
-"a": 12.43,
-"z": 13.75
-},
-{
-"id": "6usbong:merienda:natural",
-"f": "bihasa/audio/en/50798a0042b6bb2f.mp3",
-"word": "merienda",
-"around": "sharing merienda with",
-"start": 11.08,
-"end": 11.59,
-"a": 10.73,
-"z": 11.75
-},
-{
-"id": "6usbong:bisita:slow",
-"f": "bihasa/audio/en/4cd4cad9a9a5cfb3.mp3",
-"word": "bisita",
-"around": "with bisita. One",
-"start": 13.75,
-"end": 15.36,
-"a": 13.54,
-"z": 15.72
-},
-{
-"id": "6usbong:bisita:natural",
-"f": "bihasa/audio/en/50798a0042b6bb2f.mp3",
-"word": "bisita",
-"around": "with bisita. One",
-"start": 11.75,
-"end": 13.04,
-"a": 11.59,
-"z": 13.28
-},
-{
-"id": "6bunga:lolas:slow",
-"f": "bihasa/audio/en/4aa47c442e90f33b.mp3",
-"word": "lolas",
-"around": "most lolas. Once",
-"start": 9.79,
-"end": 11.15,
-"a": 9.42,
-"z": 11.53
-},
-{
-"id": "6bunga:lolas:natural",
-"f": "bihasa/audio/en/04158057036bbcae.mp3",
-"word": "lolas",
-"around": "most lolas. Once",
-"start": 7.17,
-"end": 8.39,
-"a": 6.92,
-"z": 8.7
-},
-{
-"id": "7usbong:banig:slow",
-"f": "bihasa/audio/en/1e9e9d29ddd10515.mp3",
-"word": "banig",
-"around": "or banig, he",
-"start": 12.89,
-"end": 13.43,
-"a": 12.71,
-"z": 13.6
-},
-{
-"id": "7usbong:banig:natural",
-"f": "bihasa/audio/en/98de4acb050c773b.mp3",
-"word": "banig",
-"around": "or banig, he",
-"start": 9.55,
-"end": 10.16,
-"a": 9.4,
-"z": 10.33
-},
-{
-"id": "line:A soft banig",
-"f": "bihasa/audio/en/ba8d2e81fb150aa7.mp3",
-"word": "A soft banig",
-"around": "A soft banig",
-"start": 0,
+"id": "lechon-talia1",
+"f": "tools/audio/out/talia-0a4db9da8911fb0c.mp3",
+"start": 4.28,
 "end": null,
-"a": 0,
-"z": null
+"a": 4.18,
+"z": null,
+"around": "leh-chon!"
 },
 {
-"id": "line:A banig",
-"f": "bihasa/audio/en/ca080b227a259851.mp3",
-"word": "A banig",
-"around": "A banig",
-"start": 0,
+"id": "lechon-talia2",
+"f": "tools/audio/out/talia-1dd47b63ae8c30d8.mp3",
+"start": 3.84,
 "end": null,
-"a": 0,
-"z": null
+"a": 3.76,
+"z": null,
+"around": "letchon!"
 },
 {
-"id": "11bunga:bayong:slow",
-"f": "bihasa/audio/en/c2f85230434d566a.mp3",
-"word": "bayong",
-"around": "a bayong, and",
-"start": 40.05,
-"end": 41.25,
-"a": 39.94,
-"z": 41.58
+"id": "palay-talia1",
+"f": "tools/audio/out/talia-b0d947596889e038.mp3",
+"start": 4.75,
+"end": 5.41,
+"a": 4.39,
+"z": 5.69,
+"around": "pah-lie"
 },
 {
-"id": "11bunga:bayong:natural",
-"f": "bihasa/audio/en/c73078c5d18a6e8c.mp3",
-"word": "bayong",
-"around": "a bayong, and",
-"start": 28.75,
-"end": 29.61,
-"a": 28.65,
-"z": 29.83
+"id": "palay-jen",
+"f": "tools/audio/out/jen-f124e14a038ce815.mp3",
+"start": 7.07,
+"end": 7.69,
+"a": 6.56,
+"z": 8.06,
+"around": "palay"
 },
 {
-"id": "12usbong:tsinelas:slow",
-"f": "bihasa/audio/en/2f2aebb497a6ae5a.mp3",
-"word": "tsinelas",
-"around": "off tsinelas at",
-"start": 19.99,
-"end": 20.67,
-"a": 19.8,
-"z": 20.78
+"id": "tsinelas-jen",
+"f": "tools/audio/out/jen-0cc1d289d3fbc865.mp3",
+"start": 1.26,
+"end": 1.95,
+"a": 1.04,
+"z": 2.1,
+"around": "tsinelas"
 },
 {
-"id": "12usbong:tsinelas:natural",
-"f": "bihasa/audio/en/961b679f08116220.mp3",
-"word": "tsinelas",
-"around": "off tsinelas at",
-"start": 15.75,
-"end": 16.24,
-"a": 15.58,
-"z": 16.34
+"id": "palay-talia2",
+"f": "tools/audio/out/talia-abb9e99946df7dc3.mp3",
+"start": 5.21,
+"end": 5.84,
+"a": 4.81,
+"z": 6.13,
+"around": "pahlai"
 },
 {
-"id": "13usbong:pandesal:slow",
-"f": "bihasa/audio/en/5a11943e5594ef25.mp3",
-"word": "pandesal",
-"around": "like pandesal. It",
-"start": 38.67,
-"end": 40.2,
-"a": 38.42,
-"z": 40.4
+"id": "tsinelas-talia1",
+"f": "tools/audio/out/talia-e676b7125b33f912.mp3",
+"start": 1.07,
+"end": 1.76,
+"a": 0.86,
+"z": 1.88,
+"around": "chi-neh-las"
 },
 {
-"id": "13usbong:pandesal:natural",
-"f": "bihasa/audio/en/5cf5573022a5d8cc.mp3",
-"word": "pandesal",
-"around": "like pandesal. It",
-"start": 31.13,
-"end": 32.46,
-"a": 30.95,
-"z": 32.63
-},
-{
-"id": "14usbong:bagyo:slow",
-"f": "bihasa/audio/en/06f5e0b05668d9d1.mp3",
-"word": "bagyo",
-"around": "a bagyo. The",
-"start": 25.81,
-"end": 27.41,
-"a": 25.69,
-"z": 27.66
-},
-{
-"id": "14usbong:bagyo:natural",
-"f": "bihasa/audio/en/f5148ab16dddb098.mp3",
-"word": "bagyo",
-"around": "a bagyo. The",
-"start": 19.99,
-"end": 21.01,
-"a": 19.93,
-"z": 21.19
-},
-{
-"id": "14bunga:eskinita:slow",
-"f": "bihasa/audio/en/2e352e4c3859e7b1.mp3",
-"word": "eskinita",
-"around": "an eskinita with",
-"start": 25.8,
-"end": 26.57,
-"a": 25.61,
-"z": 26.85
-},
-{
-"id": "14bunga:eskinita:natural",
-"f": "bihasa/audio/en/461a73583fe199b9.mp3",
-"word": "eskinita",
-"around": "an eskinita with",
-"start": 17.33,
-"end": 17.98,
-"a": 17.18,
-"z": 18.29
-},
-{
-"id": "15usbong:panis:slow",
-"f": "bihasa/audio/en/12bddcf3fecc4d76.mp3",
-"word": "panis",
-"around": "is panis, and",
-"start": 38.99,
-"end": 39.55,
-"a": 38.8,
-"z": 39.71
-},
-{
-"id": "15usbong:panis:natural",
-"f": "bihasa/audio/en/99646ab03f7d3065.mp3",
-"word": "panis",
-"around": "is panis, and",
-"start": 28.0,
-"end": 28.78,
-"a": 27.89,
-"z": 28.97
-},
-{
-"id": "15bunga:tindahan:slow",
-"f": "bihasa/audio/en/3dc0f3fff136715d.mp3",
-"word": "tindahan",
-"around": "the tindahan. Some",
-"start": 49.52,
-"end": 51.41,
-"a": 49.37,
-"z": 51.76
-},
-{
-"id": "15bunga:tindahan:natural",
-"f": "bihasa/audio/en/504fe833d5fa35b6.mp3",
-"word": "tindahan",
-"around": "the tindahan. Some",
-"start": 39.35,
-"end": 40.83,
-"a": 39.24,
-"z": 41.11
-},
-{
-"id": "17usbong:lechon:slow",
-"f": "bihasa/audio/en/49ba4c13ab38cfee.mp3",
-"word": "lechon",
-"around": "a lechon! \"The",
-"start": 12.38,
-"end": 13.86,
-"a": 12.28,
-"z": 14.28
-},
-{
-"id": "17usbong:lechon:natural",
-"f": "bihasa/audio/en/07e7976fc8dff875.mp3",
-"word": "lechon",
-"around": "a lechon! \"The",
-"start": 9.76,
-"end": 11.04,
-"a": 9.69,
-"z": 11.34
-},
-{
-"id": "18bunga:palay:slow",
-"f": "bihasa/audio/en/6080779152b9980a.mp3",
-"word": "palay",
-"around": "like palay in",
-"start": 25.9,
-"end": 26.34,
-"a": 25.66,
-"z": 26.47
-},
-{
-"id": "18bunga:palay:natural",
-"f": "bihasa/audio/en/86fbc3c49fc158ca.mp3",
-"word": "palay",
-"around": "like palay in",
-"start": 18.02,
-"end": 18.37,
-"a": 17.81,
-"z": 18.46
-},
-{
-"id": "20bunga:jeepneys:slow",
-"f": "bihasa/audio/en/d5e5a8e24f103cac.mp3",
-"word": "jeepneys",
-"around": "fifteen jeepneys. That",
-"start": 58.47,
-"end": 60.05,
-"a": 57.77,
-"z": 60.45
-},
-{
-"id": "20bunga:jeepneys:natural",
-"f": "bihasa/audio/en/b9d299ba519ddf93.mp3",
-"word": "jeepneys",
-"around": "fifteen jeepneys. That",
-"start": 45.86,
-"end": 47.25,
-"a": 45.43,
-"z": 47.55
-},
-{
-"id": "line:jeepneys",
-"f": "bihasa/audio/en/42a7c93e473590c4.mp3",
-"word": "jeepneys",
-"around": "jeepneys",
-"start": 0,
-"end": null,
-"a": 0,
-"z": null
-},
-{
-"id": "21usbong:palay:slow",
-"f": "bihasa/audio/en/b2694ac0fbc21bc1.mp3",
-"word": "palay",
-"around": "gather palay after",
-"start": 26.38,
-"end": 26.97,
-"a": 25.96,
-"z": 27.27
-},
-{
-"id": "21usbong:palay:natural",
-"f": "bihasa/audio/en/037f0fc3da34c83c.mp3",
-"word": "palay",
-"around": "gather palay after",
-"start": 21.18,
-"end": 21.57,
-"a": 20.84,
-"z": 21.78
+"id": "tsinelas-talia2",
+"f": "tools/audio/out/talia-fcd096e570f8c03e.mp3",
+"start": 1.15,
+"end": 1.75,
+"a": 0.92,
+"z": 1.87,
+"around": "cheenehlahs"
 }
 ]
