@@ -103,11 +103,13 @@ def plan(run, folder, stories, page):
     if foreign and run.get("lessons"):
         said = {bare(w) for n in run["lessons"] for s in stories.values() if s["n"] == n for w in s["x"].split()}
         texts["word"].setdefault("fil", []).extend(sorted(foreign & said))
+    everywhere = {bare(w) for s in stories.values() for w in s["x"].split()}
     for kind, by_lang in texts.items():
         for lang, wanted in by_lang.items():
-            if kind == "word":  # "The" and "the" are one clip; the capital stays only on names
-                plain = set(wanted)
-                wanted = [w for w in wanted if w == w.lower() or w.lower() not in plain]
+            if kind == "word":  # "The" and "the" are one clip; the capital stays only on words no story has without it
+                plain = everywhere | set(wanted)
+                wanted = [w for w in wanted if w == w.lower() or w.lower() not in plain] + \
+                         [w.lower() for w in wanted if w.lower() in plain]
                 if lang == "en":
                     wanted = [w for w in wanted if w not in foreign]
             for text in dict.fromkeys(wanted):
