@@ -1,5 +1,5 @@
 /* All speech in Bihasa goes through here: the recorded clip if there is one (audio/clips.js), or else the phone's own voice.
-     say(text,{lang,rate,onend,onboundary})  lang: 'en-US' (default) or 'fil-PH'. rate: for the phone's voice only.
+     say(text,{lang,rate,pitch,voice,onend,onboundary})  lang: 'en-US' (default) or 'fil-PH'. rate, pitch, voice: for the phone's voice only.
                                              onboundary gets {name:'word',charIndex} as each word starts.
      stop()                                  silence everything
      has(text,lang)                          can this be spoken in this language: a clip, or a phone voice for it */
@@ -9,7 +9,7 @@ BIHASA.audio=(()=>{
   const clip=(text,lang)=>{const list=BIHASA.clips[/^(fil|tl)/i.test(lang)?'fil':'en'];return Object.prototype.hasOwnProperty.call(list,text)?list[text]:null};
   function stop(){turn++;if(player)player.pause();try{speechSynthesis.cancel()}catch(e){}}
   function voice(text,o){try{const u=new SpeechSynthesisUtterance(text);u.lang=o.lang||'en-US';u.rate=o.rate||0.8;
-    const vs=speechSynthesis.getVoices(),v=vs.find(x=>x.lang.replace('_','-').toLowerCase().startsWith(o.lang?o.lang.slice(0,2).toLowerCase():'en'));if(v)u.voice=v;
+    if(o.pitch)u.pitch=o.pitch;const vs=speechSynthesis.getVoices(),v=o.voice||vs.find(x=>x.lang.replace('_','-').toLowerCase().startsWith(o.lang?o.lang.slice(0,2).toLowerCase():'en'));if(v)u.voice=v;
     if(o.onend)u.onend=o.onend;if(o.onboundary)u.onboundary=o.onboundary;speechSynthesis.speak(u)}catch(e){if(o.onend)o.onend()}}
   function recorded(c,text,o){
     const mine=turn;let failed=false;

@@ -186,7 +186,12 @@ addEventListener('error',e=>{const s=e.target;if(s.src&&s.src.includes('/bihasa/
 <script src="/bihasa/checks.js?v=6ade41dd"></script>
 <script src="/bihasa/skits.js?v=f6399a1e"></script>
 <script src="/bihasa/audio/clips.js?v=8fdf8199"></script>
-<script src="/bihasa/audio.js?v=2fd0ffd2"></script>
+<script src="/bihasa/record.js?v=d12d4b28"></script>
+<script src="/bihasa/audio.js?v=28436e73"></script>
+<script src="/bihasa/listen.js?v=cfd9ffe1"></script>
+<script src="/bihasa/selfcheck.js?v=a41d7db2"></script>
+<script src="/bihasa/phrasing.js?v=1d55093b"></script>
+<script src="/bihasa/expression.js?v=69f48300"></script>
 <script>
 {
 if(BIHASA.missing){document.getElementById('app').innerHTML='<div class="card"><b>Hindi na-load nang buo ang Bihasa.</b><p>Mahina yata ang internet. Ligtas ang records mo sa phone na ito.</p><button class="pri" onclick="location.reload()">Subukan ulit</button></div>';throw new Error('Bihasa files did not load')}
@@ -249,15 +254,7 @@ if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.ser
 window.addEventListener('online',()=>render());window.addEventListener('offline',()=>render());
 
 /* ---------- voice and listening ---------- */
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-const dict=SR?{rec:null,on:false,
-  start(){this.on=true;const r=new SR();r.lang='en-US';r.continuous=true;r.interimResults=false;
-    r.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal&&run&&run.listening)run.heard+=' '+e.results[i][0].transcript};
-    r.onend=()=>{if(this.on){try{r.start()}catch(e){}}};
-    r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){this.on=false;if(run)run.listening=false;toast('Microphone not allowed. Mark errors by tapping.')}};
-    this.rec=r;r.start();return Promise.resolve()},
-  stop(){this.on=false;const r=this.rec;return new Promise(res=>{if(!r)return res();r.onend=()=>res();try{r.stop()}catch(e){res()}setTimeout(res,1500)})}}:null;
-const canListen=()=>!!dict&&navigator.onLine;
+const dict=BIHASA.listen, canListen=()=>dict.can(); // listen.js: only where the voice stays on the device
 /* one voice for the whole app (audio.js): a recorded clip if there is one, or else the phone's own voice */
 const {say:xsay,stop:hush}=BIHASA.audio;
 const canSpeak=()=>('speechSynthesis' in window);
@@ -324,7 +321,7 @@ const go=(view,extra)=>{const prev=V;V=Object.assign({},V,{view,ask:null},extra|
   if(!sameScreen(prev,V)){HS.push(prev);try{history.pushState({d:HS.length},'')}catch(e){}}
   render();window.scrollTo(0,0)};
 function stopActivity(){hush();
-  if(run&&run.state==='on'){if(dict)dict.stop();run=newRun()}
+  if(run&&run.state==='on'){dict.stop();run=newRun()}SC.stop();
   if(V.xrun){V.xrun.state='ready';V.xrun=null}V.xplay=false}
 function goBack(){if(!HS.length){V={view:'home'};render();return}
   stopActivity();const from=V.view;let to=HS.pop();
@@ -352,7 +349,7 @@ function installCard(){if(!window.DunongInstall)return;
     inAppNote:{tl:'May records ka na rito? Mag-backup muna. Hindi kusang lilipat ang mga ito sa ibang browser.',en:'Already have records here? Back up first. They do not move to another browser by themselves.'}});
   else ICARD.draw()}
 function render(){ installCard();
-  const f={skits,skit,certs,home,group,plan,lesson,pick,prep,words,read,questions,result,progress,xhome,xnew,xme,xsess,xplace,org,apply:applyV,coordin:coordinV,coord:coordV,admin:adminV}[V.view]||home;
+  const f={skits,skit,certs,home,group,plan,lesson,pick,prep,words,read,questions,result,progress,xhome,xnew,xme,xsess,xplace,org,apply:applyV,coordin:coordinV,coord:coordV,admin:adminV,...EX.views}[V.view]||home;
   app.innerHTML=f();
   const bk=$('back');if(bk)bk.hidden=!HS.length||V.view==='home';const hb=$('homeb');if(hb)hb.hidden=['home','xhome','org'].includes(V.view);
 }
@@ -423,7 +420,7 @@ function pick(){
   const card=n=>{const s=story(n,c.level==='lupa'?'binhi':c.level),best=data.sessions.filter(x=>x.child===c.id&&x.lesson===n&&x.rt!=='Words').reduce((m,x)=>Math.max(m,x.wcpm),0);
     return `<button class="lv withpic" data-a="lsn" data-n="${n}" ${s?'':'disabled'}>${lessonPic(n,'thumb')}<span><span class="muted">Lesson ${n}${s?' · '+s.w.length+' words':''}</span><b>${esc(L[n-1].t)}</b><span class="muted">${!s?'Not written yet for '+LV[c.level].n:best?'Best: '+best+' WCPM':L[n-1].r}</span></span></button>`};
   return `<button class="ghost" data-a="grp" data-id="${g.id}">← ${esc(g.name)}</button>
-  <div style="margin:14px 0 4px">${whoHead(PC(c),56)}</div>${lessonBar(PC(c))}${rewardsHTML(PC(c))}
+  <div style="margin:14px 0 4px">${whoHead(PC(c),56)}</div>${lessonBar(PC(c))}${rewardsHTML(PC(c))}${EX.link()}
   <h2 style="font-size:28px;margin:14px 0 4px">Choose a story</h2>
   <p class="muted">Reading at ${lvLabel(c.level,isAdult(c))}</p>
   ${c.level==='lupa'?'<p class="muted">Lupa readers practice 8 words from the Binhi story. Pick the week’s story.</p>':''}
@@ -443,7 +440,8 @@ function prep(){
   <p class="muted">Go over these first.${canSpeak()?' Tap a word to hear it.':''}</p>
   <div class="vocab">${s.v.map(([e,f])=>`<button data-a="say" data-v="${esc(e)}"><b>${esc(e)}</b><small>${esc(f)}</small></button>`).join('')}</div>
   ${V.rt==='Hot'&&canSpeak()?`<div class="note">For a hot read, let the child listen to the story first, following with a finger.<div class="row" style="margin-top:8px"><button data-a="listen">Listen to the story</button></div></div>`:''}
-  <div class="story">${s.w.map(w=>`<span class="w">${esc(w)}</span>`).join(' ')}</div>
+  ${V.rt==='Hot'?EX.bar(s):''}<div class="story xs">${s.w.map((w,i)=>`<span class="w" data-x="${i}">${esc(w)}</span>${V.rt==='Hot'?EX.mark(s,i):''}`).join(' ')}</div>
+  ${V.rt==='Hot'?BIHASA.recorder.card('c:'+V.child,V.n,s.lv,{ask:!isAdult(child())}):''}
   <button class="pri" data-a="toread" style="width:100%;font-size:19px">Ready? Start the timed reading</button>`;
 }
 const cur_s=()=>V.check?CK[V.check][child().level]:story(V.n,child().level);
@@ -468,7 +466,7 @@ function read(){
   ${r.state==='ready'?`<button class="pri" data-a="go">Start</button>`:r.state==='on'?`<button class="pri" data-a="stop">Stop</button>`:`<button class="pri" data-a="toq">Next</button>`}</div>
   ${r.state==='ready'&&V.check?`<div class="note"><b>${cpName(V.check)}: ${esc(cur_s().t)}</b> (${cur_s().r}). Read cold: no practice and no words-to-know first.</div>`:''}
   ${r.state==='ready'?`<p class="muted">Say: <i>"Basahin mo nang malakas. Kung may salitang hindi mo alam, subukan mo lang."</i> Then press Start. The timer stops by itself at 60 seconds.</p>
-    ${auto?`<label class="row muted" style="gap:8px"><input type="checkbox" id="ac" ${r.auto?'checked':''} style="width:24px;min-height:24px"> Listen while the child reads (beta, needs internet): the app marks words it may not have heard</label>`:(dict?'<p class="muted">Automatic listening needs internet. Mark errors by tapping words.</p>':'<p class="muted">Automatic listening works in Chrome on Android or a computer. Here, mark errors by tapping words.</p>')}`:''}
+    ${auto?`<label class="row muted" style="gap:8px"><input type="checkbox" id="ac" ${r.auto?'checked':''} style="width:24px;min-height:24px"> Listen while the child reads (beta; the voice stays on this device): the app marks words it may not have heard</label>`:SC.getHTML()+'<p class="muted">Mark errors by tapping words.</p>'}`:''}
   ${r.state==='on'?`<p class="muted">Tap a word when the child misreads or skips it. Tap again to undo. If the child says a word that is not in the story, tap <b>+ Added a word</b>. If they say a word again, tap <b>+ Repeated a word</b>.${r.listening?' Listening…':''}</p>`:''}
   ${r.state==='on'||(r.state==='done'&&r.mode==='err')?`<div class="row" style="margin:8px 0"><button data-a="ins" data-v="1">+ Added a word</button>${r.ins?`<span style="font-weight:700">${r.ins} added</span><button class="ghost" data-a="ins" data-v="-1">Undo</button>`:''}</div>
   <div class="row" style="margin:8px 0"><button data-a="rep" data-v="1">+ Repeated a word</button>${r.rep?`<span style="font-weight:700">${r.rep} repeated</span><button class="ghost" data-a="rep" data-v="-1">Undo</button>`:''}</div>`:''}
@@ -577,6 +575,7 @@ function progress(){
   <div class="scroll"><table><thead><tr><th>Date</th><th>Lesson</th><th>Read</th><th class="n">WCPM</th><th class="n">Acc.</th><th class="n">Q</th><th></th></tr></thead><tbody>
   ${ss.slice().reverse().map(s=>`<tr><td>${s.date}</td><td>${s.rt==='Check'?'<b>'+cpName(s.cp)+'</b>':s.lesson+'. '+esc(L[s.lesson-1].t)} <span class="muted">(${LV[s.level].n})</span></td><td>${s.rt}</td><td class="n">${s.rt==='Words'?(s.read-s.errors)+'/'+s.read+' words':s.wcpm}</td><td class="n">${Math.round(s.acc*100)}%</td><td class="n">${s.rt==='Words'?'':s.q+'/3'}</td><td><button class="ghost" data-a="del" data-id="${s.id}" aria-label="Delete">${V.ask===s.id?'Sure?':'✕'}</button></td></tr>`).join('')}</tbody></table></div>
   <div class="row" style="margin-top:14px"><button data-a="copy">Copy rows for the progress tracker</button></div>`:'<p class="muted">No readings yet.</p>'}
+  ${BIHASA.recorder.shelf('c:'+c.id)}
   <details class="card" style="margin-top:18px"><summary style="cursor:pointer;font-weight:700">Choose ${esc(c.name)}'s picture</summary>${picChooser(picOf(PC(c)),'cpic')}</details>
   <p style="margin-top:28px"><button class="ghost" data-a="rmkid">${V.ask==='rmk'?'Tap again to remove '+esc(c.name)+' and all readings':isAdult(c)?'Remove this reader':'Remove this child'}</button></p>`;
 }
@@ -607,7 +606,7 @@ app.addEventListener('change',e=>{const t=e.target;
   if(t.classList&&t.classList.contains('castsel')&&t.dataset.role){V.cast[t.dataset.role]=t.value;render();return}
   if(t.id==='hlr'){V.hlr=t.value||null;render();return}
   if(t.id==='ck'){V.co=readCertForm();V.cmade=null;render();return}
-  if(e.target.id==='xbud'&&V.xrun)V.xrun.buddy=e.target.checked;if(e.target.id==='ac')run.auto=e.target.checked;if(e.target.id==='rf'&&e.target.files[0])restore(e.target.files[0])});
+  if(e.target.id==='ac')run.auto=e.target.checked;if(e.target.id==='rf'&&e.target.files[0])restore(e.target.files[0])});
 $('inst').addEventListener('click',async()=>{if(!installEvt)return;installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null;$('inst').hidden=true});
 app.addEventListener('click',e=>{
   const w=e.target.closest('.w[data-i]');
@@ -642,7 +641,7 @@ app.addEventListener('click',e=>{
   else if(a==='listen')xsay(cur_s().x,{rate:0.8});
   else if(a==='toread'){hush();run=newRun();go('read')}
   else if(a==='go'){
-    if(run.auto&&canListen()){try{dict.start();run.listening=true}catch(err){run.listening=false}}
+    if(run.auto&&canListen()){const r=run;try{dict.start(t=>{r.heard+=' '+t},()=>{r.listening=false;toast('Cannot use the microphone. Mark errors by tapping.')});r.listening=true}catch(err){r.listening=false}}
     run.state='on';run.t0=performance.now();render();requestAnimationFrame(tick)}
   else if(a==='stop')finish(false);
   else if(a==='mode'){run.mode=v;render()}
@@ -657,8 +656,8 @@ app.addEventListener('click',e=>{
   else if(a==='setlv'){const c=child();if(c.level!==v){c.level=v;save();toast(c.name+' now reads at '+LV[v].n)}render()}
   else if(a==='del'){const id=b.dataset.id;if(V.ask===id){data.sessions=data.sessions.filter(s=>s.id!==id);V.ask=null;save()}else V.ask=id;render()}
   else if(a==='gkind'){if(V.ask!=='gk'){V.ask='gk';render();return}const g=grp();g.kind=isAdultG(g)?'kids':'adult';V.ask=null;save();render()}
-  else if(a==='rmkid'){if(V.ask==='rmk'){data.sessions=data.sessions.filter(s=>s.child!==V.child);data.children=data.children.filter(c=>c.id!==V.child);save();go('group')}else{V.ask='rmk';render()}}
-  else if(a==='rmgrp'){if(V.ask==='rmg'){const ids=new Set(data.children.filter(c=>c.group===V.group).map(c=>c.id));data.sessions=data.sessions.filter(s=>!ids.has(s.child));data.children=data.children.filter(c=>c.group!==V.group);data.groups=data.groups.filter(g=>g.id!==V.group);save();go('home')}else{V.ask='rmg';render()}}
+  else if(a==='rmkid'){if(V.ask==='rmk'){BIHASA.recorder.forget('c:'+V.child);data.sessions=data.sessions.filter(s=>s.child!==V.child);data.children=data.children.filter(c=>c.id!==V.child);save();go('group')}else{V.ask='rmk';render()}}
+  else if(a==='rmgrp'){if(V.ask==='rmg'){const ids=new Set(data.children.filter(c=>c.group===V.group).map(c=>c.id));BIHASA.recorder.forget(...[...ids].map(i=>'c:'+i));data.sessions=data.sessions.filter(s=>!ids.has(s.child));data.children=data.children.filter(c=>c.group!==V.group);data.groups=data.groups.filter(g=>g.id!==V.group);save();go('home')}else{V.ask='rmg';render()}}
   else if(a==='backup')backup();
   else if(a==='copy'){const c=child(),rows=data.sessions.filter(s=>s.child===c.id).map(s=>{const ready=s.acc>=0.95&&s.q>=2?'Yes':'Not yet';if(s.rep)s=Object.assign({},s,{note:('Repeated words: '+s.rep+'. '+(s.note||'')).trim()});if(s.ins)s=Object.assign({},s,{note:('Added words: '+s.ins+'. '+(s.note||'')).trim()});if(s.expr)s=Object.assign({},s,{note:('Expression '+s.expr+'/4. '+(s.note||'')).trim()});
       return [c.name,s.date,LV[s.level].n+(s.rt==='Check'?' · '+cpName(s.cp):' · Lesson '+s.lesson),s.rt,s.read,s.errors,s.secs,s.wcpm,Math.round(s.acc*100)+'%',s.q,ready,s.note||''].map(x=>String(x).replace(/[\t\n]/g,' ')).join('\t')}).join('\n');
@@ -850,7 +849,8 @@ function xme(){
    <div><b>${streak(x)}</b>day${streak(x)===1?'':'s'} in a row</div>
    ${x.stars&&Object.keys(x.stars).length?`<div><b>${Object.values(x.stars).reduce((m,v)=>m+v,0)}</b>stars earned</div>`:''}
    ${x.level!=='lupa'?`<div><b>${best||'–'}</b>best first reading (words correct per minute)</div>`:''}</div>`:''}
-  ${xhistory(x)}
+  ${x.level?EX.link():''}
+  ${xhistory(x)}${BIHASA.recorder.shelf('x:'+x.id)}
   <details class="card" style="margin-top:18px"><summary style="cursor:pointer;font-weight:700">Settings for ${esc(x.name)}</summary>
    <div class="row" style="margin-top:12px"><button data-a="x-place">Retake the placement check</button>
    <button data-a="x-adult">${x.adult?'Use the colourful look':'Use the plain adult look'}</button>
@@ -863,22 +863,15 @@ function xhistory(x){const ss=data.lsess.filter(s=>s.learner===x.id).slice(-8).r
   return `<div class="card" style="margin-top:14px"><b>Recent readings</b><div class="scroll"><table style="margin-top:6px"><tbody>${ss.map(s=>`<tr><td class="muted">${s.date.slice(5)}</td><td>${s.kind==='place'?'Placement: '+XN[s.level]:s.kind==='lupa'?'Words: Lesson '+s.lesson:'Lesson '+s.lesson+' ('+(s.kind==='cold'?'first read':'last read')+')'}</td><td class="n">${s.wcpm==null?s.find+'/'+s.of+' found':s.wcpm+' wcpm'}</td><td class="n">${s.acc!=null?Math.round(s.acc*100)+'%':''}</td><td class="n">${s.q!=null?s.q+'/3':''}</td></tr>`).join('')}</tbody></table></div></div>`}
 
 /* shared pieces */
-function xstoryHTML(s,mode,err,hl){return `<div class="story xs">${s.w.map((w,i)=>`<span class="w${err&&err.has(i)?' e':''}${hl&&i>=hl[0]&&i<=hl[1]?' hl':''}" data-x="${i}" data-m="${mode}">${esc(w)}</span>`).join(' ')}</div>`}
+function xstoryHTML(s,mode,err,hl,marks){return `<div class="story xs">${s.w.map((w,i)=>`<span class="w${err&&err.has(i)?' e':''}${hl&&i>=hl[0]&&i<=hl[1]?' hl':''}" data-x="${i}" data-m="${mode}">${esc(w)}</span>${marks?EX.mark(s,i):''}`).join(' ')}</div>`}
 function stepHead(x,title,en,fil){const c=x.cur,shown=c.steps.filter(s=>s!=='done'),k=shown.indexOf(xstep(x));
   return `<div class="row" style="justify-content:space-between"><button class="ghost" data-a="x-exit">← Stop for now</button><span class="muted">${c.review?'Review':c.lupa?'Words first':`Lesson ${c.n}${c.lv!==x.level?' · '+XN[c.lv]:''}`}</span></div>
   <div class="dots" aria-label="Step ${k+1} of ${shown.length}">${shown.map((s,i)=>`<i class="${i<k?'d':i===k?'c':''}"></i>`).join('')}</div>
   <div class="row" style="gap:10px;margin:6px 0 2px"><h2 style="font-size:30px;flex:1">${title}</h2>${helpBtn(en,fil)}</div>
   <p class="muted" style="margin:0 0 12px">${esc(en)}${fil?`<span class="fil">${esc(fil)}</span>`:''}</p>`}
-function xtimer(s,kind){const r=V.xrun||(V.xrun={state:'ready',t0:0,el:0,err:new Set(),buddy:false});
-  const secs=r.state==='on'?(performance.now()-r.t0)/1000:r.el;
-  return `<div class="timer"><span class="clock" id="xclk">${Math.floor(secs)}</span><span class="muted" style="flex:1">seconds</span>
-  ${r.state==='ready'?`<button class="pri" data-a="x-tgo">Start</button>`:r.state==='on'?`<button class="pri" data-a="x-tstop">Done</button>`:`<button class="pri" data-a="x-tnext">Next</button>`}</div>
-  ${r.state==='ready'?`<div class="note">Press <b>Start</b>, then read the whole story out loud. Press <b>Done</b> at the last word. <span class="fil">Basahin nang malakas mula umpisa hanggang dulo.</span></div>`:''}
-  ${r.state==='on'?`<p class="muted">Reading… press Done when you finish the last word.</p>`:''}
-  ${r.state==='done'?`<div class="note"><b>Tap any words you could not read.</b> Tap again to undo. <span class="fil">I-tap ang words na hindi mo nabasa.</span>
-   <label class="row" style="gap:8px;margin-top:8px"><input type="checkbox" id="xbud" ${r.buddy?'checked':''} style="width:24px;min-height:24px"> Someone listened and marked these for me <span class="fil">(may kasamang nakinig)</span></label></div>`:''}
-  ${xstoryHTML(s,r.state==='done'?'err':'none',r.err)}
-  ${r.state==='done'?`<p class="muted">${s.w.length} words · ${r.err.size} not read</p>`:''}`}
+/* the timed reading and marking of missed words: selfcheck.js */
+const SC=BIHASA.selfCheck({run:()=>V.xrun,render,esc,sentences,canSpeak,align,toast});
+function xtimer(s,kind){V.xrun=V.xrun||SC.newRun();return SC.screen(s,{model:kind!=='place'})}
 function xfind(R,title,x,en,fil){const r=R.r[R.i];
   if(!r)return `${stepHead(x,title,en,fil)}<p>All done!</p><button class="pri wide" data-a="x-step">Next</button>`;
   return `${stepHead(x,title,en,fil)}
@@ -897,9 +890,9 @@ function xsess(){
    <button class="pri wide" data-a="x-step">Next</button>`;
   if(st==='listen'){const p=V.xplay;return `${stepHead(x,'Listen','Listen to the story. Follow each line with your finger.','Makinig at sundan ng daliri ang bawat linya.')}
    ${lessonPic(c.n,'wide',true)}<div class="row"><button class="pri" data-a="x-play">${p?'⏸ Stop':'▶ Play the story'}</button></div>
-   ${xstoryHTML(s,'none',null,null)}<button class="pri wide" data-a="x-step">Next</button>`}
+   ${xstoryHTML(s,'none',null,null,true)}<button class="pri wide" data-a="x-step">Next</button>`}
   if(st==='practice')return `${stepHead(x,'Practice','Read the story out loud two times. Tap a word you don’t know to hear it.','Basahin nang dalawang beses. I-tap ang salitang hindi mo alam.')}
-   ${xstoryHTML(s,'say')}<div class="row"><button data-a="x-pr">I read it (${c.pr}/2)</button><button class="pri" data-a="x-step" ${c.pr<1?'disabled':''}>Next</button></div>`;
+   ${EX.bar(s)}${xstoryHTML(s,'say',null,null,true)}${BIHASA.recorder.card('x:'+x.id,c.n,c.lv)}<div class="row"><button data-a="x-pr">I read it (${c.pr}/2)</button><button class="pri" data-a="x-step" ${c.pr<1?'disabled':''}>Next</button></div>`;
   if(st==='echo'){const se=sentences(s.w),k=Math.min(c.echo,se.length-1);
    return `${stepHead(x,'Say it with me','Listen to one line, then say it out loud.','Pakinggan ang isang linya, tapos sabihin ito nang malakas.')}
    <p class="muted">Line ${k+1} of ${se.length}</p><div class="row"><button data-a="x-line">🔊 Hear this line</button></div>
@@ -932,12 +925,13 @@ function xresult(x){const c=x.cur,R=c.result||{},title=c.n?L[c.n-1].t:'';
   const rule=`To master a lesson: read ${R.acc<0.9?'<b>at least 9 of every 10 words</b>':'9 of every 10 words'} right, get ${R.q<2?'<b>2 of 3 questions</b>':'2 of 3 questions'}${canSpeak()?`, and find ${R.find<3?'<b>3 of 4 words</b>':'3 of 4 words'}`:''}.`;
   if(x.adult)return `<h2 style="font-size:34px">${R.ok?'Lesson mastered':'Good work today'}</h2>${starsHTML(R.stars,['Read the story','Understood it','Grew today'])}${SURP}${nums}
     ${jump!=null?`<p style="font-size:20px">${jump>0?`▲ ${jump} more words per minute than your first reading.`:'Speed comes with practice.'}</p>`:''}
-    <div class="note">${R.ok?(c.easier?'You mastered the easier version, so this lesson counts as done.':'The next lesson opens tomorrow.'):rule+' Next time you’ll start from Listen.'}</div><button class="pri wide" data-a="x-fin">Back to my page</button>`;
+    <div class="note">${R.ok?(c.easier?'You mastered the easier version, so this lesson counts as done.':'The next lesson opens tomorrow.'):rule+' Next time you’ll start from Listen.'}</div>${BIHASA.recorder.card('x:'+x.id,c.n,c.lv)}<button class="pri wide" data-a="x-fin">Back to my page</button>`;
   return `<h2 style="font-size:34px;text-align:center">${R.ok?`Galing! You mastered ${esc(title)}!`:'Good work today!'}</h2>
   ${starsHTML(R.stars,['Read the story','Understood it','Grew today'])}
   <p style="font-size:21px;text-align:center;margin:14px 0">${growth}</p>${SURP}
   <div class="note">${R.ok?(c.easier?'You mastered the easier version, so this lesson counts as done. Your plant grew!':'Your plant grew! The next story opens tomorrow. Come back and read again!'):`Read this story once more next time to master it. ${rule} <span class="fil">Konti na lang!</span>`}</div>
   <details class="card" style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">For grown-ups: the numbers</summary>${nums}</details>
+  ${BIHASA.recorder.card('x:'+x.id,c.n,c.lv)}
   <button class="pri wide" data-a="x-fin">Back to my page</button>`}
 
 function xplace(){
@@ -963,6 +957,7 @@ function placeEnd(x,lv){const P=V.pl;x.level=lv;x.cur=null;
 /* ---------- learner actions ---------- */
 function xAct(a,b){
   const v=b.dataset.v,x=xr();
+  if(SC.act(a,b,!x?null:V.view==='xplace'&&V.pl&&V.pl.lv?CK.P[V.pl.lv]:x.cur&&x.cur.n?xstory(x.cur.n,x.cur.lv):null))return;
   if(a==='x-home'){hush();go('xhome');return}
   if(a==='x-new'){V.np=PICK[Math.floor(Math.random()*PICK.length)];go('xnew');return}
   if(a==='x-pic'){V.np=v;document.querySelectorAll('.pics button').forEach(e=>e.classList.toggle('on',e.dataset.v===v));return}
@@ -982,7 +977,7 @@ function xAct(a,b){
   if(a==='x-adult'){x.adult=!x.adult;save();render();return}
   if(a==='x-snd'){try{localStorage.setItem('dunong-sound',soundOn()?'off':'on')}catch(e){}if(soundOn())sfx('right');render();return}
   if(a==='x-drop'){x.cur=null;save();render();return}
-  if(a==='x-rm'){if(V.ask==='xrm'){data.lsess=data.lsess.filter(s=>s.learner!==x.id);data.learners=data.learners.filter(l=>l.id!==x.id);save();go('xhome')}else{V.ask='xrm';render()}return}
+  if(a==='x-rm'){if(V.ask==='xrm'){BIHASA.recorder.forget('x:'+x.id);data.lsess=data.lsess.filter(s=>s.learner!==x.id);data.learners=data.learners.filter(l=>l.id!==x.id);save();go('xhome')}else{V.ask='xrm';render()}return}
   if(a==='x-exit'){hush();V.xplay=false;save();go('xme');return}
   if(a==='x-fin'){const R=x.cur&&x.cur.result;V.grew=!!(R&&R.ok);V.cheered=false;x.cur=null;save();go('xme');if(V.grew)setTimeout(()=>{V.grew=false},1500);return}
   if(a==='x-step'){nextStep(x);return}
@@ -1059,7 +1054,7 @@ async function trySync(force){const s=SY();if(!s||syncing||s.state==='revoked'||
     have:data.sessions.map(x=>x.id)};
   try{const r=await api('/sync',{body,token:s.token});const ok=new Set(r.saved);data.sessions.forEach(x=>{if(ok.has(x.id))x.up=1});
     if(r.erased&&r.erased.length){const er=new Set(r.erased),names=data.children.filter(c=>er.has(c.id)).map(c=>c.name);
-      data.children=data.children.filter(c=>!er.has(c.id));data.sessions=data.sessions.filter(x=>!er.has(x.child));
+      BIHASA.recorder.forget(...r.erased.map(i=>'c:'+i));data.children=data.children.filter(c=>!er.has(c.id));data.sessions=data.sessions.filter(x=>!er.has(x.child));
       if(names.length)toast('Removed at your coordinator\'s request: '+names.join(', '))}
     s.last=r.at;s.org=r.org||s.org;s.state='ok';saveKeys();saveLocal()}
   catch(e){if(e.status===401||e.status===403){s.state='revoked';saveKeys()}}
@@ -1337,7 +1332,7 @@ function skit(){const g=grp(),s=SK.find(z=>z.id===V.sk);if(!s)return skits();
    <table class="cast"><tbody>${s.roles.map(([k,n,d])=>`<tr><td><span class="rchip" style="background:${col[k]}">${esc(n)}</span><br><span class="muted">${esc(d)} · ${skWords(s,k)} words</span></td>
     <td><select data-role="${k}" class="castsel" aria-label="Reader for ${esc(n)}">${opts(cast[k])}</select></td></tr>`).join('')}</tbody></table>
    <div class="row" style="margin-top:10px"><button data-a="skauto">Fill the parts for me</button>${castIds.length?`<label class="muted">Show the lines of <select id="hlr" class="castsel2"><option value="">everyone</option>${castIds.map(id=>`<option value="${id}" ${V.hlr===id?'selected':''}>${esc(castName(id))}</option>`).join('')}</select></label>`:''}</div></div>
-  ${lessonPic(SKP[s.id],'wide',true)}
+  ${EX.skitBar(s)}${lessonPic(SKP[s.id],'wide',true)}
   <p class="muted"><b>Props (optional):</b> ${esc(s.props)}</p>
   <div class="script" id="script">${s.lines.map(([k,t])=>{const r=s.roles.find(z=>z[0]===k),nm=k==='ALL'?'Everyone':r[1],who=k==='ALL'?'':castName(cast[k]);
     const dim=mine&&k!=='ALL'&&!mine.has(k);
@@ -1441,6 +1436,7 @@ $('homeb').addEventListener('click',()=>{const to=homeFor(V.view);
 
 /* ---------- actions for the new screens ---------- */
 function extraAct(a,b,v){
+  if(EX.act(a,b,v))return true;
   if(a==='skits'){go('skits');return true}
   if(a==='skl'){V.skl=v;render();return true}
   if(a==='sk'){V.cast=null;V.hlr=null;go('skit',{sk:v});return true}
@@ -1463,6 +1459,9 @@ function extraAct(a,b,v){
   if(a==='savehot'){V.cheered=false;V.res.note=($('nt').value||'').trim();const R=V.res;R.stars=grpStars(R,[...data.sessions,R]);data.sessions.push(R);markSeen(PC(child()));save();toast('Saved. Now a hot read!');
     hush();go('prep',{n:R.lesson,check:null,rt:'Hot'});return true}
   return false}
+
+/* expression and phrasing (expression.js) */
+const EX=BIHASA.expression({esc,go,render,say:xsay,stop:hush,canSpeak,view:()=>V,data:()=>data,learner:xr,child,story,lessons:L,skits:SK,skitPics:SKP,colours:ROLE_COL,expr:EXPR});
 
 try{let ch=false;[...data.children.map(PC),...data.learners.map(PX)].forEach(P=>{if(!Array.isArray(P.o.seenRw)){markSeen(P);ch=true}});if(ch)localStorage.setItem('bg-data',JSON.stringify(data))}catch(e){}
 render();
