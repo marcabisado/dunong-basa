@@ -11,13 +11,16 @@ What to make is in tools/audio/run.json; anything it leaves out, such as the voi
     stories       which stories to read, as "lesson level", once at each speed named in story_speeds
     lessons       lesson numbers: record everything the app says for them. In English, all three stories and every word,
                   question, choice and "talk about it" line; in Filipino, the word meanings
+    lessons_fil   the same for the Filipino versions, all in the Filipino voice
     words, lines  other single words and sentences to say once per voice
     line_speeds   language -> speed for lines and meanings; words use the "word" speed
     hold          optional: stories, as "lesson level", that wait because their text is about to change
     filipino_words  optional: Filipino words inside the English stories, said alone by the Filipino voice
-    lists         optional: files next to run.json with other approved clips, as [{file, lang, voice, text}], at the "word" speed.
+    lists         optional: files next to run.json with other approved clips, as [{file, lang, voice, text}], at the "word" speed;
+                  an entry can have a lead_in of its own.
                   For text approved ahead of its page, such as the letters level
-    lead_in       optional, for lists: language -> a sentence the voice should imagine it has just said. It is not spoken.
+    say_as        optional: Filipino word -> what to send instead, when the word alone comes out wrong
+    lead_in       optional, for lists and for one or two Filipino words alone: language -> a sentence the voice should imagine it has just said. It is not spoken.
                   It keeps very short text in the right language, because this model has no language setting
     find_voices   optional: list library voices for these languages in voices.json (costs no credits)
 
@@ -37,14 +40,20 @@ SETTINGS = {"stability": 0.5, "similarity_boost": 0.75, "style": 0, "use_speaker
 MAX_CHARS = 10000  # per request, for this model
 
 LOAD_STORIES = """
-global.BIHASA={stories:[]};const fs=require('fs'),dir=process.argv[1];
-for(const f of fs.readdirSync(dir).filter(f=>f.endsWith('.js')).sort())(0,eval)(fs.readFileSync(dir+'/'+f,'utf8'));
-process.stdout.write(JSON.stringify(BIHASA.stories))"""
+global.BIHASA={stories:[],storiesFil:[]};const fs=require('fs');
+for(const dir of ['stories','stories-fil'].map(d=>process.argv[1]+'/'+d).filter(fs.existsSync))
+  for(const f of fs.readdirSync(dir).filter(f=>f.endsWith('.js')).sort())(0,eval)(fs.readFileSync(dir+'/'+f,'utf8'));
+process.stdout.write(JSON.stringify([BIHASA.stories,BIHASA.storiesFil]))"""
 
 
 def stop(message):
     print("::error::" + message if os.environ.get("GITHUB_ACTIONS") else message)
     sys.exit(1)
+
+
+def bare_fil(word):
+    """The same for a Filipino story: only what is before the first and after the last letter goes."""
+    return re.sub("^[^A-Za-zÀ-ÿ]+|[^A-Za-zÀ-ÿ]+$", "", word)
 
 
 def bare(word):
@@ -53,30 +62,30 @@ def bare(word):
 
 
 def load_content(folder):
-    stories = json.loads(subprocess.run(["node", "-e", LOAD_STORIES, str(folder / "stories")],
-                                        check=True, capture_output=True, text=True).stdout)
+    both = json.loads(subprocess.run(["node", "-e", LOAD_STORIES, str(folder)], check=True, capture_output=True, text=True).stdout)
     page = (folder / "index.html").read_text(encoding="utf-8")
-    return {(s["n"], s["lv"]): s for s in stories}, page
+    english, filipino = ({(s["n"], s["lv"]): s for s in stories} for stories in both)
+    return english, filipino, page
 
 
-def plan(run, folder, stories, page):
+def plan(run, folder, stories, filipino, page):
     """Every clip the run asks for, whether or not it exists already."""
-    spoken = [t for s in stories.values() for t in
+    spoken = [t for s in [*stories.values(), *filipino.values()] for t in
               [s["x"], s["k"], *(t for v in s["v"] for t in v), *(q for q, _ in s["q"]), *(c for m in s["mc"] for c in m)]]
     approved = "\n".join(spoken) + "\n" + page
     clips = []
 
-    def add(kind, label, lang, text, speed, only=None, lead_in=None):
+    def add(kind, label, lang, text, speed, only=None, lead_in=None, say=None):
         if len(text) > MAX_CHARS:
             stop(f"{label} is longer than {MAX_CHARS} characters")
         for name, voice in run["voices"].get(lang, {}).items():
             if only and name != only:
                 continue
             settings = {**SETTINGS, "speed": run["speeds"][speed]}
-            key = json.dumps([MODEL, FORMAT, voice, settings, text] + ([lead_in] if lead_in else []), sort_keys=True, ensure_ascii=False)
+            key = json.dumps([MODEL, FORMAT, voice, settings, say or text] + ([lead_in] if lead_in else []), sort_keys=True, ensure_ascii=False)
             clips.append({"id": hashlib.sha256(key.encode()).hexdigest()[:16], "kind": kind, "label": label, "lang": lang,
                           "voice": name, "voice_id": voice, "speed": speed, "settings": settings, "text": text,
-                          **({"lead_in": lead_in} if lead_in else {})})
+                          **({"lead_in": lead_in} if lead_in else {}), **({"say": say} if say else {})})
 
     for ref in run.get("stories", []):
         n, lv = ref.split()
@@ -102,7 +111,7 @@ def plan(run, folder, stories, page):
             texts["line"].setdefault("fil", []).extend(f for _, f in s["v"])
     if foreign and run.get("lessons"):
         said = {bare(w) for n in run["lessons"] for s in stories.values() if s["n"] == n for w in s["x"].split()}
-        texts["word"].setdefault("fil", []).extend(sorted(foreign & said))
+        texts["word"].setdefault("fil", []).extend(sorted((foreign & said) - set(texts["line"].get("fil", []))))
     everywhere = {bare(w) for s in stories.values() for w in s["x"].split()}
     for kind, by_lang in texts.items():
         for lang, wanted in by_lang.items():
@@ -116,11 +125,26 @@ def plan(run, folder, stories, page):
                 if text not in approved:
                     stop(f"Not in the published app, so not recorded: {text}")
                 add(kind, text[:40], lang, text, "word" if kind == "word" else run["line_speeds"][lang])
+    everywhere = {bare_fil(w) for s in filipino.values() for w in s["x"].split()}
+    for n in run.get("lessons_fil", []):
+        lesson = [s for s in filipino.values() if s["n"] == n]
+        if not lesson:
+            stop(f"Lesson {n} is not published in Filipino yet, so it cannot be recorded")
+        for s in lesson:
+            for speed in run["story_speeds"]:
+                add("story", f"lesson {n} {s['lv']}", "fil", " ".join(s["x"].split()), speed)
+        words = [bare_fil(w) for s in lesson for w in s["x"].split()] + [w for s in lesson for w, _ in s["v"]]
+        lines = [t for s in lesson for t in [s["k"], *(m for _, m in s["v"]), *(q for q, _ in s["q"]), *(c for m in s["mc"] for c in m)]]
+        for kind, texts, speed in (("word", [w.lower() if w.lower() in everywhere else w for w in words if w], "word"),
+                                   ("line", [t for t in lines if t not in words], run["line_speeds"]["fil"])):
+            for text in dict.fromkeys(texts):
+                add(kind, text[:40], "fil", text, speed, None, run["lead_in"]["fil"] if len(text.split()) < 3 else None,
+                    run.get("say_as", {}).get(text) if kind == "word" else None)
     for name in run.get("lists", []):
         for c in json.loads((folder / name).read_text(encoding="utf-8")):
             if c["voice"] not in run["voices"].get(c["lang"], {}):
                 stop(f"{c['file']} needs the voice {c['voice']}, which is not in run.json")
-            add("list", c["file"], c["lang"], c["text"], "word", c["voice"], run.get("lead_in", {}).get(c["lang"]))
+            add("list", c["file"], c["lang"], c["text"], "word", c["voice"], c.get("lead_in") or run.get("lead_in", {}).get(c["lang"]))
     return list({c["id"]: c for c in clips}.values())
 
 
@@ -155,11 +179,11 @@ def word_starts(text, alignment):
 
 def make(clip, key, out):
     answer = call(f"text-to-speech/{clip['voice_id']}/with-timestamps?output_format={FORMAT}", key,
-                  {"text": clip["text"], "model_id": MODEL, "voice_settings": clip["settings"],
+                  {"text": clip.get("say", clip["text"]), "model_id": MODEL, "voice_settings": clip["settings"],
                    **({"previous_text": clip["lead_in"]} if "lead_in" in clip else {})})
     name = f"{clip['voice'].lower()}-{clip['id']}.mp3"
     (out / name).write_bytes(base64.b64decode(answer["audio_base64"]))
-    starts = word_starts(clip["text"], answer.get("alignment"))
+    starts = word_starts(clip.get("say", clip["text"]), answer.get("alignment"))
     if starts is None:
         print(f"::warning::No word timings for {clip['label']} ({clip['voice']})")
     return {**{k: v for k, v in clip.items() if k != "id"}, "model": MODEL, "f": name, "w": starts}
@@ -193,12 +217,12 @@ def main():
     packed = {f.stem for folder in (args.content, pathlib.Path(__file__).parent.parent / "bihasa")
               for f in (folder / "audio").rglob("*.mp3")}
     new = [c for c in clips if c["id"] not in packed and (c["id"] not in done or not (args.out / done[c["id"]]["f"]).exists())]
-    cost = sum(len(c["text"]) for c in new)
+    cost = sum(len(c.get("say", c["text"])) for c in new)
 
     print(f"{len(clips)} clips asked for, {len(clips) - len(new)} already made, {len(new)} to make")
     for voice in dict.fromkeys(c["voice"] for c in new):
         mine = [c for c in new if c["voice"] == voice]
-        print(f"  {voice}: {len(mine)} clips, {sum(len(c['text']) for c in mine):,} credits")
+        print(f"  {voice}: {len(mine)} clips, {sum(len(c.get('say', c['text'])) for c in mine):,} credits")
     print(f"Estimate: {cost:,} credits (limit for this run: {run['max_credits']:,})")
     if cost > run["max_credits"]:
         stop(f"This run would use about {cost:,} credits, over its limit of {run['max_credits']:,}. Nothing was made.")

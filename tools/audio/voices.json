@@ -78,5 +78,13 @@
   "barrio",
   "palay",
   "tuyo"
- ]
+ ],
+ "lead_in": {
+  "fil": "Magandang umaga, mga bata. Basahin natin ang mga pantig at salitang Filipino."
+ },
+ "say_as": {
+  "sa": "sa.",
+  "ko": "ko.",
+  "ng": "nang."
+ }
 }

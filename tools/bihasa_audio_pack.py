@@ -2,6 +2,7 @@
 """Turn the clips made by bihasa_audio.py into the small files the app plays. Needs ffmpeg.
 
     python3 tools/bihasa_audio_pack.py 1        lessons of month 1  -> bihasa/audio/month-01.js
+    python3 tools/bihasa_audio_pack.py fil-1    the Filipino stories of month 1  -> bihasa/audio/month-01-fil.js
     python3 tools/bihasa_audio_pack.py common   instructions and placement words, for every month -> bihasa/audio/clips.js
 
 It reads the clips from tools/audio/out, and writes the sound to bihasa/audio/en and fil, one file per clip, named by the clip's
@@ -19,6 +20,7 @@ app = here.parent.parent / "bihasa"
 START = "(BIHASA.clips.packs=BIHASA.clips.packs||[]).push("
 NOTE = """/* Recorded audio, written by tools/bihasa_audio_pack.py. Do not edit by hand.
    stories: for each speed, the clip and when each word starts, in seconds. en, fil: the exact text -> its clip.
+   mix: the Filipino words that English stories use.
    sum: a checksum of the story text; when the text changes, the clip is no longer used. bytes: the size of all these clips. */
 """
 
@@ -51,12 +53,14 @@ def encode(source, target, story):
 
 def pack(which):
     setup = json.loads((here / "voices.json").read_text(encoding="utf-8"))
-    stories, page = audio.load_content(app)
+    english, filipino, page = audio.load_content(app)
     common = which == "common"
-    month = 0 if common else int(which)
+    fil = which.startswith("fil-")
+    month = 0 if common else int(which.removeprefix("fil-"))
+    stories = filipino if fil else english
     run = {**setup, "words": setup["common_words"], "lines": setup["common_lines"]} if common else \
-          {**setup, "lessons": [n for n in range(month * 4 - 3, month * 4 + 1) if (n, "binhi") in stories]}
-    target = app / "audio" / ("clips.js" if common else f"month-{month:02}.js")
+          {**setup, "lessons_fil" if fil else "lessons": [n for n in range(month * 4 - 3, month * 4 + 1) if (n, "binhi") in stories]}
+    target = app / "audio" / ("clips.js" if common else f"month-{month:02}{'-fil' if fil else ''}.js")
 
     index = here / "out/manifest.json"
     made = json.loads(index.read_text(encoding="utf-8")) if index.exists() else {}
@@ -64,9 +68,9 @@ def pack(which):
     old = json.loads(before.split(START)[1].rsplit(");", 1)[0]) if START in before else {"stories": []}
     times = {clip: w for s in old["stories"] for clip, w in s["speeds"].values()}
 
-    out, jobs, files, missing = {"month": month, "bytes": 0, "stories": [], "en": {}, "fil": {}}, [], set(), []
+    out, jobs, files, missing = {"month": month, **({"set": "fil"} if fil else {}), "bytes": 0, "stories": [], "en": {}, "fil": {}, "mix": []}, [], set(), []
     by_story = {}
-    for clip in audio.plan(run, here, stories, page):
+    for clip in audio.plan(run, here, english, filipino, page):
         name, file, story = clip["id"], app / "audio" / clip["lang"] / (clip["id"] + ".mp3"), clip["kind"] == "story"
         if not file.exists():
             if name not in made:
@@ -81,6 +85,8 @@ def pack(which):
             entry["speeds"][clip["speed"]] = [name, made[name]["w"] if name in made else times[name]]
         else:
             out[clip["lang"]][clip["text"]] = name
+            if not fil and clip["text"] in setup["filipino_words"]:
+                out["mix"].append(clip["text"])
     with ThreadPoolExecutor(4) as pool:
         list(pool.map(lambda job: encode(*job), jobs))
     out["stories"] = list(by_story.values())
@@ -96,6 +102,6 @@ def pack(which):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2 or not re.fullmatch(r"common|\d+", sys.argv[1]):
+    if len(sys.argv) != 2 or not re.fullmatch(r"common|(fil-)?\d+", sys.argv[1]):
         sys.exit(__doc__)
     pack(sys.argv[1])
