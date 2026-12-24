@@ -188,14 +188,16 @@ addEventListener('error',e=>{const s=e.target;if(s.src&&s.src.includes('/bihasa/
 <script src="/bihasa/stories-fil/month-01.js?v=8864c979"></script>
 <script src="/bihasa/checks.js?v=6ade41dd"></script>
 <script src="/bihasa/skits.js?v=f6399a1e"></script>
-<script src="/bihasa/audio/clips.js?v=8fdf8199"></script>
+<script src="/bihasa/audio/month-01.js?v=978c7a73"></script>
+<script src="/bihasa/audio/clips.js?v=cafc6cb3"></script>
 <script src="/bihasa/record.js?v=d12d4b28"></script>
-<script src="/bihasa/audio.js?v=28436e73"></script>
+<script src="/bihasa/audio.js?v=20f1aa18"></script>
 <script src="/bihasa/listen.js?v=cfd9ffe1"></script>
 <script src="/bihasa/selfcheck.js?v=a41d7db2"></script>
 <script src="/bihasa/phrasing.js?v=1d55093b"></script>
 <script src="/bihasa/expression.js?v=69f48300"></script>
 <script src="/bihasa/filipino.js?v=309c6eab"></script>
+<script src="/bihasa/downloads.js?v=5eab51ea"></script>
 <script>
 {
 if(BIHASA.missing){document.getElementById('app').innerHTML='<div class="card"><b>Hindi na-load nang buo ang Bihasa.</b><p>Mahina yata ang internet. Ligtas ang records mo sa phone na ito.</p><button class="pri" onclick="location.reload()">Subukan ulit</button></div>';throw new Error('Bihasa files did not load')}
@@ -376,6 +378,7 @@ function home(){
   <div class="card" style="margin-top:22px"><b>📘 Gabay para sa magulang at tutors</b><p class="muted" style="margin:4px 0 10px">Reading tips para sa magulang at kung paano magpatakbo ng reading group, sa Tagalog at English. Sa Tagalog din: bilis ng pagbasa ayon sa grade, repeated reading, pagbasa para sa adults, at pagsisimula ng reading program sa simbahan. Puwedeng i-print bilang handouts.</p><div class="row"><a class="btn" href="/gabay/" style="text-decoration:none">Tagalog</a><a class="btn" href="/guides/" style="text-decoration:none">English</a></div></div>
   <p class="muted" style="margin:10px 2px 0">🔒 Privacy: ano ang naka-save at sino ang nakakakita · <a href="/privacy/tl/">Tagalog</a> · <a href="/privacy/">English</a></p>
   <div class="card" style="margin-top:14px"><b>🏅 Certificates</b><p class="muted" style="margin:4px 0 10px">Mag-print o mag-save ng certificates para sa month badges, surprise rewards, pag-akyat ng level, o sarili ninyong award.</p><button data-a="cert">Gumawa ng certificates</button></div>
+  ${BIHASA.downloads.card()}
   <div class="card" style="margin-top:14px"><b>Backup</b><p class="muted" style="margin:4px 0 10px">Sa phone na ito lang naka-save ang lahat. Mag-save ng backup file paminsan-minsan, lalo na bago magpalit ng phone.</p>
   <div class="row"><button data-a="backup">I-save ang backup file</button><label class="muted" style="display:inline-flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:12px;padding:8px 14px;min-height:44px;cursor:pointer">I-restore mula sa file<input type="file" id="rf" accept=".json,application/json" hidden></label></div></div>
   <p class="muted" style="margin-top:18px;font-size:14px">Story pictures: Sweet Publishing, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>, from <a href="https://www.openbiblestories.org" target="_blank" rel="noopener">unfoldingWord Open Bible Stories</a> and Wikimedia Commons.</p>`;
@@ -443,7 +446,7 @@ function prep(){
   <h3 style="font-size:22px;margin-top:18px">Words to know</h3>
   <p class="muted">Go over these first.${canSpeak()?' Tap a word to hear it.':''}</p>
   <div class="vocab">${s.v.map(([e,f])=>`<button data-a="say" data-v="${esc(e)}"><b>${esc(e)}</b><small>${esc(f)}</small></button>`).join('')}</div>
-  ${V.rt==='Hot'&&canSpeak()?`<div class="note">For a hot read, let the child listen to the story first, following with a finger.<div class="row" style="margin-top:8px"><button data-a="listen">Listen to the story</button></div></div>`:''}
+  ${V.rt==='Hot'&&canSpeak()?`<div class="note">For a hot read, let the child listen to the story first, following with a finger.<div class="row" style="margin-top:8px"><button data-a="listen">Listen to the story</button>${BIHASA.audio.paceBar(s.n,s.lv)}</div></div>`:''}
   ${V.rt==='Hot'?EX.bar(s):''}<div class="story xs">${s.w.map((w,i)=>`<span class="w" data-x="${i}">${esc(w)}</span>${V.rt==='Hot'?EX.mark(s,i):''}`).join(' ')}</div>
   ${V.rt==='Hot'?BIHASA.recorder.card('c:'+V.child,V.n,s.lv,{ask:!isAdult(child())}):''}
   <button class="pri" data-a="toread" style="width:100%;font-size:19px">Ready? Start the timed reading</button>`;
@@ -819,6 +822,7 @@ function xhome(){
   <p class="muted">Each learner has their own path. <span class="fil">Sino ang magbabasa ngayon?</span></p>
   <div class="kids">${data.learners.map(x=>`<button class="card who" data-a="x-me" data-id="${x.id}"><span class="pic">${pic(x.pic,44)}</span><span><b>${esc(x.name)} ${badge(monthOf(lessonsOf(PX(x)).size),26)}</b><span class="muted">${x.level?XN[x.level]+(x.adult?'':' · '+XG[x.level]):'New: start with placement'}</span></span></button>`).join('')}</div>
   <div class="row" style="margin-top:16px"><button class="pri" data-a="x-new">+ Add a learner</button></div>
+  ${BIHASA.downloads.card()}
   <p class="muted" style="margin-top:22px">Learner records stay on this phone and are included in the backup file on the Reading groups page.</p>`}
 function modeTabs(on){return `<div class="seg" role="tablist"><button class="${on==='g'?'on':''}" data-a="home">Reading groups</button><button class="${on==='x'?'on':''}" data-a="x-home">Self-learners</button><button class="${on==='o'?'on':''}" data-a="o-home">Simbahan o school</button></div>`}
 function xnew(){const p=V.np||PICK[0];
@@ -890,10 +894,10 @@ function xsess(){
   if(st==='cold')return `${stepHead(x,'First reading','Read this new story out loud once, the best you can.','Basahin ang bagong kuwento nang malakas.')}${!V.xrun||V.xrun.state==='ready'?FL.sw(c.n,c.lv):''}${xtimer(s,'cold')}`;
   if(st==='hot')return `${stepHead(x,'Last reading','Read the story once more. See how much you have grown!','Basahin muli. Tingnan kung gaano ka na kabilis!')}${xtimer(s,'hot')}`;
   if(st==='words')return `${stepHead(x,'Words to know','Tap each word to hear it.','I-tap ang bawat salita para marinig.')}${c.lupa?'':FL.sw(c.n,c.lv)}
-   <div class="vocab big3">${s.v.map(([e,f])=>`<button data-a="x-say" data-v="${esc(e)}"><b>${esc(e)}</b><small>${esc(f)}</small></button>`).join('')}</div>
+   <div class="vocab big3">${s.v.map(([e,f])=>`<button data-a="x-say" data-v="${esc(e)}" data-m="${esc(f)}"><b>${esc(e)}</b><small>${esc(f)}</small></button>`).join('')}</div>
    <button class="pri wide" data-a="x-step">Next</button>`;
   if(st==='listen'){const p=V.xplay;return `${stepHead(x,'Listen','Listen to the story. Follow each line with your finger.','Makinig at sundan ng daliri ang bawat linya.')}
-   ${lessonPic(c.n,'wide',true)}<div class="row"><button class="pri" data-a="x-play">${p?'⏸ Stop':'▶ Play the story'}</button></div>
+   ${lessonPic(c.n,'wide',true)}<div class="row"><button class="pri" data-a="x-play">${p?'⏸ Stop':'▶ Play the story'}</button>${BIHASA.audio.paceBar(s.n,s.lv)}</div>
    ${xstoryHTML(s,'none',null,null,true)}<button class="pri wide" data-a="x-step">Next</button>`}
   if(st==='practice')return `${stepHead(x,'Practice','Read the story out loud two times. Tap a word you don’t know to hear it.','Basahin nang dalawang beses. I-tap ang salitang hindi mo alam.')}
    ${EX.bar(s)}${xstoryHTML(s,'say',null,null,true)}${BIHASA.recorder.card('x:'+x.id,c.n,c.lv)}<div class="row"><button data-a="x-pr">I read it (${c.pr}/2)</button><button class="pri" data-a="x-step" ${c.pr<1?'disabled':''}>Next</button></div>`;
@@ -904,13 +908,13 @@ function xsess(){
    <div class="row">${k<se.length-1?`<button class="pri" data-a="x-echo">I said it. Next line</button>`:`<button class="pri" data-a="x-step">I said it. Next</button>`}</div>`}
   if(st==='quiz'){const all=c.q.every(z=>z.a!=null);
    return `${stepHead(x,'Questions','Tap the best answer. Try not to look back at the story.','I-tap ang pinakamagandang sagot.')}
-   ${s.q.map(([qq],i)=>{const z=c.q[i];return `<div class="mcq"><p>${i+1}. ${esc(qq)} ${canSpeak()?`<button class="ghost spk" data-a="x-say" data-v="${esc(qq)}" aria-label="Hear the question">🔊</button>`:''}</p>
+   ${s.q.map(([qq],i)=>{const z=c.q[i];return `<div class="mcq"><p>${i+1}. ${esc(qq)} ${canSpeak()?`<button class="ghost spk" data-a="x-say" data-v="${esc(qq)}" data-c="${esc(JSON.stringify(z.o.map(o=>o[0])))}" aria-label="Hear the question">🔊</button>`:''}</p>
      <div class="choices col">${z.o.map(([t,ok],j)=>`<button class="${z.a==null?'':ok?'y':z.a===j?'n':''}" data-a="x-ans" data-i="${i}" data-v="${j}" ${z.a!=null?'disabled':''}>${esc(t)}</button>`).join('')}</div>
      ${z.a!=null&&!z.o[z.a][1]?`<p class="muted">The best answer is: <b>${esc(z.o.find(o=>o[1])[0])}</b></p>`:''}</div>`}).join('')}
    <button class="pri wide" data-a="x-step" ${all?'':'disabled'}>Next</button>`}
   if(st==='find')return xfind(c.find,'Find it',x,'Listen to the word, then tap it.','Pakinggan ang salita, tapos i-tap ito.');
   if(st==='talk')return `${stepHead(x,'Talk about it','Think about this, or talk about it with someone at home.','Pag-isipan ito, o pag-usapan kasama ang pamilya.')}
-   <div class="card" style="font-size:22px">${esc(s.k)}</div><button class="pri wide" data-a="x-step" style="margin-top:14px">Finish</button>`;
+   <div class="card" style="font-size:22px">${esc(s.k)} ${canSpeak()?`<button class="ghost spk" data-a="x-say" data-v="${esc(s.k)}" aria-label="Hear the question">🔊</button>`:''}</div><button class="pri wide" data-a="x-step" style="margin-top:14px">Finish</button>`;
   return xresult(x)}
 function xresult(x){const c=x.cur,R=c.result||{},title=c.n?L[c.n-1].t:'';
   if(V.xnr==null||V.xnrFor!==c){V.xnrFor=c;V.xnr=surpriseHTML(newRewards(PX(x)));markSeen(PX(x));save()}const SURP=V.xnr;
@@ -967,7 +971,9 @@ function xAct(a,b){
   if(a==='x-pic'){V.np=v;document.querySelectorAll('.pics button').forEach(e=>e.classList.toggle('on',e.dataset.v===v));return}
   if(a==='x-me'){hush();V.pl=null;go('xme',{lr:b.dataset.id||V.lr});return}
   if(a==='x-help'){const fil=b.dataset.fil;if(fil&&BIHASA.audio.has(fil,'fil-PH'))xsay(fil,{lang:'fil-PH',rate:0.9});else xsay(b.dataset.en,{rate:0.9});return}
-  if(a==='x-say'){xsay(v,{rate:0.7});return}
+  if(a==='x-say'){const m=b.dataset.m,c=b.dataset.c?JSON.parse(b.dataset.c):[],A=BIHASA.audio;
+    if(m&&A.recorded(m,'fil-PH'))xsay(v,{rate:0.7,onend:()=>xsay(m,{lang:'fil-PH',rate:0.9})});
+    else if(c.length&&[v,...c].every(t=>A.recorded(t)))A.list([v,...c]);else xsay(v,{rate:0.7});return}
   if(!x)return;
   if(a==='x-next'){if(!x.level)return startPlace(x);if(x.cur){go('xsess');autoSay(x);return}
     const n=xnext(x);if(!n||x.lastDone===today()){if(dueWords(x).length)startReview(x);else toast(n?'Today’s lesson is done. See you tomorrow!':'New stories are coming soon!');return}

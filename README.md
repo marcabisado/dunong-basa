@@ -11,6 +11,8 @@ Files: `index.html` (the landing page), `bihasa/` (the reading app, see below), 
 - `bihasa/stories-fil/`: the Filipino versions, same fields, one file per month. `bihasa/filipino.js`: the English and Filipino switch and the Filipino reading. Its results stay in their own list (`data.fil`), apart from English levels, goals and church records.
 - `bihasa/checks.js`: placement and quarterly check passages. `bihasa/skits.js`: Readers' theater.
 - `bihasa/audio.js`: the one place that speaks. It plays the recorded clip listed in `bihasa/audio/clips.js`, or uses the phone's own voice when there is none.
+- `bihasa/downloads.js`: saving recorded audio on the phone, by month.
+- Recorded audio is made by `tools/bihasa_audio.py` (run by `.github/workflows/bihasa-audio.yml` when `tools/audio/run.json` changes on a working branch) and packed for the app by `tools/bihasa_audio_pack.py`.
 - `bihasa/phrasing.js`: works out phrases, question endings and dialogue from the text. `KEEP` and `PART` at the top hold corrections by eye.
 - `bihasa/expression.js`: echo reading, phrase marks, expression practice, skit voices and "practice my part". Nothing in it is scored or saved with the readings.
 - `bihasa/selfcheck.js`: self-learner timed reading and marking. `bihasa/listen.js`: automatic listening, on-device only.
