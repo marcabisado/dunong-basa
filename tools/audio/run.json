@@ -1,1 +1,1 @@
-{"max_credits": 1200, "lists": ["samples.json"]}
+{"max_credits": 1900, "speeds": {"slow": 0.75, "natural": 1.0, "word": 1.0}, "lists": ["patch.json"]}
