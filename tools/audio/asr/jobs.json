@@ -1,0 +1,1374 @@
+[
+{
+"id": "jw:a",
+"f": "tools/audio/out/jen-beb6055d3ce2df71.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "a"
+},
+{
+"id": "jw:Abram",
+"f": "tools/audio/out/jen-470b20b2be2037d3.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "Abram"
+},
+{
+"id": "jw:all",
+"f": "tools/audio/out/jen-15cd92043356619e.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "all"
+},
+{
+"id": "jw:air",
+"f": "tools/audio/out/jen-d8958b2afb7aab6b.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "air"
+},
+{
+"id": "jw:altar",
+"f": "tools/audio/out/jen-2a3834aeff017800.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "altar"
+},
+{
+"id": "jw:am",
+"f": "tools/audio/out/jen-29926397881e01ba.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "am"
+},
+{
+"id": "jw:anoint",
+"f": "tools/audio/out/jen-61fad6e6ddcc02de.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "anoint"
+},
+{
+"id": "jw:an",
+"f": "tools/audio/out/jen-5fe8470796f78fc3.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "an"
+},
+{
+"id": "jw:ate",
+"f": "tools/audio/out/jen-5a04eb01e187b88b.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "ate"
+},
+{
+"id": "jw:been",
+"f": "tools/audio/out/jen-0a575a365487bbb2.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "been"
+},
+{
+"id": "jw:before",
+"f": "tools/audio/out/jen-74f04f119bfbc152.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "before"
+},
+{
+"id": "jw:are",
+"f": "tools/audio/out/jen-17144e7e2a4152f1.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "are"
+},
+{
+"id": "jw:big",
+"f": "tools/audio/out/jen-6532293823cffb71.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "big"
+},
+{
+"id": "jw:Boaz",
+"f": "tools/audio/out/jen-256d76d69b723af4.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "Boaz"
+},
+{
+"id": "jw:boy",
+"f": "tools/audio/out/jen-a9b6873c2ade2fbc.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "boy"
+},
+{
+"id": "jw:bus",
+"f": "tools/audio/out/jen-80babecb80f5d4bc.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "bus"
+},
+{
+"id": "jw:but",
+"f": "tools/audio/out/jen-ba15c454847c45e1.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "but"
+},
+{
+"id": "jw:Caleb",
+"f": "tools/audio/out/jen-264f826e399dce17.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "Caleb"
+},
+{
+"id": "jw:can",
+"f": "tools/audio/out/jen-dcd6b823c25e6055.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "can"
+},
+{
+"id": "jw:Canaan",
+"f": "tools/audio/out/jen-bbbe2db53f124a2a.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "Canaan"
+},
+{
+"id": "jw:carabaos",
+"f": "tools/audio/out/jen-088406aa65b8d0ec.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "carabaos"
+},
+{
+"id": "jw:care",
+"f": "tools/audio/out/jen-b773386ef8b81c0b.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "care"
+},
+{
+"id": "jw:check",
+"f": "tools/audio/out/jen-9e155f30db0acf8b.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "check"
+},
+{
+"id": "jw:city",
+"f": "tools/audio/out/jen-11c2dea7d3cc5708.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "city"
+},
+{
+"id": "jw:come",
+"f": "tools/audio/out/jen-225fed638f59b6ae.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "come"
+},
+{
+"id": "jw:covet",
+"f": "tools/audio/out/jen-ebf3e142c4b63e96.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "covet"
+},
+{
+"id": "jw:dawn",
+"f": "tools/audio/out/jen-06f3a81efc593844.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "dawn"
+},
+{
+"id": "jw:dew",
+"f": "tools/audio/out/jen-3bc1ffc8188337ad.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "dew"
+},
+{
+"id": "jw:die",
+"f": "tools/audio/out/jen-c2e4d1d4c7473e3c.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "die"
+},
+{
+"id": "jw:do",
+"f": "tools/audio/out/jen-64608dfde280a6a3.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "do"
+},
+{
+"id": "jw:don't",
+"f": "tools/audio/out/jen-f85956248c3f95c2.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "don't"
+},
+{
+"id": "jw:done",
+"f": "tools/audio/out/jen-1e5ccb6b644505b7.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "done"
+},
+{
+"id": "jw:dove",
+"f": "tools/audio/out/jen-67f996be748cf0ef.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "dove"
+},
+{
+"id": "jw:eighty",
+"f": "tools/audio/out/jen-14f4ab897816ea29.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "eighty"
+},
+{
+"id": "jw:Eli",
+"f": "tools/audio/out/jen-665e863f745be326.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "Eli"
+},
+{
+"id": "jw:Eli's",
+"f": "tools/audio/out/jen-b1766af5da9e3aaa.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "Eli's"
+},
+{
+"id": "jw:Eliezer",
+"f": "tools/audio/out/jen-e543f04bebf8bdb5.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "Eliezer"
+},
+{
+"id": "jw:Eve",
+"f": "tools/audio/out/jen-f2663c7e42c848df.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "Eve"
+},
+{
+"id": "jw:Eliab",
+"f": "tools/audio/out/jen-8b72ed780932d560.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "Eliab"
+},
+{
+"id": "jw:familiar",
+"f": "tools/audio/out/jen-6ac9aeba083f5956.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "familiar"
+},
+{
+"id": "jw:feared",
+"f": "tools/audio/out/jen-2d82473d776482a5.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "feared"
+},
+{
+"id": "jw:father",
+"f": "tools/audio/out/jen-39ed87176e38d254.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "father"
+},
+{
+"id": "jw:for",
+"f": "tools/audio/out/jen-19fd4b639dab3015.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "for"
+},
+{
+"id": "jw:forgotten",
+"f": "tools/audio/out/jen-e4a2a7c5f5189ccf.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "forgotten"
+},
+{
+"id": "jw:frightened",
+"f": "tools/audio/out/jen-30de91356660489b.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "frightened"
+},
+{
+"id": "jw:Goliath",
+"f": "tools/audio/out/jen-dc63603f73669f30.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "Goliath"
+},
+{
+"id": "jw:goodbye",
+"f": "tools/audio/out/jen-aa1b9d3cb6f9a998.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "goodbye"
+},
+{
+"id": "jw:had",
+"f": "tools/audio/out/jen-c5eb362947df0fff.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "had"
+},
+{
+"id": "jw:Haran",
+"f": "tools/audio/out/jen-414d4e4c24a11c69.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "Haran"
+},
+{
+"id": "jw:heart",
+"f": "tools/audio/out/jen-b5b0a124fb272e44.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "heart"
+},
+{
+"id": "jw:hears",
+"f": "tools/audio/out/jen-a3e2071b4cb57644.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "hears"
+},
+{
+"id": "jw:heir",
+"f": "tools/audio/out/jen-2702e3af588565a8.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "heir"
+},
+{
+"id": "jw:honey",
+"f": "tools/audio/out/jen-198b3f9ea662c10f.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "honey"
+},
+{
+"id": "jw:hid",
+"f": "tools/audio/out/jen-b67aff1ad93810e0.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "hid"
+},
+{
+"id": "jw:hit",
+"f": "tools/audio/out/jen-1e0a0a85076427c9.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "hit"
+},
+{
+"id": "jw:Horeb",
+"f": "tools/audio/out/jen-0c93a0f81cd1ee6e.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "Horeb"
+},
+{
+"id": "jw:hugged",
+"f": "tools/audio/out/jen-bf46dcce6c2160fb.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "hugged"
+},
+{
+"id": "jw:I",
+"f": "tools/audio/out/jen-d884c7e10d74f4f2.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "I"
+},
+{
+"id": "jw:in",
+"f": "tools/audio/out/jen-b6c1c1c40270180e.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "in"
+},
+{
+"id": "jw:Isaac",
+"f": "tools/audio/out/jen-4ce3edcde9343811.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "Isaac"
+},
+{
+"id": "jw:Israel",
+"f": "tools/audio/out/jen-0d32afb60f6f12a8.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "Israel"
+},
+{
+"id": "jw:it",
+"f": "tools/audio/out/jen-4a472024564eb6bc.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "it"
+},
+{
+"id": "jw:Jesse",
+"f": "tools/audio/out/jen-1a6dcd069cdb4fbd.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "Jesse"
+},
+{
+"id": "jw:Jesse's",
+"f": "tools/audio/out/jen-9ead843f51f9da71.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "Jesse's"
+},
+{
+"id": "jw:Laban",
+"f": "tools/audio/out/jen-4f2925ddb0feebb2.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "Laban"
+},
+{
+"id": "jw:long",
+"f": "tools/audio/out/jen-3653902907df7c8e.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "long"
+},
+{
+"id": "jw:lion",
+"f": "tools/audio/out/jen-4fd02efe3741e47c.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "lion"
+},
+{
+"id": "jw:joy",
+"f": "tools/audio/out/jen-1660b7ce5dae3df7.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "joy"
+},
+{
+"id": "jw:loyalty",
+"f": "tools/audio/out/jen-ab2a8144deffd2cd.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "loyalty"
+},
+{
+"id": "jw:manna",
+"f": "tools/audio/out/jen-158fe2e563ca3b71.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "manna"
+},
+{
+"id": "jw:man",
+"f": "tools/audio/out/jen-110ef4b09f6825c7.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "man"
+},
+{
+"id": "jw:me",
+"f": "tools/audio/out/jen-5f6ad97abb94d08d.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "me"
+},
+{
+"id": "jw:Midian",
+"f": "tools/audio/out/jen-2ef14760f6c10058.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "Midian"
+},
+{
+"id": "jw:misuse",
+"f": "tools/audio/out/jen-337d33131d6c543b.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "misuse"
+},
+{
+"id": "jw:Miriam",
+"f": "tools/audio/out/jen-db85984ad061fad9.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "Miriam"
+},
+{
+"id": "jw:Moab",
+"f": "tools/audio/out/jen-6a6a3a7497ca96d5.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "Moab"
+},
+{
+"id": "jw:Moses",
+"f": "tools/audio/out/jen-c6087e89018a6fc0.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "Moses"
+},
+{
+"id": "jw:near",
+"f": "tools/audio/out/jen-68352bd6532f3a1f.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "near"
+},
+{
+"id": "jw:Obed",
+"f": "tools/audio/out/jen-224d92118d55b6d5.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "Obed"
+},
+{
+"id": "jw:of",
+"f": "tools/audio/out/jen-ba3cb83ecb3c7e4b.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "of"
+},
+{
+"id": "jw:off",
+"f": "tools/audio/out/jen-253c24500c0a5ac8.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "off"
+},
+{
+"id": "jw:or",
+"f": "tools/audio/out/jen-43555114860469b1.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "or"
+},
+{
+"id": "jw:on",
+"f": "tools/audio/out/jen-2814a281b9624d46.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "on"
+},
+{
+"id": "jw:Orpah",
+"f": "tools/audio/out/jen-c6490e528f04120b.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "Orpah"
+},
+{
+"id": "jw:pity",
+"f": "tools/audio/out/jen-834c397126f1deb8.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "pity"
+},
+{
+"id": "jw:pole",
+"f": "tools/audio/out/jen-eaa175a75387e88c.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "pole"
+},
+{
+"id": "jw:Potiphar's",
+"f": "tools/audio/out/jen-c08490add015622f.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "Potiphar's"
+},
+{
+"id": "jw:Potiphar",
+"f": "tools/audio/out/jen-7406c2db489dc0b9.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "Potiphar"
+},
+{
+"id": "jw:put",
+"f": "tools/audio/out/jen-96ce0bde948852ab.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "put"
+},
+{
+"id": "jw:Rahab's",
+"f": "tools/audio/out/jen-ab90a15ff5339f08.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "Rahab's"
+},
+{
+"id": "jw:robe",
+"f": "tools/audio/out/jen-785842989a7e8109.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "robe"
+},
+{
+"id": "jw:sad",
+"f": "tools/audio/out/jen-2be90b502633f180.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "sad"
+},
+{
+"id": "jw:Sarai",
+"f": "tools/audio/out/jen-b416e78538327bb4.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "Sarai"
+},
+{
+"id": "jw:Saul",
+"f": "tools/audio/out/jen-f17296d347251e8a.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "Saul"
+},
+{
+"id": "jw:sea",
+"f": "tools/audio/out/jen-ad2264423319c2b6.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "sea"
+},
+{
+"id": "jw:seas",
+"f": "tools/audio/out/jen-b2b5f4ba2fe4b676.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "seas"
+},
+{
+"id": "jw:shall",
+"f": "tools/audio/out/jen-68e4b5735aa7f84e.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "shall"
+},
+{
+"id": "jw:saw",
+"f": "tools/audio/out/jen-923e3747fde3bb6c.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "saw"
+},
+{
+"id": "jw:shone",
+"f": "tools/audio/out/jen-70de718f98b3e787.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "shone"
+},
+{
+"id": "jw:shook",
+"f": "tools/audio/out/jen-bcb9e695792828d9.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "shook"
+},
+{
+"id": "jw:shut",
+"f": "tools/audio/out/jen-adbe5bcd887aac22.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "shut"
+},
+{
+"id": "jw:sin",
+"f": "tools/audio/out/jen-2be9932267521794.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "sin"
+},
+{
+"id": "jw:Sinai",
+"f": "tools/audio/out/jen-f017f1569053fe9b.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "Sinai"
+},
+{
+"id": "jw:sit",
+"f": "tools/audio/out/jen-23385f4e5aacaa60.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "sit"
+},
+{
+"id": "jw:son",
+"f": "tools/audio/out/jen-7fb19d709bce5922.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "son"
+},
+{
+"id": "jw:spear",
+"f": "tools/audio/out/jen-ca683b458594cc9a.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "spear"
+},
+{
+"id": "jw:sun",
+"f": "tools/audio/out/jen-da9c98053e7d1b88.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "sun"
+},
+{
+"id": "jw:ten",
+"f": "tools/audio/out/jen-8b087fdab18b65fd.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "ten"
+},
+{
+"id": "jw:than",
+"f": "tools/audio/out/jen-8a68b790c95d0c09.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "than"
+},
+{
+"id": "jw:that",
+"f": "tools/audio/out/jen-5b90af2c7292b6da.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "that"
+},
+{
+"id": "jw:the",
+"f": "tools/audio/out/jen-5ee4a7639ea2c725.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "the"
+},
+{
+"id": "jw:their",
+"f": "tools/audio/out/jen-5a3fbe5d7d73e50d.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "their"
+},
+{
+"id": "jw:took",
+"f": "tools/audio/out/jen-adc1a06e3868a215.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "took"
+},
+{
+"id": "jw:twenty",
+"f": "tools/audio/out/jen-2e4314c231c66298.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "twenty"
+},
+{
+"id": "jw:twenty-five",
+"f": "tools/audio/out/jen-1af43dcbd79b0a51.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "twenty-five"
+},
+{
+"id": "jw:wall",
+"f": "tools/audio/out/jen-7899b43e3ac6b732.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "wall"
+},
+{
+"id": "jw:us",
+"f": "tools/audio/out/jen-cc0e4ff02090cb35.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "us"
+},
+{
+"id": "jw:wormy",
+"f": "tools/audio/out/jen-8355473efdfec34f.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "wormy"
+},
+{
+"id": "jw:would",
+"f": "tools/audio/out/jen-ed92b3c5e27348dd.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "would"
+},
+{
+"id": "jw:your",
+"f": "tools/audio/out/jen-f4ad634d02972678.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "your"
+},
+{
+"id": "jw:wove",
+"f": "tools/audio/out/jen-b3d1953ba92082e4.mp3",
+"start": 0,
+"end": null,
+"a": 0,
+"z": null,
+"around": "",
+"en": "wove"
+},
+{
+"id": "js:natural:1usbong",
+"f": "tools/audio/out/jen-da6d4e00e6e96e79.mp3",
+"start": 4.41,
+"end": null,
+"a": 4.18,
+"z": null,
+"around": "kahng-kohng."
+},
+{
+"id": "js:natural:5bunga",
+"f": "tools/audio/out/jen-640d055291becc7e.mp3",
+"start": 5.67,
+"end": 6.41,
+"a": 5.51,
+"z": 6.65,
+"around": "bah-ryo"
+},
+{
+"id": "js:natural:2bunga",
+"f": "tools/audio/out/jen-32530043bd7d5e59.mp3",
+"start": 8.34,
+"end": 8.64,
+"a": 7.78,
+"z": 8.88,
+"around": "poh"
+},
+{
+"id": "js:natural:1bunga",
+"f": "tools/audio/out/jen-a36261041418103c.mp3",
+"start": 3.33,
+"end": 4.13,
+"a": 2.87,
+"z": 4.39,
+"around": "dee-lees"
+},
+{
+"id": "js:natural:6usbong",
+"f": "tools/audio/out/jen-c34a2163ae82377c.mp3",
+"start": 4.66,
+"end": 6.08,
+"a": 3.96,
+"z": 6.41,
+"around": "meh-ryen-dah"
+},
+{
+"id": "js:natural:6usbong",
+"f": "tools/audio/out/jen-c34a2163ae82377c.mp3",
+"start": 6.41,
+"end": null,
+"a": 6.08,
+"z": null,
+"around": "bee-see-tah."
+},
+{
+"id": "js:natural:7usbong",
+"f": "tools/audio/out/jen-08d4818b7abfff2d.mp3",
+"start": 1.2,
+"end": 2.4,
+"a": 1.0,
+"z": 2.62,
+"around": "bah-neeg,"
+},
+{
+"id": "js:natural:6bunga",
+"f": "tools/audio/out/jen-ff85011d5d5d49a0.mp3",
+"start": 5.24,
+"end": null,
+"a": 4.84,
+"z": null,
+"around": "loh-lahs."
+},
+{
+"id": "js:natural:12usbong",
+"f": "tools/audio/out/jen-da865eae35b530d7.mp3",
+"start": 1.35,
+"end": 2.07,
+"a": 1.09,
+"z": 2.21,
+"around": "chi-neh-las"
+},
+{
+"id": "js:natural:13usbong",
+"f": "tools/audio/out/jen-7fe0caca5e0e12b3.mp3",
+"start": 2.79,
+"end": null,
+"a": 2.52,
+"z": null,
+"around": "pahn-deh-sahl."
+},
+{
+"id": "js:natural:11bunga",
+"f": "tools/audio/out/jen-fe66e382fc44c442.mp3",
+"start": 6.86,
+"end": 8.31,
+"a": 6.77,
+"z": 8.6,
+"around": "bah-yong,"
+},
+{
+"id": "js:natural:14usbong",
+"f": "tools/audio/out/jen-bb69379f2ef89abc.mp3",
+"start": 4.42,
+"end": null,
+"a": 4.3,
+"z": null,
+"around": "bahg-yo."
+},
+{
+"id": "js:natural:14bunga",
+"f": "tools/audio/out/jen-37e22b0b6cf8e9ca.mp3",
+"start": 2.74,
+"end": 3.7,
+"a": 2.58,
+"z": 3.96,
+"around": "es-kee-nee-tah"
+},
+{
+"id": "js:natural:15usbong",
+"f": "tools/audio/out/jen-8e55090a89b26d4f.mp3",
+"start": 3.12,
+"end": 4.66,
+"a": 2.93,
+"z": 4.97,
+"around": "pah-nees,"
+},
+{
+"id": "js:natural:15bunga",
+"f": "tools/audio/out/jen-5b85a131c81f5180.mp3",
+"start": 6.58,
+"end": null,
+"a": 6.44,
+"z": null,
+"around": "tin-dah-hahn."
+},
+{
+"id": "js:natural:17usbong",
+"f": "tools/audio/out/jen-0199e0028b622e44.mp3",
+"start": 5.55,
+"end": null,
+"a": 5.45,
+"z": null,
+"around": "leh-chon!"
+},
+{
+"id": "js:natural:21usbong",
+"f": "tools/audio/out/jen-b0896a78a481da3b.mp3",
+"start": 6.95,
+"end": 7.65,
+"a": 6.5,
+"z": 8.01,
+"around": "pah-lie"
+},
+{
+"id": "js:natural:18bunga",
+"f": "tools/audio/out/jen-8ddbf301b10cdf25.mp3",
+"start": 9.66,
+"end": 10.36,
+"a": 9.37,
+"z": 10.52,
+"around": "pah-lie"
+}
+]
