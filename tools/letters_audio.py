@@ -46,6 +46,8 @@ def spoken(src):
         return []
     room = max(-75, sorted(loud)[len(loud) // 5])  # the quiet of this room, measured between the lines
     limit = room + max(6, 0.2 * (max(loud) - room))
+    if len(loud) < 250:  # one short line with almost no quiet around it: cut only what is close to silent
+        limit = min(limit, max(loud) - 30)
     found = []
     for i in range(len(loud) - 2):
         if min(loud[i:i + 3]) > limit:  # 0.03 second or longer, so a click does not count
