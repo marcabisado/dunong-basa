@@ -3,6 +3,8 @@
 // Tutors join with their organization's code and send readings; coordinators sign in with code + PIN
 // and see only their own organization's records.
 
+export { LiveRoom } from './live.js';
+
 const ALLOWED_ORIGINS = ['https://basa.dunong.org', 'https://laro.dunong.org', 'http://127.0.0.1:8780', 'http://localhost:8780', 'http://127.0.0.1:8781', 'http://localhost:8781'];
 const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // no 0/O, 1/I/L
 const LEVELS = ['lupa', 'binhi', 'usbong', 'bunga'];
@@ -500,7 +502,7 @@ function cleanRounds(v) {
   return out;
 }
 
-const GAMES_SETS = ['bakbakan', 'quizbee', 'akyatan', 'henyo', 'sinoako'];
+const GAMES_SETS = ['bakbakan', 'quizbee', 'akyatan', 'henyo', 'sinoako', 'sabayan'];
 const TIERS = ['easy', 'average', 'difficult'];
 /* Bible Akyatan (ladder quiz): multiple-choice questions with 4 choices, each in a tier */
 function cleanLadder(d) {
@@ -550,6 +552,12 @@ function cleanQuiz(d) {
   const order = (Array.isArray(d.order) ? d.order : []).filter(x => ['easy', 'average', 'difficult', 'drill'].includes(x)).slice(0, 4);
   return { qs, drill, set, order };
 }
+// Bible Sabayan sets: the same question shape as Quiz Bee, but only multiple choice with 2 to 4 choices and a right answer.
+function cleanLive(d) {
+  const q = cleanQuiz(d); if (!q) return null;
+  q.qs = q.qs.filter(x => x.type === 'mc' && x.choices.filter(Boolean).length >= 2 && x.choices[x.ai]);
+  return { qs: q.qs };
+}
 async function churchNew(req, env) {
   const b = await body(req);
   const name = cleanText(b.name, 80), pin = normPin(b.pin), kind = b.kind === 'person' ? 'person' : 'church';
@@ -585,7 +593,7 @@ async function churchMe(req, env) {
   const played = pg ? (await env.DB.prepare('SELECT k, at FROM feud_played WHERE church_id=? AND game=? ORDER BY at DESC LIMIT 3000').bind(c.id, pg).all()).results : undefined;
   return json(req, { ok: true, code: c.code, name: c.name, kind: c.kind || 'church', played, sets: r.results.map(x => {
     const o = { id: x.id, name: x.name, game: x.game, count: x.rounds, lang: x.lang, public: !!x.public, hidden: !!x.hidden, uses: x.uses, updated: x.updated_at };
-    if (x.game === 'quizbee' || x.game === 'akyatan' || x.game === 'henyo' || x.game === 'sinoako') o.data = JSON.parse(x.data); else o.rounds = JSON.parse(x.data);
+    if (x.game === 'quizbee' || x.game === 'akyatan' || x.game === 'henyo' || x.game === 'sinoako' || x.game === 'sabayan') o.data = JSON.parse(x.data); else o.rounds = JSON.parse(x.data);
     return o;
   }) });
 }
@@ -608,13 +616,13 @@ async function churchAct(req, env) {
   }
   if (b.action === 'save') {
     const game = GAMES_SETS.includes(b.game) ? b.game : 'bakbakan';
-    const name = cleanText(b.name, 80), rounds = game === 'bakbakan' ? cleanRounds(b.rounds) : null, quiz = game === 'quizbee' ? cleanQuiz(b.data) : game === 'akyatan' ? cleanLadder(b.data) : game === 'henyo' ? cleanHenyo(b.data) : game === 'sinoako' ? cleanSinoAko(b.data) : null;
+    const name = cleanText(b.name, 80), rounds = game === 'bakbakan' ? cleanRounds(b.rounds) : null, quiz = game === 'quizbee' ? cleanQuiz(b.data) : game === 'sabayan' ? cleanLive(b.data) : game === 'akyatan' ? cleanLadder(b.data) : game === 'henyo' ? cleanHenyo(b.data) : game === 'sinoako' ? cleanSinoAko(b.data) : null;
     const items = quiz ? quiz.qs.length + (quiz.drill && quiz.drill.on ? quiz.drill.items.length : 0) : rounds ? rounds.length : 0;
     if (!name) return fail(req, 'Please give the set a name.');
     if (!items) return fail(req, 'The set has no questions.');
     const pub = b.public ? 1 : 0, lang = LANGS.includes(b.lang) ? b.lang : 'mix', t = Date.now();
     if (pub && rounds && rounds.some(r => !r.answers.length)) return fail(req, 'To share a set, every question needs answers.');
-    if (pub && quiz && game === 'quizbee' && quiz.qs.some(q => q.type === 'id' ? !q.a : q.type === 'mc' && !q.choices[q.ai])) return fail(req, 'To share a set, every question needs an answer.');
+    if (pub && quiz && (game === 'quizbee' || game === 'sabayan') && quiz.qs.some(q => q.type === 'id' ? !q.a : q.type === 'mc' && !q.choices[q.ai])) return fail(req, 'To share a set, every question needs an answer.');
     const data = JSON.stringify(quiz || rounds), count = quiz ? quiz.qs.length : rounds.length;
     if (b.id) {
       const r = await env.DB.prepare('UPDATE feud_sets SET name=?, data=?, rounds=?, lang=?, public=?, updated_at=? WHERE id=? AND church_id=? AND game=?')
@@ -678,7 +686,7 @@ async function libraryList(req, env, url) {
     WHERE ${where.join(' AND ')} ORDER BY ${sort} LIMIT 30 OFFSET ${off}`).bind(...args).all();
   return json(req, { ok: true, sets: r.results.map(x => {
     const o = { id: x.id, name: x.name, church: x.church, game: x.game, count: x.rounds, lang: x.lang, uses: x.uses, official: x.church_id === OFFICIAL, updated: x.updated_at };
-    if (x.game === 'quizbee' || x.game === 'akyatan' || x.game === 'henyo' || x.game === 'sinoako') o.data = JSON.parse(x.data); else o.rounds = JSON.parse(x.data);
+    if (x.game === 'quizbee' || x.game === 'akyatan' || x.game === 'henyo' || x.game === 'sinoako' || x.game === 'sabayan') o.data = JSON.parse(x.data); else o.rounds = JSON.parse(x.data);
     return o;
   }) });
 }
@@ -801,6 +809,32 @@ async function dailyCleanup(env) {
   if (r.meta && r.meta.changes) await cleanup(env);
 }
 
+/* ---------- Bible Sabayan: live rooms (see live.js) ---------- */
+const LIVE_ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ';
+async function liveNew(req, env) {
+  const ip = req.headers.get('CF-Connecting-IP') || 'x';
+  if (await limited(env, 'live:' + ip, 30, 60)) return fail(req, 'Too many rooms from this connection. Please try again later.', 429);
+  await failed(env, 'live:' + ip, 60);
+  for (let i = 0; i < 6; i++) {
+    let code = ''; for (const b of crypto.getRandomValues(new Uint8Array(5))) code += LIVE_ALPHA[b % LIVE_ALPHA.length];
+    const host = token(), r = await env.LIVE.get(env.LIVE.idFromName(code)).fetch('https://live/create', { method: 'POST', body: JSON.stringify({ code, host }) });
+    if ((await r.json()).ok) return json(req, { ok: true, code, host });
+  }
+  return fail(req, 'Could not open a room. Please try again.', 503);
+}
+const liveCode = url => str(url.searchParams.get('code'), 8).toUpperCase().replace(/[^A-Z]/g, '');
+async function livePeek(req, env, url) {
+  const code = liveCode(url); if (code.length !== 5) return fail(req, 'No such room', 404);
+  const d = await (await env.LIVE.get(env.LIVE.idFromName(code)).fetch('https://live/peek')).json();
+  return d.ok ? json(req, d) : fail(req, 'No such room', 404);
+}
+async function liveSocket(req, env, url) {
+  const code = liveCode(url), o = req.headers.get('Origin');
+  if (code.length !== 5) return new Response('No such room', { status: 404 });
+  if (o && !ALLOWED_ORIGINS.includes(o)) return new Response('Not allowed', { status: 403 });
+  return env.LIVE.get(env.LIVE.idFromName(code)).fetch(req);
+}
+
 export default {
   async scheduled(event, env, ctx) { ctx.waitUntil(cleanup(env)); },
   async fetch(req, env, ctx) {
@@ -829,8 +863,11 @@ export default {
         if (p === '/v1/laro/feud/library') return await libraryAct(req, env);
         if (p === '/v1/laro/feud/pin-request') return await pinRequest(req, env);
         if (p === '/v1/laro/feud/admin') return await feudAdmin(req, env, url);
+        if (p === '/v1/laro/live/new') return await liveNew(req, env);
       }
       if (req.method === 'GET') {
+        if (p === '/v1/laro/live/ws') return await liveSocket(req, env, url);
+        if (p === '/v1/laro/live/room') return await livePeek(req, env, url);
         if (p === '/v1/me') return await me(req, env);
         if (p === '/v1/coord/summary') return await coordSummary(req, env, url);
         if (p === '/v1/coord/export.csv') return await coordExport(req, env, url);

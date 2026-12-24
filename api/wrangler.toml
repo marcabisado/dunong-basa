@@ -12,6 +12,15 @@ migrations_dir = "migrations"
 
 # Bible Bakbakan PIN-reset requests are emailed to the Dunong admin (sender domain dunong.org must be set up
 # for Cloudflare Email Sending, and the address must be a verified destination).
+# Bible Sabayan live rooms (src/live.js): one Durable Object per room, with WebSockets
+[[durable_objects.bindings]]
+name = "LIVE"
+class_name = "LiveRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["LiveRoom"]
+
 [[send_email]]
 name = "MAIL"
 destination_address = "balitangpanalo@gmail.com"
