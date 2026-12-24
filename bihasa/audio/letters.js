@@ -1,6 +1,7 @@
 /* The teacher's recordings that are in audio/letters/: file name -> version. Written by tools/letters_audio.py; do not edit by hand. */
 BIHASA.letterFiles={
 "041-pantig-ma":"81ce49e2",
+"042-pantig-me":"f379e6a5",
 "043-pantig-mi":"5c61534f",
 "044-pantig-mo":"58e94c50",
 "045-pantig-mu":"b35e75bb",
@@ -25,6 +26,7 @@ BIHASA.letterFiles={
 "064-pantig-ko":"98e83bee",
 "065-pantig-ku":"51495d8f",
 "066-pantig-la":"56415772",
+"067-pantig-le":"cc239f2f",
 "068-pantig-li":"9f48e718",
 "069-pantig-lo":"1b2932b3",
 "070-pantig-lu":"7d48e0b1",

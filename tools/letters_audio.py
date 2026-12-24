@@ -44,10 +44,11 @@ def spoken(src):
     loud = [10 * math.log10(max(1e-8, sum(x * x for x in pcm[i:i + step]) / step / 32768 ** 2)) for i in range(0, len(pcm) - step, step)]
     if not loud:
         return []
-    room = max(-75, sorted(loud)[len(loud) // 5])  # the quiet of this room, measured between the lines
-    limit = room + max(6, 0.2 * (max(loud) - room))
-    if len(loud) < 250:  # one short line with almost no quiet around it: cut only what is close to silent
-        limit = min(limit, max(loud) - 30)
+    order = sorted(loud)
+    room = max(-75, order[len(order) * 2 // 5])  # the noise of this room; more than half of a take is silence
+    limit = room + max(8, 0.25 * (order[-1] - room))
+    if len(loud) < 250 and order[len(order) // 10] < -55:  # a clip already cut close, with true silence at its ends
+        limit = min(limit, order[-1] - 30)
     found = []
     for i in range(len(loud) - 2):
         if min(loud[i:i + 3]) > limit:  # 0.03 second or longer, so a click does not count
@@ -60,9 +61,12 @@ def spoken(src):
 
 
 def save(src, a, b, name):
-    cut = ["-ss", f"{max(0, a - 0.06):.3f}", "-t", f"{b - a + 0.16:.3f}"]
+    start, long = max(0, a - 0.06), b - a + 0.16
+    cut = ["-ss", f"{start:.3f}", "-t", f"{long:.3f}"]
     gain = min(25, -3 - peak(src, *cut))
-    ff(*cut, "-i", src, "-vn", "-map_metadata", "-1", "-af", f"highpass=f=70,volume={gain:.1f}dB",
+    # the short fades keep room noise from starting and stopping with a click
+    ff(*cut, "-i", src, "-vn", "-map_metadata", "-1", "-af",
+       f"highpass=f=70,volume={gain:.1f}dB,afade=t=in:d=0.03,afade=t=out:st={long - 0.08:.3f}:d=0.08",
        "-ac", 1, "-ar", 44100, "-b:a", "64k", out / f"{name}.mp3")
 
 
