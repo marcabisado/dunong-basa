@@ -1,0 +1,41 @@
+# Makes recorded audio for Bihasa. Runs when tools/audio/run.json changes on a working branch, never on main,
+# and saves the clips to that same branch. Nothing here changes the live app.
+name: Make Bihasa audio
+on:
+  push:
+    branches-ignore: [main]
+    paths: ['tools/audio/run.json']
+permissions:
+  contents: write
+concurrency: bihasa-audio
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }} # the newest commit, with any clips an earlier run has just added
+      - name: Get the published stories (only approved text is on main)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: published
+          persist-credentials: false
+      - name: Credit estimate
+        run: python3 tools/bihasa_audio.py --content published/bihasa --out tools/audio/out
+      - name: Make the clips
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: python3 tools/bihasa_audio.py --content published/bihasa --out tools/audio/out --make
+      - name: Save the clips to this branch
+        if: always()
+        run: |
+          test -d tools/audio/out || exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add tools/audio/out
+          git diff --cached --quiet && exit 0
+          git commit -m 'Bihasa audio: new clips'
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"

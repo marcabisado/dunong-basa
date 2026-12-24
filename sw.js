@@ -1,5 +1,5 @@
 // Dunong Basa offline support: keeps the app, its fonts and the story pictures on the phone.
-const CACHE='dunong-basa-v39', PICS='dunong-pics';
+const CACHE='dunong-basa-v40', PICS='dunong-pics', AUDIO='dunong-audio'; // AUDIO is filled by bihasa/audio.js
 const CORE=['./','manifest.webmanifest','icon-192.png','icon-512.png','assets/install-card.js'];
 // The Bihasa app is a page plus the /bihasa/*.js?v=... files it names. The page is saved only after all its files are,
 // so the offline copy is always a complete set. Files already on the phone are not downloaded again.
@@ -9,10 +9,11 @@ async function saveApp(page){
   await c.put('bihasa/',page)}
 self.addEventListener('install',e=>{e.waitUntil(Promise.all([caches.open(CACHE).then(c=>c.addAll(CORE)),
   fetch('bihasa/',{cache:'reload'}).then(r=>{if(!r.ok)throw new Error('Bihasa page: '+r.status);return saveApp(r)})]).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&k!==PICS).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&k!==PICS&&k!==AUDIO).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
   const req=e.request;if(req.method!=='GET')return;
   const url=new URL(req.url);
+  if(url.origin===location.origin&&url.pathname.startsWith('/bihasa/audio/')&&url.pathname.endsWith('.mp3'))return; // bihasa/audio.js keeps these itself
   const isApp=url.origin===location.origin&&(url.pathname==='/bihasa/'||url.pathname==='/bihasa/index.html');
   if(req.mode==='navigate'&&isApp){ // the Bihasa app: try the network first so updates arrive, fall back to the saved copy
     e.respondWith(fetch(req).then(r=>{if(r.ok&&!r.redirected)e.waitUntil(saveApp(r.clone()).catch(()=>{}));return r}).catch(()=>caches.match('bihasa/')));return}

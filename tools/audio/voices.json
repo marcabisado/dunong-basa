@@ -1,0 +1,68 @@
+{
+ "voices": {
+  "en": {
+   "Talia": "OZ0L6eISlOejga3XjDFt"
+  },
+  "fil": {
+   "Jen": "HyI7lAFGUyIWLOTuaREJ"
+  }
+ },
+ "speeds": {
+  "slow": 0.75,
+  "natural": 1.0,
+  "word": 0.85
+ },
+ "story_speeds": [
+  "slow",
+  "natural"
+ ],
+ "line_speeds": {
+  "en": "word",
+  "fil": "natural"
+ },
+ "common_words": {
+  "en": [
+   "God",
+   "good",
+   "got",
+   "sun",
+   "sea",
+   "run",
+   "made",
+   "make",
+   "mad",
+   "big",
+   "bag",
+   "dig",
+   "boat",
+   "boot",
+   "coat",
+   "tree",
+   "three",
+   "free"
+  ]
+ },
+ "common_lines": {
+  "fil": [
+   "Pakinggan ang salita, tapos i-tap ito.",
+   "Basahin ang bagong kuwento nang malakas.",
+   "Basahin muli. Tingnan kung gaano ka na kabilis!",
+   "I-tap ang bawat salita para marinig.",
+   "Makinig at sundan ng daliri ang bawat linya.",
+   "Basahin nang dalawang beses. I-tap ang salitang hindi mo alam.",
+   "Pakinggan ang isang linya, tapos sabihin ito nang malakas.",
+   "I-tap ang pinakamagandang sagot.",
+   "Pag-isipan ito, o pag-usapan kasama ang pamilya.",
+   "Basahin ang kuwento nang malakas."
+  ]
+ },
+ "filipino_words": [
+  "Siya",
+  "po",
+  "ang",
+  "nauna",
+  "kangkong",
+  "dilis"
+ ],
+ "hold": []
+}
