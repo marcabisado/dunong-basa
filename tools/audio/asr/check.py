@@ -18,3 +18,4 @@ for j in J:
     j['whisper']=W.transcribe(np.pad(x,8000),language='en',temperature=0,fp16=False)['text'].strip()
 json.dump(J,open('tools/audio/asr/heard.json','w'),ensure_ascii=False,indent=0)
 # samples
+# v1 25068

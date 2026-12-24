@@ -1,110 +1,164 @@
 [
 {
-"id": "bayong-talia2",
-"f": "tools/audio/out/talia-0a4e1381f51b6cff.mp3",
-"start": 4.72,
-"end": 5.98,
-"a": 4.63,
-"z": 6.25,
-"around": "bahyohng,"
+"id": "v1:natural:5bunga",
+"f": "tools/audio/out/talia-5b9096839b25dde3.mp3",
+"start": 3.74,
+"end": 4.3,
+"a": 3.63,
+"z": 4.46,
+"around": "bah-ryo"
 },
 {
-"id": "bayong-talia1",
-"f": "tools/audio/out/talia-019218cdd3126652.mp3",
-"start": 4.91,
-"end": 6.04,
+"id": "v1:natural:1usbong",
+"f": "tools/audio/out/talia-123b200dd32ad6fc.mp3",
+"start": 2.83,
+"end": null,
+"a": 2.68,
+"z": null,
+"around": "kahng-kohng."
+},
+{
+"id": "v1:natural:1bunga",
+"f": "tools/audio/out/talia-46956bd721025979.mp3",
+"start": 2.5,
+"end": 3.09,
+"a": 2.11,
+"z": 3.23,
+"around": "dee-lees"
+},
+{
+"id": "v1:natural:2bunga",
+"f": "tools/audio/out/talia-ecc7b7e90b56c627.mp3",
+"start": 5.21,
+"end": 5.43,
 "a": 4.82,
-"z": 6.3,
+"z": 5.58,
+"around": "poh"
+},
+{
+"id": "v1:natural:6bunga",
+"f": "tools/audio/out/talia-7e8961b851f98b4b.mp3",
+"start": 3.02,
+"end": null,
+"a": 2.73,
+"z": null,
+"around": "loh-lahs."
+},
+{
+"id": "v1:natural:6usbong",
+"f": "tools/audio/out/talia-4e26312652708e13.mp3",
+"start": 2.61,
+"end": 3.35,
+"a": 2.26,
+"z": 3.55,
+"around": "meh-ryen-dah"
+},
+{
+"id": "v1:natural:6usbong",
+"f": "tools/audio/out/talia-4e26312652708e13.mp3",
+"start": 3.55,
+"end": null,
+"a": 3.35,
+"z": null,
+"around": "bee-see-tah."
+},
+{
+"id": "v1:natural:7usbong",
+"f": "tools/audio/out/talia-e545598ea6f25907.mp3",
+"start": 0.82,
+"end": 1.25,
+"a": 0.71,
+"z": 1.38,
+"around": "bah-neeg,"
+},
+{
+"id": "v1:natural:11bunga",
+"f": "tools/audio/out/talia-4eec7146b4a05ff5.mp3",
+"start": 4.62,
+"end": 5.61,
+"a": 4.53,
+"z": 5.82,
 "around": "bah-yong,"
 },
 {
-"id": "lechon-jen",
-"f": "tools/audio/out/jen-18e707a7f7d00e92.mp3",
-"start": 5.24,
+"id": "v1:natural:13usbong",
+"f": "tools/audio/out/talia-070f008188784dc4.mp3",
+"start": 1.86,
 "end": null,
-"a": 5.13,
+"a": 1.67,
 "z": null,
-"around": "lechon!"
+"around": "pahn-deh-sahl."
 },
 {
-"id": "bayong-jen",
-"f": "tools/audio/out/jen-5a90f81e1ec3ef90.mp3",
-"start": 6.88,
-"end": 8.21,
-"a": 6.78,
-"z": 8.52,
-"around": "bayong,"
-},
-{
-"id": "lechon-talia1",
-"f": "tools/audio/out/talia-0a4db9da8911fb0c.mp3",
-"start": 4.28,
+"id": "v1:natural:14usbong",
+"f": "tools/audio/out/talia-52fddf8fea6f3d02.mp3",
+"start": 3.1,
 "end": null,
-"a": 4.18,
+"a": 3.02,
+"z": null,
+"around": "bahg-yo."
+},
+{
+"id": "v1:natural:12usbong",
+"f": "tools/audio/out/talia-972182b20ca19ffb.mp3",
+"start": 0.96,
+"end": 1.53,
+"a": 0.78,
+"z": 1.61,
+"around": "chi-neh-las"
+},
+{
+"id": "v1:natural:14bunga",
+"f": "tools/audio/out/talia-6b3a2b0e97ff7cd0.mp3",
+"start": 1.6,
+"end": 2.4,
+"a": 1.45,
+"z": 2.62,
+"around": "es-kee-nee-tah"
+},
+{
+"id": "v1:natural:15usbong",
+"f": "tools/audio/out/talia-b6b652c3ba863a59.mp3",
+"start": 1.79,
+"end": 2.9,
+"a": 1.66,
+"z": 3.08,
+"around": "pah-nees,"
+},
+{
+"id": "v1:natural:15bunga",
+"f": "tools/audio/out/talia-f9647e34137105c2.mp3",
+"start": 4.04,
+"end": null,
+"a": 3.94,
+"z": null,
+"around": "tin-dah-hahn."
+},
+{
+"id": "v1:natural:17usbong",
+"f": "tools/audio/out/talia-aa63f0471d88fbd2.mp3",
+"start": 3.41,
+"end": null,
+"a": 3.32,
 "z": null,
 "around": "leh-chon!"
 },
 {
-"id": "lechon-talia2",
-"f": "tools/audio/out/talia-1dd47b63ae8c30d8.mp3",
-"start": 3.84,
-"end": null,
-"a": 3.76,
-"z": null,
-"around": "letchon!"
-},
-{
-"id": "palay-talia1",
-"f": "tools/audio/out/talia-b0d947596889e038.mp3",
-"start": 4.75,
-"end": 5.41,
-"a": 4.39,
-"z": 5.69,
+"id": "v1:natural:18bunga",
+"f": "tools/audio/out/talia-0d0cdf7508d988bd.mp3",
+"start": 6.37,
+"end": 6.86,
+"a": 6.18,
+"z": 6.97,
 "around": "pah-lie"
 },
 {
-"id": "palay-jen",
-"f": "tools/audio/out/jen-f124e14a038ce815.mp3",
-"start": 7.07,
-"end": 7.69,
-"a": 6.56,
-"z": 8.06,
-"around": "palay"
-},
-{
-"id": "tsinelas-jen",
-"f": "tools/audio/out/jen-0cc1d289d3fbc865.mp3",
-"start": 1.26,
-"end": 1.95,
-"a": 1.04,
-"z": 2.1,
-"around": "tsinelas"
-},
-{
-"id": "palay-talia2",
-"f": "tools/audio/out/talia-abb9e99946df7dc3.mp3",
-"start": 5.21,
-"end": 5.84,
-"a": 4.81,
-"z": 6.13,
-"around": "pahlai"
-},
-{
-"id": "tsinelas-talia1",
-"f": "tools/audio/out/talia-e676b7125b33f912.mp3",
-"start": 1.07,
-"end": 1.76,
-"a": 0.86,
-"z": 1.88,
-"around": "chi-neh-las"
-},
-{
-"id": "tsinelas-talia2",
-"f": "tools/audio/out/talia-fcd096e570f8c03e.mp3",
-"start": 1.15,
-"end": 1.75,
-"a": 0.92,
-"z": 1.87,
-"around": "cheenehlahs"
+"id": "v1:natural:21usbong",
+"f": "tools/audio/out/talia-3748e6831fe3b71a.mp3",
+"start": 4.45,
+"end": 5.02,
+"a": 4.1,
+"z": 5.22,
+"around": "pah-lie"
 }
 ]
