@@ -22,10 +22,10 @@ BIHASA.audio=(()=>{
   const bare=t=>t.toLowerCase().replace(/[^a-z-]/g,'');
   let index=null;
   function build(){ // made once, at the first word spoken
-    index={en:new Map(),fil:new Map(),loose:{en:new Map(),fil:new Map()},stories:[]};
+    index={en:new Map(),fil:new Map(),loose:{en:new Map(),fil:new Map()},twin:new Map(),stories:[]};
     const loose=(l,t,f)=>{if(!/\s/.test(t)&&!index.loose[l].has(bare(t)))index.loose[l].set(bare(t),f)};
     packs().forEach(p=>{
-      ['en','fil'].forEach(l=>Object.entries(p[l]).forEach(([t,id])=>{const f=`${l}/${id}.mp3`;index[l].set(t,f);loose(l,t,f)}));
+      ['en','fil'].forEach(l=>Object.entries(p[l]).forEach(([t,id])=>{const f=`${l}/${id}.mp3`,g=index[l].get(t);if(g&&g!==f)index.twin.set(f,g).set(g,f);index[l].set(t,f);loose(l,t,f)}));
       (p.mix||[]).forEach(t=>loose('en',t,`fil/${p.fil[t]}.mp3`)); // Filipino words inside the English stories
       p.stories.forEach(r=>{const s=(p.set==='fil'?BIHASA.storiesFil||[]:BIHASA.stories).find(z=>z.n===r.n&&z.lv===r.lv),x=s&&s.x.split(/\s+/).join(' ');
         if(x&&sum(x)===r.sum)index.stories.push({lang:p.set||'en',n:r.n,lv:r.lv,text:' '+x+' ',speeds:r.speeds})})});
@@ -60,6 +60,11 @@ BIHASA.audio=(()=>{
       return new Blob([await r.arrayBuffer()],{type:'audio/mpeg'})})();
     loading.set(f,job);job.catch(()=>{}).then(()=>loading.delete(f));return job}
 
+  // Two months can have the same word at different speeds: use the one that is on the phone.
+  async function onPhone(f){const g=index.twin.get(f);
+    if(g)try{const c=await caches.open(CACHE);if(!await c.match(DIR+f)&&await c.match(DIR+g))return g}catch(e){}
+    return f}
+
   /* ---------- speaking ---------- */
   function stop(){turn++;clearTimeout(timer);if(player)player.pause();try{speechSynthesis.cancel()}catch(e){}}
   function voice(text,o){try{const u=new SpeechSynthesisUtterance(o.alt||text);u.lang=o.lang||'en-US';u.rate=o.rate||0.8;
@@ -73,7 +78,7 @@ BIHASA.audio=(()=>{
     if(!player){player=new Audio();player.src=SILENCE;player.play().catch(()=>{})} // iPhones let a player speak later only if it started during a tap
     player.onended=player.onerror=null;
     timer=setTimeout(fail,WAIT);
-    const load=now&&now.f===c.f?Promise.resolve():get(c.f).then(blob=>{if(!live())return;
+    const load=now&&now.f===c.f?Promise.resolve():onPhone(c.f).then(get).then(blob=>{if(!live())return;
       if(now)URL.revokeObjectURL(now.url);now={f:c.f,url:URL.createObjectURL(blob)};
       return new Promise((ok,no)=>{player.onloadedmetadata=ok;player.onerror=no;player.src=now.url})});
     load.then(()=>{if(!live())return;
