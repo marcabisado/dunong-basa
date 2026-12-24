@@ -59,8 +59,8 @@ input,textarea{font:inherit;font-size:16px;min-height:44px;border:2px solid var(
 .lv{display:flex;gap:14px;align-items:center;text-align:left;border:2px solid var(--line);background:var(--card);border-radius:18px;padding:14px;min-height:96px}
 .lv svg{flex:none;width:54px;height:54px;color:var(--coral)}
 .lv b{font-family:"Baloo 2";font-size:20px;display:block;line-height:1.1}
-.seg{display:inline-flex;border:2px solid var(--ink);border-radius:12px;overflow:hidden}
-.seg button{border:0;border-radius:0;min-width:84px}.seg button.on{background:var(--ink);color:var(--bg)}
+.seg{display:inline-flex;flex-wrap:wrap;max-width:100%;border:2px solid var(--ink);border-radius:12px;overflow:hidden}
+.seg button{flex:1 1 auto;border:0;border-radius:0;min-width:84px}.seg button.on{background:var(--ink);color:var(--bg)}
 .story{font-size:clamp(22px,4.6vw,30px);line-height:1.9;margin:14px 0}
 .w{display:inline;padding:2px 3px;border-radius:8px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .w.e{background:var(--err);color:var(--red);text-decoration:line-through;text-decoration-thickness:2px}
@@ -86,7 +86,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:8px 6px;b
 .scroll{overflow-x:auto}
 .pill{display:inline-block;font-size:13px;padding:2px 10px;border-radius:99px;font-weight:700;white-space:nowrap}
 .pill.done{background:var(--ok)}.pill.open{background:var(--band);color:var(--bandink)}.pill.locked{background:var(--line);color:var(--soft)}
-button.link{border:0;padding:0;min-height:0;text-align:left;text-decoration:underline;text-underline-offset:3px;font-size:17px}
+button.link{overflow-wrap:anywhere;border:0;padding:0;min-height:0;text-align:left;text-decoration:underline;text-underline-offset:3px;font-size:17px}
 .lv[disabled]{opacity:.5}
 
 /* learner mode */
@@ -118,6 +118,11 @@ details summary{min-height:32px}
 /* narrow phones: the save/sync status gets its own line, the book icon hides, a long title shortens with … */
 @media(max-width:560px){header{flex-wrap:wrap;row-gap:2px}header svg{display:none}header>div{min-width:0;flex:0 1 auto}header h1{overflow:hidden;text-overflow:ellipsis}
   header #sync{order:9;flex:1 0 100%;max-width:none;text-align:left}}
+/* narrow phones, also with large text: level buttons sit closer, each goal's note gets its own line, chart numbers stay in the card */
+@media(max-width:600px){.seg button{min-width:0;padding:8px 9px}
+  .goals tr{display:grid;grid-template-columns:1fr 6em 3.4em;align-items:baseline;border-bottom:1px solid var(--line);padding:6px 0}.goals td{border:0;padding:2px 0 2px 6px}.goals td:first-child{padding-left:0}
+  .goals td.muted{grid-column:1/-1;padding-left:0;white-space:normal}
+  .hb{display:grid;grid-template-columns:7em 1fr 2em}}
 /* first run: start-here steps */
 .start{border:3px solid var(--band);margin:16px 0}.start ol{margin:8px 0 12px;padding-left:24px}.start li{margin:6px 0}
 /* long words fit their buttons */
@@ -130,7 +135,7 @@ details summary{min-height:32px}
 .leaves{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}.leaves i{position:absolute;top:-30px;width:16px;height:10px;border-radius:0 10px 0 10px;background:#3f9b4b;animation:fall 2.8s linear forwards}
 @keyframes fall{to{transform:translate(var(--dx),105vh) rotate(540deg);opacity:.9}}
 .grow{animation:grow 1.2s ease-out both;transform-origin:50% 100%}@keyframes grow{0%{transform:scale(.6)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
-.week{display:flex;gap:2px;margin:8px 0 2px}.week i{width:15px;height:15px;flex:none;font-size:9px!important;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:11px;color:var(--soft)}.week i.r{background:var(--pri);border-color:var(--pri);color:var(--prink)}.week i.t{border-color:var(--pri)}
+.week{display:flex;flex-wrap:wrap;gap:2px;margin:8px 0 2px}.week i{width:1.67em;height:1.67em;flex:none;font-size:9px!important;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:11px;color:var(--soft)}.week i.r{background:var(--pri);border-color:var(--pri);color:var(--prink)}.week i.t{border-color:var(--pri)}
 @media(prefers-reduced-motion:reduce){.stars .on,.grow{animation:none}.leaves{display:none}}
 /* pictures, badges, rewards, skits, certificates */
 figure.lp{margin:10px 0;background:var(--card);border-radius:14px;overflow:hidden}figure.lp img{display:block;width:100%;height:auto}
@@ -559,7 +564,7 @@ function goalCard(c){
   if(c.level==='lupa')return `<div class="card" style="margin:12px 0"><b>Goals</b><p class="muted" style="margin:4px 0 0">Lupa readers practice the week's words. When they read 7 of 8 words in two sessions in a row, the app suggests moving to Binhi stories, where check readings begin.</p></div>`;
   if(!G)return `<div class="card" style="margin:12px 0"><b>Goals</b><p class="muted" style="margin:4px 0 0">No check reading yet at ${LV[c.level].n}. Start with the placement check to set ${isAdult(c)?'this reader':'this child'}'s baseline.</p>${chooser}</div>`;
   return `<div class="card" style="margin:12px 0"><div class="row" style="justify-content:space-between"><b>Goals</b><span class="pill ${ST[G.status][1]}">${ST[G.status][0]}</span></div>
-  <table style="margin-top:6px"><tbody>
+  <table class="goals" style="margin-top:6px"><tbody>
   <tr><td>Baseline</td><td class="n">${G.base.wcpm} WCPM</td><td class="n">${Math.round(G.base.acc*100)}%</td><td class="muted">${G.base.date}</td></tr>
   ${G.lastI>0?`<tr><td>Latest check</td><td class="n">${G.last.wcpm} WCPM</td><td class="n">${Math.round(G.last.acc*100)}%</td><td class="muted">${G.last.date}</td></tr>`:''}
   <tr><td>Next: passing</td><td class="n">${G.adult?'Above '+G.base.wcpm:G.next.pass} WCPM</td><td class="n">90%+</td><td class="muted">2/3 questions, expression 2+</td></tr>
