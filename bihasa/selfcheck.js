@@ -4,7 +4,7 @@
      const SC=BIHASA.selfCheck(page)   page: {run,render,esc,sentences,canSpeak,align,toast}
      SC.screen(story,{model})          the whole timer screen. model:false for placement passages, which are never read aloud by the app
      SC.act(action,button,story)       call first for every learner action; true means it was handled here
-     SC.getHTML()                      the offer to download automatic listening, or ''
+     SC.getHTML()                      the offer to set up automatic listening, or ''
      SC.stop()                         stop listening */
 BIHASA.selfCheck=page=>{
   const {render,esc,sentences,toast}=page,ear=BIHASA.listen,fil=t=>`<span class="fil">${t}</span>`;
@@ -21,8 +21,9 @@ BIHASA.selfCheck=page=>{
   const clock=(secs,btn)=>`<div class="timer"><span class="clock" id="xclk">${Math.floor(secs)}</span><span class="muted" style="flex:1">seconds</span>${btn}</div>`;
   const dotted=r=>r.sug.size?`<p class="muted">Dotted orange = the app may not have heard it. Tap it only if it was missed. ${fil('I-tap lang kung hindi talaga nabasa.')}</p>`:'';
   function getHTML(){
-    if(ear.state==='getting')return '<p class="muted">Getting automatic listening ready…</p>';
-    return ear.state==='get'?`<p class="muted">This device can help listen, and the voice stays on it. It needs one download first; use Wi-Fi. <button class="ghost" data-a="x-sc-get" style="margin-top:6px">Download automatic listening</button></p>`:''}
+    if(ear.state==='getting')return '<p class="muted">Getting automatic listening ready… You can start reading without it.</p>';
+    if(ear.state==='cannot')return '<p class="muted">This device cannot listen by itself yet. Mark the words by tapping.</p>';
+    return ear.state==='get'?`<p class="muted">This computer may be able to help listen, with the voice staying on it. The first time may need a download, so use Wi-Fi. <button class="ghost" data-a="x-sc-get" style="margin-top:6px">Set up automatic listening</button></p>`:''}
 
   function ready(s,r){return `${clock(0,'<button class="pri" data-a="x-tgo">Start</button>')}
     <p style="margin:12px 0 6px"><b>Who will check the words?</b> ${fil('Sino ang magche-check ng words?')}</p>
