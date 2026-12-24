@@ -1,120 +1,967 @@
 [
 {
-"file": "v1:natural:1usbong",
-"lang": "en",
-"voice": "Talia",
+"file": "jw:a",
+"lang": "fil",
+"voice": "Jen",
+"text": "a.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:Abram",
+"lang": "fil",
+"voice": "Jen",
+"text": "Abram.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:air",
+"lang": "fil",
+"voice": "Jen",
+"text": "air.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:all",
+"lang": "fil",
+"voice": "Jen",
+"text": "all.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:altar",
+"lang": "fil",
+"voice": "Jen",
+"text": "altar.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:am",
+"lang": "fil",
+"voice": "Jen",
+"text": "am.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:an",
+"lang": "fil",
+"voice": "Jen",
+"text": "an.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:anoint",
+"lang": "fil",
+"voice": "Jen",
+"text": "anoint.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:are",
+"lang": "fil",
+"voice": "Jen",
+"text": "are.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:ate",
+"lang": "fil",
+"voice": "Jen",
+"text": "ate.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:been",
+"lang": "fil",
+"voice": "Jen",
+"text": "been.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:before",
+"lang": "fil",
+"voice": "Jen",
+"text": "before.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:big",
+"lang": "fil",
+"voice": "Jen",
+"text": "big.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:Boaz",
+"lang": "fil",
+"voice": "Jen",
+"text": "Boaz.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:boy",
+"lang": "fil",
+"voice": "Jen",
+"text": "boy.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:bus",
+"lang": "fil",
+"voice": "Jen",
+"text": "bus.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:but",
+"lang": "fil",
+"voice": "Jen",
+"text": "but.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:Caleb",
+"lang": "fil",
+"voice": "Jen",
+"text": "Caleb.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:can",
+"lang": "fil",
+"voice": "Jen",
+"text": "can.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:Canaan",
+"lang": "fil",
+"voice": "Jen",
+"text": "Canaan.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:carabaos",
+"lang": "fil",
+"voice": "Jen",
+"text": "carabaos.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:care",
+"lang": "fil",
+"voice": "Jen",
+"text": "care.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:check",
+"lang": "fil",
+"voice": "Jen",
+"text": "check.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:city",
+"lang": "fil",
+"voice": "Jen",
+"text": "city.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:come",
+"lang": "fil",
+"voice": "Jen",
+"text": "come.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:covet",
+"lang": "fil",
+"voice": "Jen",
+"text": "covet.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:dawn",
+"lang": "fil",
+"voice": "Jen",
+"text": "dawn.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:dew",
+"lang": "fil",
+"voice": "Jen",
+"text": "dew.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:die",
+"lang": "fil",
+"voice": "Jen",
+"text": "die.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:do",
+"lang": "fil",
+"voice": "Jen",
+"text": "do.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:don't",
+"lang": "fil",
+"voice": "Jen",
+"text": "don't.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:done",
+"lang": "fil",
+"voice": "Jen",
+"text": "done.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:dove",
+"lang": "fil",
+"voice": "Jen",
+"text": "dove.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:eighty",
+"lang": "fil",
+"voice": "Jen",
+"text": "eighty.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:Eli",
+"lang": "fil",
+"voice": "Jen",
+"text": "Eli.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:Eli's",
+"lang": "fil",
+"voice": "Jen",
+"text": "Eli's.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:Eliab",
+"lang": "fil",
+"voice": "Jen",
+"text": "Eliab.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:Eliezer",
+"lang": "fil",
+"voice": "Jen",
+"text": "Eliezer.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:Eve",
+"lang": "fil",
+"voice": "Jen",
+"text": "Eve.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:familiar",
+"lang": "fil",
+"voice": "Jen",
+"text": "familiar.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:father",
+"lang": "fil",
+"voice": "Jen",
+"text": "father.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:feared",
+"lang": "fil",
+"voice": "Jen",
+"text": "feared.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:for",
+"lang": "fil",
+"voice": "Jen",
+"text": "for.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:forgotten",
+"lang": "fil",
+"voice": "Jen",
+"text": "forgotten.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:frightened",
+"lang": "fil",
+"voice": "Jen",
+"text": "frightened.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:Goliath",
+"lang": "fil",
+"voice": "Jen",
+"text": "Goliath.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:goodbye",
+"lang": "fil",
+"voice": "Jen",
+"text": "goodbye.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:had",
+"lang": "fil",
+"voice": "Jen",
+"text": "had.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:Haran",
+"lang": "fil",
+"voice": "Jen",
+"text": "Haran.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:hears",
+"lang": "fil",
+"voice": "Jen",
+"text": "hears.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:heart",
+"lang": "fil",
+"voice": "Jen",
+"text": "heart.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:heir",
+"lang": "fil",
+"voice": "Jen",
+"text": "heir.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:hid",
+"lang": "fil",
+"voice": "Jen",
+"text": "hid.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:hit",
+"lang": "fil",
+"voice": "Jen",
+"text": "hit.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:honey",
+"lang": "fil",
+"voice": "Jen",
+"text": "honey.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:Horeb",
+"lang": "fil",
+"voice": "Jen",
+"text": "Horeb.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:hugged",
+"lang": "fil",
+"voice": "Jen",
+"text": "hugged.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:I",
+"lang": "fil",
+"voice": "Jen",
+"text": "I.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:in",
+"lang": "fil",
+"voice": "Jen",
+"text": "in.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:Isaac",
+"lang": "fil",
+"voice": "Jen",
+"text": "Isaac.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:Israel",
+"lang": "fil",
+"voice": "Jen",
+"text": "Israel.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:it",
+"lang": "fil",
+"voice": "Jen",
+"text": "it.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:Jesse",
+"lang": "fil",
+"voice": "Jen",
+"text": "Jesse.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:Jesse's",
+"lang": "fil",
+"voice": "Jen",
+"text": "Jesse's.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:joy",
+"lang": "fil",
+"voice": "Jen",
+"text": "joy.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:Laban",
+"lang": "fil",
+"voice": "Jen",
+"text": "Laban.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:lion",
+"lang": "fil",
+"voice": "Jen",
+"text": "lion.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:long",
+"lang": "fil",
+"voice": "Jen",
+"text": "long.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:loyalty",
+"lang": "fil",
+"voice": "Jen",
+"text": "loyalty.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:man",
+"lang": "fil",
+"voice": "Jen",
+"text": "man.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:manna",
+"lang": "fil",
+"voice": "Jen",
+"text": "manna.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:me",
+"lang": "fil",
+"voice": "Jen",
+"text": "me.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:Midian",
+"lang": "fil",
+"voice": "Jen",
+"text": "Midian.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:Miriam",
+"lang": "fil",
+"voice": "Jen",
+"text": "Miriam.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:misuse",
+"lang": "fil",
+"voice": "Jen",
+"text": "misuse.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:Moab",
+"lang": "fil",
+"voice": "Jen",
+"text": "Moab.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:Moses",
+"lang": "fil",
+"voice": "Jen",
+"text": "Moses.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:near",
+"lang": "fil",
+"voice": "Jen",
+"text": "near.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:Obed",
+"lang": "fil",
+"voice": "Jen",
+"text": "Obed.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:of",
+"lang": "fil",
+"voice": "Jen",
+"text": "of.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:off",
+"lang": "fil",
+"voice": "Jen",
+"text": "off.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:on",
+"lang": "fil",
+"voice": "Jen",
+"text": "on.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:or",
+"lang": "fil",
+"voice": "Jen",
+"text": "or.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:Orpah",
+"lang": "fil",
+"voice": "Jen",
+"text": "Orpah.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:pity",
+"lang": "fil",
+"voice": "Jen",
+"text": "pity.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:pole",
+"lang": "fil",
+"voice": "Jen",
+"text": "pole.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:Potiphar",
+"lang": "fil",
+"voice": "Jen",
+"text": "Potiphar.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:Potiphar's",
+"lang": "fil",
+"voice": "Jen",
+"text": "Potiphar's.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:put",
+"lang": "fil",
+"voice": "Jen",
+"text": "put.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:Rahab's",
+"lang": "fil",
+"voice": "Jen",
+"text": "Rahab's.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:robe",
+"lang": "fil",
+"voice": "Jen",
+"text": "robe.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:sad",
+"lang": "fil",
+"voice": "Jen",
+"text": "sad.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:Sarai",
+"lang": "fil",
+"voice": "Jen",
+"text": "Sarai.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:Saul",
+"lang": "fil",
+"voice": "Jen",
+"text": "Saul.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:saw",
+"lang": "fil",
+"voice": "Jen",
+"text": "saw.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:sea",
+"lang": "fil",
+"voice": "Jen",
+"text": "sea.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:seas",
+"lang": "fil",
+"voice": "Jen",
+"text": "seas.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:shall",
+"lang": "fil",
+"voice": "Jen",
+"text": "shall.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:shone",
+"lang": "fil",
+"voice": "Jen",
+"text": "shone.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:shook",
+"lang": "fil",
+"voice": "Jen",
+"text": "shook.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:shut",
+"lang": "fil",
+"voice": "Jen",
+"text": "shut.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:sin",
+"lang": "fil",
+"voice": "Jen",
+"text": "sin.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:Sinai",
+"lang": "fil",
+"voice": "Jen",
+"text": "Sinai.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:sit",
+"lang": "fil",
+"voice": "Jen",
+"text": "sit.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:son",
+"lang": "fil",
+"voice": "Jen",
+"text": "son.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:spear",
+"lang": "fil",
+"voice": "Jen",
+"text": "spear.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:sun",
+"lang": "fil",
+"voice": "Jen",
+"text": "sun.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:ten",
+"lang": "fil",
+"voice": "Jen",
+"text": "ten.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:than",
+"lang": "fil",
+"voice": "Jen",
+"text": "than.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:that",
+"lang": "fil",
+"voice": "Jen",
+"text": "that.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:the",
+"lang": "fil",
+"voice": "Jen",
+"text": "the.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:their",
+"lang": "fil",
+"voice": "Jen",
+"text": "their.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:took",
+"lang": "fil",
+"voice": "Jen",
+"text": "took.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:twenty",
+"lang": "fil",
+"voice": "Jen",
+"text": "twenty.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:twenty-five",
+"lang": "fil",
+"voice": "Jen",
+"text": "twenty-five.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:us",
+"lang": "fil",
+"voice": "Jen",
+"text": "us.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:wall",
+"lang": "fil",
+"voice": "Jen",
+"text": "wall.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:wormy",
+"lang": "fil",
+"voice": "Jen",
+"text": "wormy.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:would",
+"lang": "fil",
+"voice": "Jen",
+"text": "would.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:wove",
+"lang": "fil",
+"voice": "Jen",
+"text": "wove.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "jw:your",
+"lang": "fil",
+"voice": "Jen",
+"text": "your.",
+"lead_in": "Here is the next English word to read aloud."
+},
+{
+"file": "js:natural:1usbong",
+"lang": "fil",
+"voice": "Jen",
 "text": "He filled the land with plants, from tall coconut trees to kahng-kohng.",
 "lead_in": "He made the sky, the land, and the sea."
 },
 {
-"file": "v1:natural:1bunga",
-"lang": "en",
-"voice": "Talia",
+"file": "js:natural:1bunga",
+"lang": "fil",
+"voice": "Jen",
 "text": "He filled the seas with fish, from tiny dee-lees to huge whales, and the air with birds.",
 "lead_in": "He set the sun, moon, and stars in the sky."
 },
 {
-"file": "v1:natural:2bunga",
-"lang": "en",
-"voice": "Talia",
+"file": "js:natural:2bunga",
+"lang": "fil",
+"voice": "Jen",
 "text": "Adam blamed Eve, and Eve blamed the snake, the way children sometimes say, \"Siya poh ang nauna!\"",
 "lead_in": "When they heard God walking in the garden, they hid."
 },
 {
-"file": "v1:natural:5bunga",
-"lang": "en",
-"voice": "Talia",
+"file": "js:natural:5bunga",
+"lang": "fil",
+"voice": "Jen",
 "text": "Leaving meant saying goodbye to everything familiar, like a worker leaving the bah-ryo for a city he has never seen.",
 "lead_in": "Abram was seventy-five years old."
 },
 {
-"file": "v1:natural:6usbong",
-"lang": "en",
-"voice": "Talia",
+"file": "js:natural:6usbong",
+"lang": "fil",
+"voice": "Jen",
 "text": "Abraham served them bread and meat, like sharing meh-ryen-dah with bee-see-tah.",
 "lead_in": "One day, three visitors came to Abraham's tent."
 },
 {
-"file": "v1:natural:6bunga",
-"lang": "en",
-"voice": "Talia",
+"file": "js:natural:6bunga",
+"lang": "fil",
+"voice": "Jen",
 "text": "Each year he grew older, and Sarah was already older than most loh-lahs.",
 "lead_in": "For twenty-five years, Abraham waited for the son God had promised."
 },
 {
-"file": "v1:natural:7usbong",
-"lang": "en",
-"voice": "Talia",
+"file": "js:natural:7usbong",
+"lang": "fil",
+"voice": "Jen",
 "text": "With no bed or bah-neeg, he used a stone for a pillow.",
 "lead_in": "At sunset he stopped in a field."
 },
 {
-"file": "v1:natural:11bunga",
-"lang": "en",
-"voice": "Talia",
+"file": "js:natural:11bunga",
+"lang": "fil",
+"voice": "Jen",
 "text": "When she could hide him no longer, she wove a papyrus basket, like a mother weaving a bah-yong, and coated it with tar and pitch.",
 "lead_in": "She saw he was a fine child and hid him for three months."
 },
 {
-"file": "v1:natural:12usbong",
-"lang": "en",
-"voice": "Talia",
+"file": "js:natural:12usbong",
+"lang": "fil",
+"voice": "Jen",
 "text": "It was like taking off chi-neh-las at the door.",
 "lead_in": "Take off your sandals, for this is holy ground.\""
 },
 {
-"file": "v1:natural:13usbong",
-"lang": "en",
-"voice": "Talia",
+"file": "js:natural:13usbong",
+"lang": "fil",
+"voice": "Jen",
 "text": "Their bread was flat, not puffy like pahn-deh-sahl.",
 "lead_in": "The people left in a hurry."
 },
 {
-"file": "v1:natural:14usbong",
-"lang": "en",
-"voice": "Talia",
+"file": "js:natural:14usbong",
+"lang": "fil",
+"voice": "Jen",
 "text": "All night, God sent a strong wind, like the wind in a bahg-yo.",
 "lead_in": "Moses held out his hand."
 },
 {
-"file": "v1:natural:14bunga",
-"lang": "en",
-"voice": "Talia",
+"file": "js:natural:14bunga",
+"lang": "fil",
+"voice": "Jen",
 "text": "They were trapped, like people in an es-kee-nee-tah with no way out.",
 "lead_in": "The Israelites were camping by the sea when they saw the Egyptians coming."
 },
 {
-"file": "v1:natural:15usbong",
-"lang": "en",
-"voice": "Talia",
+"file": "js:natural:15usbong",
+"lang": "fil",
+"voice": "Jen",
 "text": "It smelled bad, like rice that is pah-nees, and it was full of worms!",
 "lead_in": "But some people kept some until morning."
 },
 {
-"file": "v1:natural:15bunga",
-"lang": "en",
-"voice": "Talia",
+"file": "js:natural:15bunga",
+"lang": "fil",
+"voice": "Jen",
 "text": "Each family was to gather enough for one day, like buying rice for one day at the tin-dah-hahn.",
 "lead_in": "It tasted like wafers made with honey."
 },
 {
-"file": "v1:natural:17usbong",
-"lang": "en",
-"voice": "Talia",
+"file": "js:natural:17usbong",
+"lang": "fil",
+"voice": "Jen",
 "text": "One bunch of grapes was so big that two men carried it on a pole, like a leh-chon!",
 "lead_in": "After forty days, they came back with fruit."
 },
 {
-"file": "v1:natural:18bunga",
-"lang": "en",
-"voice": "Talia",
+"file": "js:natural:18bunga",
+"lang": "fil",
+"voice": "Jen",
 "text": "When the king sent men to arrest the spies, Rahab hid them on her roof under stalks of flax, spread out to dry like pah-lie in the sun.",
 "lead_in": "They stayed at the house of Rahab, a woman who had lived a sinful life."
 },
 {
-"file": "v1:natural:21usbong",
-"lang": "en",
-"voice": "Talia",
+"file": "js:natural:21usbong",
+"lang": "fil",
+"voice": "Jen",
 "text": "In Bethlehem, Ruth picked up leftover grain in a field, like people who gather pah-lie after the harvest.",
 "lead_in": "Your God will be my God.\""
 }
