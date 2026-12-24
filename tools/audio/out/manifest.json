@@ -1074,5 +1074,3289 @@
    5.22,
    5.35
   ]
+ },
+ "beb6055d3ce2df71": {
+  "kind": "list",
+  "label": "jw:a",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "a.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-beb6055d3ce2df71.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "470b20b2be2037d3": {
+  "kind": "list",
+  "label": "jw:Abram",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "Abram.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-470b20b2be2037d3.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "15cd92043356619e": {
+  "kind": "list",
+  "label": "jw:all",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "all.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-15cd92043356619e.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "d8958b2afb7aab6b": {
+  "kind": "list",
+  "label": "jw:air",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "air.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-d8958b2afb7aab6b.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "2a3834aeff017800": {
+  "kind": "list",
+  "label": "jw:altar",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "altar.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-2a3834aeff017800.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "29926397881e01ba": {
+  "kind": "list",
+  "label": "jw:am",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "am.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-29926397881e01ba.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "61fad6e6ddcc02de": {
+  "kind": "list",
+  "label": "jw:anoint",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "anoint.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-61fad6e6ddcc02de.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "5fe8470796f78fc3": {
+  "kind": "list",
+  "label": "jw:an",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "an.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-5fe8470796f78fc3.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "5a04eb01e187b88b": {
+  "kind": "list",
+  "label": "jw:ate",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "ate.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-5a04eb01e187b88b.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "0a575a365487bbb2": {
+  "kind": "list",
+  "label": "jw:been",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "been.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-0a575a365487bbb2.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "74f04f119bfbc152": {
+  "kind": "list",
+  "label": "jw:before",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "before.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-74f04f119bfbc152.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "17144e7e2a4152f1": {
+  "kind": "list",
+  "label": "jw:are",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "are.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-17144e7e2a4152f1.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "6532293823cffb71": {
+  "kind": "list",
+  "label": "jw:big",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "big.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-6532293823cffb71.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "256d76d69b723af4": {
+  "kind": "list",
+  "label": "jw:Boaz",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "Boaz.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-256d76d69b723af4.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "a9b6873c2ade2fbc": {
+  "kind": "list",
+  "label": "jw:boy",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "boy.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-a9b6873c2ade2fbc.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "80babecb80f5d4bc": {
+  "kind": "list",
+  "label": "jw:bus",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "bus.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-80babecb80f5d4bc.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "ba15c454847c45e1": {
+  "kind": "list",
+  "label": "jw:but",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "but.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-ba15c454847c45e1.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "264f826e399dce17": {
+  "kind": "list",
+  "label": "jw:Caleb",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "Caleb.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-264f826e399dce17.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "dcd6b823c25e6055": {
+  "kind": "list",
+  "label": "jw:can",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "can.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-dcd6b823c25e6055.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "bbbe2db53f124a2a": {
+  "kind": "list",
+  "label": "jw:Canaan",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "Canaan.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-bbbe2db53f124a2a.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "088406aa65b8d0ec": {
+  "kind": "list",
+  "label": "jw:carabaos",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "carabaos.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-088406aa65b8d0ec.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "b773386ef8b81c0b": {
+  "kind": "list",
+  "label": "jw:care",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "care.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-b773386ef8b81c0b.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "9e155f30db0acf8b": {
+  "kind": "list",
+  "label": "jw:check",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "check.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-9e155f30db0acf8b.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "11c2dea7d3cc5708": {
+  "kind": "list",
+  "label": "jw:city",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "city.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-11c2dea7d3cc5708.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "225fed638f59b6ae": {
+  "kind": "list",
+  "label": "jw:come",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "come.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-225fed638f59b6ae.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "ebf3e142c4b63e96": {
+  "kind": "list",
+  "label": "jw:covet",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "covet.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-ebf3e142c4b63e96.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "06f3a81efc593844": {
+  "kind": "list",
+  "label": "jw:dawn",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "dawn.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-06f3a81efc593844.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "3bc1ffc8188337ad": {
+  "kind": "list",
+  "label": "jw:dew",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "dew.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-3bc1ffc8188337ad.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "c2e4d1d4c7473e3c": {
+  "kind": "list",
+  "label": "jw:die",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "die.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-c2e4d1d4c7473e3c.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "64608dfde280a6a3": {
+  "kind": "list",
+  "label": "jw:do",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "do.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-64608dfde280a6a3.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "f85956248c3f95c2": {
+  "kind": "list",
+  "label": "jw:don't",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "don't.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-f85956248c3f95c2.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "1e5ccb6b644505b7": {
+  "kind": "list",
+  "label": "jw:done",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "done.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-1e5ccb6b644505b7.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "67f996be748cf0ef": {
+  "kind": "list",
+  "label": "jw:dove",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "dove.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-67f996be748cf0ef.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "14f4ab897816ea29": {
+  "kind": "list",
+  "label": "jw:eighty",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "eighty.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-14f4ab897816ea29.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "665e863f745be326": {
+  "kind": "list",
+  "label": "jw:Eli",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "Eli.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-665e863f745be326.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "b1766af5da9e3aaa": {
+  "kind": "list",
+  "label": "jw:Eli's",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "Eli's.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-b1766af5da9e3aaa.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "e543f04bebf8bdb5": {
+  "kind": "list",
+  "label": "jw:Eliezer",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "Eliezer.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-e543f04bebf8bdb5.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "f2663c7e42c848df": {
+  "kind": "list",
+  "label": "jw:Eve",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "Eve.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-f2663c7e42c848df.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "8b72ed780932d560": {
+  "kind": "list",
+  "label": "jw:Eliab",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "Eliab.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-8b72ed780932d560.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "6ac9aeba083f5956": {
+  "kind": "list",
+  "label": "jw:familiar",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "familiar.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-6ac9aeba083f5956.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "2d82473d776482a5": {
+  "kind": "list",
+  "label": "jw:feared",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "feared.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-2d82473d776482a5.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "39ed87176e38d254": {
+  "kind": "list",
+  "label": "jw:father",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "father.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-39ed87176e38d254.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "19fd4b639dab3015": {
+  "kind": "list",
+  "label": "jw:for",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "for.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-19fd4b639dab3015.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "e4a2a7c5f5189ccf": {
+  "kind": "list",
+  "label": "jw:forgotten",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "forgotten.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-e4a2a7c5f5189ccf.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "30de91356660489b": {
+  "kind": "list",
+  "label": "jw:frightened",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "frightened.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-30de91356660489b.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "dc63603f73669f30": {
+  "kind": "list",
+  "label": "jw:Goliath",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "Goliath.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-dc63603f73669f30.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "aa1b9d3cb6f9a998": {
+  "kind": "list",
+  "label": "jw:goodbye",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "goodbye.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-aa1b9d3cb6f9a998.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "c5eb362947df0fff": {
+  "kind": "list",
+  "label": "jw:had",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "had.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-c5eb362947df0fff.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "414d4e4c24a11c69": {
+  "kind": "list",
+  "label": "jw:Haran",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "Haran.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-414d4e4c24a11c69.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "b5b0a124fb272e44": {
+  "kind": "list",
+  "label": "jw:heart",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "heart.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-b5b0a124fb272e44.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "a3e2071b4cb57644": {
+  "kind": "list",
+  "label": "jw:hears",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "hears.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-a3e2071b4cb57644.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "2702e3af588565a8": {
+  "kind": "list",
+  "label": "jw:heir",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "heir.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-2702e3af588565a8.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "198b3f9ea662c10f": {
+  "kind": "list",
+  "label": "jw:honey",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "honey.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-198b3f9ea662c10f.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "b67aff1ad93810e0": {
+  "kind": "list",
+  "label": "jw:hid",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "hid.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-b67aff1ad93810e0.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "1e0a0a85076427c9": {
+  "kind": "list",
+  "label": "jw:hit",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "hit.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-1e0a0a85076427c9.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "0c93a0f81cd1ee6e": {
+  "kind": "list",
+  "label": "jw:Horeb",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "Horeb.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-0c93a0f81cd1ee6e.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "bf46dcce6c2160fb": {
+  "kind": "list",
+  "label": "jw:hugged",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "hugged.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-bf46dcce6c2160fb.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "d884c7e10d74f4f2": {
+  "kind": "list",
+  "label": "jw:I",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "I.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-d884c7e10d74f4f2.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "b6c1c1c40270180e": {
+  "kind": "list",
+  "label": "jw:in",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "in.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-b6c1c1c40270180e.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "4ce3edcde9343811": {
+  "kind": "list",
+  "label": "jw:Isaac",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "Isaac.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-4ce3edcde9343811.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "0d32afb60f6f12a8": {
+  "kind": "list",
+  "label": "jw:Israel",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "Israel.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-0d32afb60f6f12a8.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "4a472024564eb6bc": {
+  "kind": "list",
+  "label": "jw:it",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "it.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-4a472024564eb6bc.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "1a6dcd069cdb4fbd": {
+  "kind": "list",
+  "label": "jw:Jesse",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "Jesse.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-1a6dcd069cdb4fbd.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "9ead843f51f9da71": {
+  "kind": "list",
+  "label": "jw:Jesse's",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "Jesse's.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-9ead843f51f9da71.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "4f2925ddb0feebb2": {
+  "kind": "list",
+  "label": "jw:Laban",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "Laban.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-4f2925ddb0feebb2.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "3653902907df7c8e": {
+  "kind": "list",
+  "label": "jw:long",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "long.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-3653902907df7c8e.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "4fd02efe3741e47c": {
+  "kind": "list",
+  "label": "jw:lion",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "lion.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-4fd02efe3741e47c.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "1660b7ce5dae3df7": {
+  "kind": "list",
+  "label": "jw:joy",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "joy.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-1660b7ce5dae3df7.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "ab2a8144deffd2cd": {
+  "kind": "list",
+  "label": "jw:loyalty",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "loyalty.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-ab2a8144deffd2cd.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "158fe2e563ca3b71": {
+  "kind": "list",
+  "label": "jw:manna",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "manna.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-158fe2e563ca3b71.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "110ef4b09f6825c7": {
+  "kind": "list",
+  "label": "jw:man",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "man.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-110ef4b09f6825c7.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "5f6ad97abb94d08d": {
+  "kind": "list",
+  "label": "jw:me",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "me.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-5f6ad97abb94d08d.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "2ef14760f6c10058": {
+  "kind": "list",
+  "label": "jw:Midian",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "Midian.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-2ef14760f6c10058.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "337d33131d6c543b": {
+  "kind": "list",
+  "label": "jw:misuse",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "misuse.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-337d33131d6c543b.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "db85984ad061fad9": {
+  "kind": "list",
+  "label": "jw:Miriam",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "Miriam.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-db85984ad061fad9.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "6a6a3a7497ca96d5": {
+  "kind": "list",
+  "label": "jw:Moab",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "Moab.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-6a6a3a7497ca96d5.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "c6087e89018a6fc0": {
+  "kind": "list",
+  "label": "jw:Moses",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "Moses.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-c6087e89018a6fc0.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "68352bd6532f3a1f": {
+  "kind": "list",
+  "label": "jw:near",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "near.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-68352bd6532f3a1f.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "224d92118d55b6d5": {
+  "kind": "list",
+  "label": "jw:Obed",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "Obed.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-224d92118d55b6d5.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "ba3cb83ecb3c7e4b": {
+  "kind": "list",
+  "label": "jw:of",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "of.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-ba3cb83ecb3c7e4b.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "253c24500c0a5ac8": {
+  "kind": "list",
+  "label": "jw:off",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "off.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-253c24500c0a5ac8.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "43555114860469b1": {
+  "kind": "list",
+  "label": "jw:or",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "or.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-43555114860469b1.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "2814a281b9624d46": {
+  "kind": "list",
+  "label": "jw:on",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "on.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-2814a281b9624d46.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "c6490e528f04120b": {
+  "kind": "list",
+  "label": "jw:Orpah",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "Orpah.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-c6490e528f04120b.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "834c397126f1deb8": {
+  "kind": "list",
+  "label": "jw:pity",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "pity.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-834c397126f1deb8.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "eaa175a75387e88c": {
+  "kind": "list",
+  "label": "jw:pole",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "pole.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-eaa175a75387e88c.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "c08490add015622f": {
+  "kind": "list",
+  "label": "jw:Potiphar's",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "Potiphar's.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-c08490add015622f.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "7406c2db489dc0b9": {
+  "kind": "list",
+  "label": "jw:Potiphar",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "Potiphar.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-7406c2db489dc0b9.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "96ce0bde948852ab": {
+  "kind": "list",
+  "label": "jw:put",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "put.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-96ce0bde948852ab.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "ab90a15ff5339f08": {
+  "kind": "list",
+  "label": "jw:Rahab's",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "Rahab's.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-ab90a15ff5339f08.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "785842989a7e8109": {
+  "kind": "list",
+  "label": "jw:robe",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "robe.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-785842989a7e8109.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "2be90b502633f180": {
+  "kind": "list",
+  "label": "jw:sad",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "sad.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-2be90b502633f180.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "b416e78538327bb4": {
+  "kind": "list",
+  "label": "jw:Sarai",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "Sarai.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-b416e78538327bb4.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "f17296d347251e8a": {
+  "kind": "list",
+  "label": "jw:Saul",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "Saul.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-f17296d347251e8a.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "ad2264423319c2b6": {
+  "kind": "list",
+  "label": "jw:sea",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "sea.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-ad2264423319c2b6.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "b2b5f4ba2fe4b676": {
+  "kind": "list",
+  "label": "jw:seas",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "seas.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-b2b5f4ba2fe4b676.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "68e4b5735aa7f84e": {
+  "kind": "list",
+  "label": "jw:shall",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "shall.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-68e4b5735aa7f84e.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "923e3747fde3bb6c": {
+  "kind": "list",
+  "label": "jw:saw",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "saw.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-923e3747fde3bb6c.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "70de718f98b3e787": {
+  "kind": "list",
+  "label": "jw:shone",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "shone.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-70de718f98b3e787.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "bcb9e695792828d9": {
+  "kind": "list",
+  "label": "jw:shook",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "shook.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-bcb9e695792828d9.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "adbe5bcd887aac22": {
+  "kind": "list",
+  "label": "jw:shut",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "shut.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-adbe5bcd887aac22.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "2be9932267521794": {
+  "kind": "list",
+  "label": "jw:sin",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "sin.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-2be9932267521794.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "f017f1569053fe9b": {
+  "kind": "list",
+  "label": "jw:Sinai",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "Sinai.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-f017f1569053fe9b.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "23385f4e5aacaa60": {
+  "kind": "list",
+  "label": "jw:sit",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "sit.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-23385f4e5aacaa60.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "7fb19d709bce5922": {
+  "kind": "list",
+  "label": "jw:son",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "son.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-7fb19d709bce5922.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "ca683b458594cc9a": {
+  "kind": "list",
+  "label": "jw:spear",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "spear.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-ca683b458594cc9a.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "da9c98053e7d1b88": {
+  "kind": "list",
+  "label": "jw:sun",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "sun.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-da9c98053e7d1b88.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "8b087fdab18b65fd": {
+  "kind": "list",
+  "label": "jw:ten",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "ten.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-8b087fdab18b65fd.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "8a68b790c95d0c09": {
+  "kind": "list",
+  "label": "jw:than",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "than.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-8a68b790c95d0c09.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "5b90af2c7292b6da": {
+  "kind": "list",
+  "label": "jw:that",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "that.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-5b90af2c7292b6da.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "5ee4a7639ea2c725": {
+  "kind": "list",
+  "label": "jw:the",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "the.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-5ee4a7639ea2c725.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "5a3fbe5d7d73e50d": {
+  "kind": "list",
+  "label": "jw:their",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "their.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-5a3fbe5d7d73e50d.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "adc1a06e3868a215": {
+  "kind": "list",
+  "label": "jw:took",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "took.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-adc1a06e3868a215.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "2e4314c231c66298": {
+  "kind": "list",
+  "label": "jw:twenty",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "twenty.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-2e4314c231c66298.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "1af43dcbd79b0a51": {
+  "kind": "list",
+  "label": "jw:twenty-five",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "twenty-five.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-1af43dcbd79b0a51.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "7899b43e3ac6b732": {
+  "kind": "list",
+  "label": "jw:wall",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "wall.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-7899b43e3ac6b732.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "cc0e4ff02090cb35": {
+  "kind": "list",
+  "label": "jw:us",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "us.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-cc0e4ff02090cb35.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "8355473efdfec34f": {
+  "kind": "list",
+  "label": "jw:wormy",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "wormy.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-8355473efdfec34f.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "ed92b3c5e27348dd": {
+  "kind": "list",
+  "label": "jw:would",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "would.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-ed92b3c5e27348dd.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "f4ad634d02972678": {
+  "kind": "list",
+  "label": "jw:your",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "your.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-f4ad634d02972678.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "b3d1953ba92082e4": {
+  "kind": "list",
+  "label": "jw:wove",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "wove.",
+  "lead_in": "Here is the next English word to read aloud.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-b3d1953ba92082e4.mp3",
+  "w": [
+   0.0
+  ]
+ },
+ "da6d4e00e6e96e79": {
+  "kind": "list",
+  "label": "js:natural:1usbong",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "He filled the land with plants, from tall coconut trees to kahng-kohng.",
+  "lead_in": "He made the sky, the land, and the sea.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-da6d4e00e6e96e79.mp3",
+  "w": [
+   0.0,
+   0.24,
+   0.61,
+   0.76,
+   1.11,
+   1.37,
+   2.38,
+   2.71,
+   3.06,
+   3.6,
+   4.18,
+   4.41
+  ]
+ },
+ "640d055291becc7e": {
+  "kind": "list",
+  "label": "js:natural:5bunga",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "Leaving meant saying goodbye to everything familiar, like a worker leaving the bah-ryo for a city he has never seen.",
+  "lead_in": "Abram was seventy-five years old.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-640d055291becc7e.mp3",
+  "w": [
+   0.0,
+   0.57,
+   0.88,
+   1.23,
+   1.75,
+   1.94,
+   2.6,
+   4.16,
+   4.46,
+   4.56,
+   5.04,
+   5.51,
+   5.67,
+   6.41,
+   6.65,
+   6.76,
+   7.3,
+   7.48,
+   7.75,
+   8.17
+  ]
+ },
+ "32530043bd7d5e59": {
+  "kind": "list",
+  "label": "js:natural:2bunga",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "Adam blamed Eve, and Eve blamed the snake, the way children sometimes say, \"Siya poh ang nauna!\"",
+  "lead_in": "When they heard God walking in the garden, they hid.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-32530043bd7d5e59.mp3",
+  "w": [
+   0.0,
+   0.5,
+   1.01,
+   2.0,
+   2.31,
+   2.68,
+   3.13,
+   3.27,
+   4.69,
+   4.92,
+   5.24,
+   5.85,
+   6.63,
+   7.78,
+   8.34,
+   8.64,
+   8.88
+  ]
+ },
+ "a36261041418103c": {
+  "kind": "list",
+  "label": "js:natural:1bunga",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "He filled the seas with fish, from tiny dee-lees to huge whales, and the air with birds.",
+  "lead_in": "He set the sun, moon, and stars in the sky.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-a36261041418103c.mp3",
+  "w": [
+   0.0,
+   0.31,
+   0.74,
+   0.88,
+   1.24,
+   1.51,
+   2.54,
+   2.87,
+   3.33,
+   4.13,
+   4.39,
+   4.83,
+   5.96,
+   6.22,
+   6.42,
+   7.07,
+   7.41
+  ]
+ },
+ "c34a2163ae82377c": {
+  "kind": "list",
+  "label": "js:natural:6usbong",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "Abraham served them bread and meat, like sharing meh-ryen-dah with bee-see-tah.",
+  "lead_in": "One day, three visitors came to Abraham's tent.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-c34a2163ae82377c.mp3",
+  "w": [
+   0.0,
+   0.79,
+   1.26,
+   1.53,
+   2.02,
+   2.39,
+   3.62,
+   3.96,
+   4.66,
+   6.08,
+   6.41
+  ]
+ },
+ "08d4818b7abfff2d": {
+  "kind": "list",
+  "label": "js:natural:7usbong",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "With no bed or bah-neeg, he used a stone for a pillow.",
+  "lead_in": "At sunset he stopped in a field.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-08d4818b7abfff2d.mp3",
+  "w": [
+   0.0,
+   0.34,
+   0.64,
+   1.0,
+   1.2,
+   2.4,
+   2.62,
+   2.98,
+   3.1,
+   3.62,
+   3.85,
+   3.97
+  ]
+ },
+ "ff85011d5d5d49a0": {
+  "kind": "list",
+  "label": "js:natural:6bunga",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "Each year he grew older, and Sarah was already older than most loh-lahs.",
+  "lead_in": "For twenty-five years, Abraham waited for the son God had promised.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-ff85011d5d5d49a0.mp3",
+  "w": [
+   0.0,
+   0.38,
+   0.79,
+   0.94,
+   1.28,
+   2.4,
+   2.68,
+   3.17,
+   3.41,
+   4.1,
+   4.6,
+   4.84,
+   5.24
+  ]
+ },
+ "da865eae35b530d7": {
+  "kind": "list",
+  "label": "js:natural:12usbong",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "It was like taking off chi-neh-las at the door.",
+  "lead_in": "Take off your sandals, for this is holy ground.\"",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-da865eae35b530d7.mp3",
+  "w": [
+   0.0,
+   0.21,
+   0.41,
+   0.66,
+   1.09,
+   1.35,
+   2.07,
+   2.21,
+   2.35
+  ]
+ },
+ "7fe0caca5e0e12b3": {
+  "kind": "list",
+  "label": "js:natural:13usbong",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "Their bread was flat, not puffy like pahn-deh-sahl.",
+  "lead_in": "The people left in a hurry.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-7fe0caca5e0e12b3.mp3",
+  "w": [
+   0.0,
+   0.34,
+   0.67,
+   0.92,
+   1.78,
+   2.09,
+   2.52,
+   2.79
+  ]
+ },
+ "fe66e382fc44c442": {
+  "kind": "list",
+  "label": "js:natural:11bunga",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "When she could hide him no longer, she wove a papyrus basket, like a mother weaving a bah-yong, and coated it with tar and pitch.",
+  "lead_in": "She saw he was a fine child and hid him for three months.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-fe66e382fc44c442.mp3",
+  "w": [
+   0.0,
+   0.34,
+   0.53,
+   0.78,
+   1.11,
+   1.3,
+   1.51,
+   2.72,
+   3.0,
+   3.41,
+   3.53,
+   4.24,
+   5.42,
+   5.69,
+   5.82,
+   6.27,
+   6.77,
+   6.86,
+   8.31,
+   8.6,
+   9.09,
+   9.28,
+   9.57,
+   10.05,
+   10.31
+  ]
+ },
+ "bb69379f2ef89abc": {
+  "kind": "list",
+  "label": "js:natural:14usbong",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "All night, God sent a strong wind, like the wind in a bahg-yo.",
+  "lead_in": "Moses held out his hand.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-bb69379f2ef89abc.mp3",
+  "w": [
+   0.0,
+   0.4,
+   0.87,
+   1.24,
+   1.59,
+   1.72,
+   2.28,
+   3.22,
+   3.52,
+   3.69,
+   4.12,
+   4.3,
+   4.42
+  ]
+ },
+ "37e22b0b6cf8e9ca": {
+  "kind": "list",
+  "label": "js:natural:14bunga",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "They were trapped, like people in an es-kee-nee-tah with no way out.",
+  "lead_in": "The Israelites were camping by the sea when they saw the Egyptians coming.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-37e22b0b6cf8e9ca.mp3",
+  "w": [
+   0.0,
+   0.28,
+   0.5,
+   1.54,
+   1.85,
+   2.37,
+   2.58,
+   2.74,
+   3.7,
+   3.96,
+   4.19,
+   4.47
+  ]
+ },
+ "8e55090a89b26d4f": {
+  "kind": "list",
+  "label": "js:natural:15usbong",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "It smelled bad, like rice that is pah-nees, and it was full of worms!",
+  "lead_in": "But some people kept some until morning.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-8e55090a89b26d4f.mp3",
+  "w": [
+   0.0,
+   0.24,
+   0.73,
+   1.92,
+   2.25,
+   2.72,
+   2.93,
+   3.12,
+   4.66,
+   4.97,
+   5.1,
+   5.45,
+   5.89,
+   6.05
+  ]
+ },
+ "5b85a131c81f5180": {
+  "kind": "list",
+  "label": "js:natural:15bunga",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "Each family was to gather enough for one day, like buying rice for one day at the tin-dah-hahn.",
+  "lead_in": "It tasted like wafers made with honey.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-5b85a131c81f5180.mp3",
+  "w": [
+   0.0,
+   0.37,
+   0.92,
+   1.16,
+   1.32,
+   1.74,
+   2.15,
+   2.4,
+   2.68,
+   3.83,
+   4.14,
+   4.6,
+   5.0,
+   5.25,
+   5.51,
+   6.15,
+   6.44,
+   6.58
+  ]
+ },
+ "0199e0028b622e44": {
+  "kind": "list",
+  "label": "js:natural:17usbong",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "One bunch of grapes was so big that two men carried it on a pole, like a leh-chon!",
+  "lead_in": "After forty days, they came back with fruit.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-0199e0028b622e44.mp3",
+  "w": [
+   0.0,
+   0.35,
+   0.7,
+   0.85,
+   1.28,
+   1.52,
+   1.86,
+   2.5,
+   2.8,
+   3.1,
+   3.42,
+   3.88,
+   4.05,
+   4.26,
+   4.37,
+   5.19,
+   5.45,
+   5.55
+  ]
+ },
+ "b0896a78a481da3b": {
+  "kind": "list",
+  "label": "js:natural:21usbong",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "In Bethlehem, Ruth picked up leftover grain in a field, like people who gather pah-lie after the harvest.",
+  "lead_in": "Your God will be my God.\"",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-b0896a78a481da3b.mp3",
+  "w": [
+   0.0,
+   0.28,
+   1.83,
+   2.24,
+   2.6,
+   2.81,
+   3.5,
+   3.92,
+   4.1,
+   4.21,
+   5.53,
+   5.83,
+   6.3,
+   6.5,
+   6.95,
+   7.65,
+   8.01,
+   8.16
+  ]
+ },
+ "8ddbf301b10cdf25": {
+  "kind": "list",
+  "label": "js:natural:18bunga",
+  "lang": "fil",
+  "voice": "Jen",
+  "voice_id": "HyI7lAFGUyIWLOTuaREJ",
+  "speed": "word",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": true,
+   "speed": 0.85
+  },
+  "text": "When the king sent men to arrest the spies, Rahab hid them on her roof under stalks of flax, spread out to dry like pah-lie in the sun.",
+  "lead_in": "They stayed at the house of Rahab, a woman who had lived a sinful life.",
+  "model": "eleven_multilingual_v2",
+  "f": "jen-8ddbf301b10cdf25.mp3",
+  "w": [
+   0.0,
+   0.33,
+   0.46,
+   0.8,
+   1.15,
+   1.44,
+   1.62,
+   2.08,
+   2.22,
+   3.83,
+   4.33,
+   4.56,
+   4.78,
+   4.96,
+   5.1,
+   5.54,
+   5.89,
+   6.35,
+   6.51,
+   8.05,
+   8.53,
+   8.78,
+   8.94,
+   9.37,
+   9.66,
+   10.36,
+   10.52,
+   10.67
+  ]
  }
 }
