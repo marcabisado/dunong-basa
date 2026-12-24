@@ -8,7 +8,7 @@
      act(a,b,v)         handles data-a="ex-..." buttons; true when it did
      mark(story,i)      the phrase mark after word i ('' when marks are off)
      bar(story)         the "Phrase marks" and "Echo by phrase" buttons
-     link(learner?)     the card that opens the practice page
+     link()             the card that opens the practice page; '' for readers who do not read stories yet
      skitBar(skit)      the "Practice my part" card on a skit's page */
 BIHASA.expression=app=>{
   const {esc,go,render}=app,{sentences,phrases,ending,dialogue}=BIHASA.phrasing;
@@ -92,15 +92,16 @@ button.rchip{min-height:36px;border:0}button.rchip.off{background:transparent!im
   function reader(){
     if(isX()){const x=app.learner();if(!x)return null;const c=x.cur,ns=new Set([...x.done,...x.lupaDone]);
       if(c&&c.n&&lvOf(c.lv)===lvOf(x.level)&&(c.cold||c.retry||c.lupa))ns.add(c.n);
-      return{name:x.name,level:x.level||'binhi',ns}}
+      return{name:x.name,level:x.level,ns}}
     const c=app.child();if(!c)return null;const ss=app.data().sessions.filter(s=>s.child===c.id);
     return{name:c.name,level:c.level,ns:new Set(ss.filter(s=>s.rt!=='Check'&&s.lesson).map(s=>s.lesson)),
       check:ss.filter(s=>s.rt==='Check'&&s.expr).pop()}}
   const storiesFor=r=>[...r.ns].map(n=>app.story(n,lvOf(r.level))).filter(Boolean).sort((a,b)=>b.n-a.n);
 
   /* ---------- the practice page ---------- */
-  const link=()=>`<button class="card who" data-a="ex-open" style="margin-top:14px"><span style="font-size:34px" aria-hidden="true">🗣️</span><span><b>Read with feeling</b>
-    <span class="muted">Echo reading, questions and exclamations, skits <span class="fil">Basahin nang may damdamin</span></span></span></button>`;
+  const READS=['binhi','usbong','bunga'];                                       // Lupa and letters come before stories
+  const link=()=>{const r=reader();return !r||!READS.includes(r.level)?'':`<button class="card who" data-a="ex-open" style="margin-top:14px"><span style="font-size:34px" aria-hidden="true">🗣️</span><span><b>Read with feeling</b>
+    <span class="muted">Echo reading, questions and exclamations, skits <span class="fil">Basahin nang may damdamin</span></span></span></button>`};
   const KIND={q:['❓ Questions','Mga tanong'],e:['❗ Exclamations','Malakas na damdamin'],d:['💬 Dialogue','Kapag may nagsasalita'],s:['🎚️ Same words, new voice','Iisang salita, ibang tono']};
   const kinds=n=>`<div class="levels">${Object.entries(KIND).map(([k,[en,fil]])=>`<button class="lv" data-a="ex-kind" data-v="${k}" data-n="${n||''}" style="min-height:72px"><span><b>${en}</b><span class="fil">${fil}</span></span></button>`).join('')}</div>`;
   function feel(){
