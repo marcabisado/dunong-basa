@@ -184,6 +184,7 @@ addEventListener('error',e=>{const s=e.target;if(s.src&&s.src.includes('/bihasa/
 <script src="/bihasa/stories/month-02.js?v=c90e7c53"></script>
 <script src="/bihasa/stories/month-03.js?v=c69583fa"></script>
 <script src="/bihasa/stories/month-04.js?v=b32a0333"></script>
+<script src="/bihasa/stories-fil/month-01.js?v=8864c979"></script>
 <script src="/bihasa/checks.js?v=6ade41dd"></script>
 <script src="/bihasa/skits.js?v=f6399a1e"></script>
 <script src="/bihasa/audio/clips.js?v=8fdf8199"></script>
@@ -193,6 +194,7 @@ addEventListener('error',e=>{const s=e.target;if(s.src&&s.src.includes('/bihasa/
 <script src="/bihasa/selfcheck.js?v=a41d7db2"></script>
 <script src="/bihasa/phrasing.js?v=1d55093b"></script>
 <script src="/bihasa/expression.js?v=69f48300"></script>
+<script src="/bihasa/filipino.js?v=309c6eab"></script>
 <script>
 {
 if(BIHASA.missing){document.getElementById('app').innerHTML='<div class="card"><b>Hindi na-load nang buo ang Bihasa.</b><p>Mahina yata ang internet. Ligtas ang records mo sa phone na ito.</p><button class="pri" onclick="location.reload()">Subukan ulit</button></div>';throw new Error('Bihasa files did not load')}
@@ -243,7 +245,7 @@ function restore(file){
     const kk=new Set(data.skits.map(k=>k.id));(d.skits||[]).forEach(k=>{if(k&&k.id&&!kk.has(k.id))data.skits.push(k)});
     d.sessions.forEach(s=>{if(s&&s.id&&!ks.has(s.id))data.sessions.push(s)});
     xmigrate(d);const kl=new Set(data.learners.map(x=>x.id)),kls=new Set(data.lsess.map(x=>x.id));
-    d.learners.forEach(x=>{if(x&&x.id&&!kl.has(x.id))data.learners.push(x)});d.lsess.forEach(x=>{if(x&&x.id&&!kls.has(x.id))data.lsess.push(x)});xmigrate(data);
+    d.learners.forEach(x=>{if(x&&x.id&&!kl.has(x.id))data.learners.push(x)});d.lsess.forEach(x=>{if(x&&x.id&&!kls.has(x.id))data.lsess.push(x)});xmigrate(data);FL.restore(d);
     data.sessions.sort((a,b)=>String(a.date).localeCompare(String(b.date)));save();render();toast('Backup restored')}catch(e){toast('That file is not a Dunong backup')}};
   fr.readAsText(file);
 }
@@ -350,7 +352,7 @@ function installCard(){if(!window.DunongInstall)return;
     inAppNote:{tl:'May records ka na rito? Mag-backup muna. Hindi kusang lilipat ang mga ito sa ibang browser.',en:'Already have records here? Back up first. They do not move to another browser by themselves.'}});
   else ICARD.draw()}
 function render(){ installCard();
-  const f={skits,skit,certs,home,group,plan,lesson,pick,prep,words,read,questions,result,progress,xhome,xnew,xme,xsess,xplace,org,apply:applyV,coordin:coordinV,coord:coordV,admin:adminV,...EX.views}[V.view]||home;
+  const f={skits,skit,certs,home,group,plan,lesson,pick,prep,words,read,questions,result,progress,xhome,xnew,xme,xsess,xplace,org,apply:applyV,coordin:coordinV,coord:coordV,admin:adminV,...EX.views,...FL.views}[V.view]||home;
   app.innerHTML=f();
   const bk=$('back');if(bk)bk.hidden=!HS.length||V.view==='home';const hb=$('homeb');if(hb)hb.hidden=['home','xhome','org'].includes(V.view);
 }
@@ -414,7 +416,7 @@ function lesson(){
   ${LVK.map(k=>{const s=story(l.n,k);return `<div class="card" style="margin-top:14px"><b>${LV[k].n}</b> <span class="muted">${LV[k].g}</span>
     ${s?`<p style="font-size:19px;margin:8px 0">${esc(s.x)}</p><p class="muted" style="margin:0">${s.w.length} words · Words to know: ${s.v.map(v=>esc(v[0])+' ('+esc(v[1])+')').join(', ')}</p>
       <ol class="muted" style="margin:8px 0 0;padding-left:22px">${s.q.map(q=>`<li>${esc(q[0])} <i>(${esc(q[1])})</i></li>`).join('')}</ol><p class="muted" style="margin:6px 0 0"><b>Talk about it:</b> ${esc(s.k)}</p>`
-      :'<p class="muted" style="margin:8px 0 0">Not written yet.</p>'}</div>`}).join('')}`;
+      :'<p class="muted" style="margin:8px 0 0">Not written yet.</p>'}${FL.teach(l.n,k)}</div>`}).join('')}`;
 }
 function pick(){
   const c=child(),g=grp(),rt=V.rt||'Cold',cur=current(g),rev=g.done.slice().sort((a,b)=>b-a);
@@ -436,7 +438,7 @@ function pick(){
 function prep(){
   const s=story(V.n,child().level);
   return `<button class="ghost" data-a="pickback">← Stories</button>
-  <h2 style="font-size:34px;margin:16px 0 4px">${esc(L[V.n-1].t)}</h2><p class="muted">Based on ${L[V.n-1].r} · ${LV[s.lv].n} · ${s.w.length} words · ${V.rt} read</p>${lessonPic(V.n,'wide',true)}
+  <h2 style="font-size:34px;margin:16px 0 4px">${esc(L[V.n-1].t)}</h2><p class="muted">Based on ${L[V.n-1].r} · ${LV[s.lv].n} · ${s.w.length} words · ${V.rt} read</p>${FL.sw(V.n,s.lv)}${lessonPic(V.n,'wide',true)}
   <h3 style="font-size:22px;margin-top:18px">Words to know</h3>
   <p class="muted">Go over these first.${canSpeak()?' Tap a word to hear it.':''}</p>
   <div class="vocab">${s.v.map(([e,f])=>`<button data-a="say" data-v="${esc(e)}"><b>${esc(e)}</b><small>${esc(f)}</small></button>`).join('')}</div>
@@ -657,8 +659,8 @@ app.addEventListener('click',e=>{
   else if(a==='setlv'){const c=child();if(c.level!==v){c.level=v;save();toast(c.name+' now reads at '+LV[v].n)}render()}
   else if(a==='del'){const id=b.dataset.id;if(V.ask===id){data.sessions=data.sessions.filter(s=>s.id!==id);V.ask=null;save()}else V.ask=id;render()}
   else if(a==='gkind'){if(V.ask!=='gk'){V.ask='gk';render();return}const g=grp();g.kind=isAdultG(g)?'kids':'adult';V.ask=null;save();render()}
-  else if(a==='rmkid'){if(V.ask==='rmk'){BIHASA.recorder.forget('c:'+V.child);data.sessions=data.sessions.filter(s=>s.child!==V.child);data.children=data.children.filter(c=>c.id!==V.child);save();go('group')}else{V.ask='rmk';render()}}
-  else if(a==='rmgrp'){if(V.ask==='rmg'){const ids=new Set(data.children.filter(c=>c.group===V.group).map(c=>c.id));BIHASA.recorder.forget(...[...ids].map(i=>'c:'+i));data.sessions=data.sessions.filter(s=>!ids.has(s.child));data.children=data.children.filter(c=>c.group!==V.group);data.groups=data.groups.filter(g=>g.id!==V.group);save();go('home')}else{V.ask='rmg';render()}}
+  else if(a==='rmkid'){if(V.ask==='rmk'){forgetReader('c:'+V.child);data.sessions=data.sessions.filter(s=>s.child!==V.child);data.children=data.children.filter(c=>c.id!==V.child);save();go('group')}else{V.ask='rmk';render()}}
+  else if(a==='rmgrp'){if(V.ask==='rmg'){const ids=new Set(data.children.filter(c=>c.group===V.group).map(c=>c.id));forgetReader(...[...ids].map(i=>'c:'+i));data.sessions=data.sessions.filter(s=>!ids.has(s.child));data.children=data.children.filter(c=>c.group!==V.group);data.groups=data.groups.filter(g=>g.id!==V.group);save();go('home')}else{V.ask='rmg';render()}}
   else if(a==='backup')backup();
   else if(a==='copy'){const c=child(),rows=data.sessions.filter(s=>s.child===c.id).map(s=>{const ready=s.acc>=0.95&&s.q>=2?'Yes':'Not yet';if(s.rep)s=Object.assign({},s,{note:('Repeated words: '+s.rep+'. '+(s.note||'')).trim()});if(s.ins)s=Object.assign({},s,{note:('Added words: '+s.ins+'. '+(s.note||'')).trim()});if(s.expr)s=Object.assign({},s,{note:('Expression '+s.expr+'/4. '+(s.note||'')).trim()});
       return [c.name,s.date,LV[s.level].n+(s.rt==='Check'?' · '+cpName(s.cp):' · Lesson '+s.lesson),s.rt,s.read,s.errors,s.secs,s.wcpm,Math.round(s.acc*100)+'%',s.q,ready,s.note||''].map(x=>String(x).replace(/[\t\n]/g,' ')).join('\t')}).join('\n');
@@ -850,7 +852,7 @@ function xme(){
    <div><b>${streak(x)}</b>day${streak(x)===1?'':'s'} in a row</div>
    ${x.stars&&Object.keys(x.stars).length?`<div><b>${Object.values(x.stars).reduce((m,v)=>m+v,0)}</b>stars earned</div>`:''}
    ${x.level!=='lupa'?`<div><b>${best||'–'}</b>best first reading (words correct per minute)</div>`:''}</div>`:''}
-  ${x.level?EX.link():''}
+  ${x.level&&x.level!=='lupa'?FL.shelf([...x.done,n].filter((v,i,all)=>v&&all.indexOf(v)===i).sort((a,b)=>a-b)):''}${x.level?EX.link():''}
   ${xhistory(x)}${BIHASA.recorder.shelf('x:'+x.id)}
   <details class="card" style="margin-top:18px"><summary style="cursor:pointer;font-weight:700">Settings for ${esc(x.name)}</summary>
    <div class="row" style="margin-top:12px"><button data-a="x-place">Retake the placement check</button>
@@ -884,9 +886,9 @@ function xfind(R,title,x,en,fil){const r=R.r[R.i];
 function xsess(){
   const x=xr();if(!x||!x.cur)return xme();const c=x.cur,st=xstep(x),s=c.review?null:xstory(c.n,c.lv);
   if(st==='warm')return xfind(c.warm,'Warm-up',x,'Listen to the word, then tap it.','Pakinggan ang salita, tapos i-tap ito.');
-  if(st==='cold')return `${stepHead(x,'First reading','Read this new story out loud once, the best you can.','Basahin ang bagong kuwento nang malakas.')}${xtimer(s,'cold')}`;
+  if(st==='cold')return `${stepHead(x,'First reading','Read this new story out loud once, the best you can.','Basahin ang bagong kuwento nang malakas.')}${!V.xrun||V.xrun.state==='ready'?FL.sw(c.n,c.lv):''}${xtimer(s,'cold')}`;
   if(st==='hot')return `${stepHead(x,'Last reading','Read the story once more. See how much you have grown!','Basahin muli. Tingnan kung gaano ka na kabilis!')}${xtimer(s,'hot')}`;
-  if(st==='words')return `${stepHead(x,'Words to know','Tap each word to hear it.','I-tap ang bawat salita para marinig.')}
+  if(st==='words')return `${stepHead(x,'Words to know','Tap each word to hear it.','I-tap ang bawat salita para marinig.')}${c.lupa?'':FL.sw(c.n,c.lv)}
    <div class="vocab big3">${s.v.map(([e,f])=>`<button data-a="x-say" data-v="${esc(e)}"><b>${esc(e)}</b><small>${esc(f)}</small></button>`).join('')}</div>
    <button class="pri wide" data-a="x-step">Next</button>`;
   if(st==='listen'){const p=V.xplay;return `${stepHead(x,'Listen','Listen to the story. Follow each line with your finger.','Makinig at sundan ng daliri ang bawat linya.')}
@@ -978,7 +980,7 @@ function xAct(a,b){
   if(a==='x-adult'){x.adult=!x.adult;save();render();return}
   if(a==='x-snd'){try{localStorage.setItem('dunong-sound',soundOn()?'off':'on')}catch(e){}if(soundOn())sfx('right');render();return}
   if(a==='x-drop'){x.cur=null;save();render();return}
-  if(a==='x-rm'){if(V.ask==='xrm'){BIHASA.recorder.forget('x:'+x.id);data.lsess=data.lsess.filter(s=>s.learner!==x.id);data.learners=data.learners.filter(l=>l.id!==x.id);save();go('xhome')}else{V.ask='xrm';render()}return}
+  if(a==='x-rm'){if(V.ask==='xrm'){forgetReader('x:'+x.id);data.lsess=data.lsess.filter(s=>s.learner!==x.id);data.learners=data.learners.filter(l=>l.id!==x.id);save();go('xhome')}else{V.ask='xrm';render()}return}
   if(a==='x-exit'){hush();V.xplay=false;save();go('xme');return}
   if(a==='x-fin'){const R=x.cur&&x.cur.result;V.grew=!!(R&&R.ok);V.cheered=false;x.cur=null;save();go('xme');if(V.grew)setTimeout(()=>{V.grew=false},1500);return}
   if(a==='x-step'){nextStep(x);return}
@@ -1055,7 +1057,7 @@ async function trySync(force){const s=SY();if(!s||syncing||s.state==='revoked'||
     have:data.sessions.map(x=>x.id)};
   try{const r=await api('/sync',{body,token:s.token});const ok=new Set(r.saved);data.sessions.forEach(x=>{if(ok.has(x.id))x.up=1});
     if(r.erased&&r.erased.length){const er=new Set(r.erased),names=data.children.filter(c=>er.has(c.id)).map(c=>c.name);
-      BIHASA.recorder.forget(...r.erased.map(i=>'c:'+i));data.children=data.children.filter(c=>!er.has(c.id));data.sessions=data.sessions.filter(x=>!er.has(x.child));
+      forgetReader(...r.erased.map(i=>'c:'+i));data.children=data.children.filter(c=>!er.has(c.id));data.sessions=data.sessions.filter(x=>!er.has(x.child));
       if(names.length)toast('Removed at your coordinator\'s request: '+names.join(', '))}
     s.last=r.at;s.org=r.org||s.org;s.state='ok';saveKeys();saveLocal()}
   catch(e){if(e.status===401||e.status===403){s.state='revoked';saveKeys()}}
@@ -1437,7 +1439,7 @@ $('homeb').addEventListener('click',()=>{const to=homeFor(V.view);
 
 /* ---------- actions for the new screens ---------- */
 function extraAct(a,b,v){
-  if(EX.act(a,b,v))return true;
+  if(FL.act(a,b,v)||EX.act(a,b,v))return true;
   if(a==='skits'){go('skits');return true}
   if(a==='skl'){V.skl=v;render();return true}
   if(a==='sk'){V.cast=null;V.hlr=null;go('skit',{sk:v});return true}
@@ -1461,6 +1463,10 @@ function extraAct(a,b,v){
     hush();go('prep',{n:R.lesson,check:null,rt:'Hot'});return true}
   return false}
 
+/* the Filipino versions of the stories (filipino.js) */
+const FL=BIHASA.filipino({esc,go,render,say:xsay,stop:hush,canSpeak,shuffle,uid,today,save,view:()=>V,data:()=>data,learner:xr,child,back:()=>$('back').click(),pic:n=>lessonPic(n,'wide',true)});
+/* a removed reader's recordings and Filipino readings go too */
+function forgetReader(...who){BIHASA.recorder.forget(...who);FL.forget(...who)}
 /* expression and phrasing (expression.js) */
 const EX=BIHASA.expression({esc,go,render,say:xsay,stop:hush,canSpeak,view:()=>V,data:()=>data,learner:xr,child,story,lessons:L,skits:SK,skitPics:SKP,colours:ROLE_COL,expr:EXPR});
 
