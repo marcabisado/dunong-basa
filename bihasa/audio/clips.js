@@ -1,7 +1,4 @@
-/* Recorded audio. For each language: the exact text spoken -> its clip.
-   f: file under /bihasa/audio/. w: when each word starts, in seconds (optional, moves the word highlight).
-     BIHASA.clips.en["God made the sea and the fish."]={f:"en/abc123.mp3",w:[0,0.31,0.62,0.8,1.2,1.35,1.5]};
-     BIHASA.clips.fil["Pakinggan ang salita, tapos i-tap ito."]={f:"fil/def456.mp3"};
-   Anything not listed here is spoken by the phone's own voice. */
-Object.assign(BIHASA.clips.en,{});
-Object.assign(BIHASA.clips.fil,{});
+/* Recorded audio, written by tools/bihasa_audio_pack.py. Do not edit by hand.
+   stories: for each speed, the clip and when each word starts, in seconds. en, fil: the exact text -> its clip.
+   sum: a checksum of the story text; when the text changes, the clip is no longer used. bytes: the size of all these clips. */
+(BIHASA.clips.packs=BIHASA.clips.packs||[]).push({"month":0,"bytes":234396,"stories":[],"en":{"God":"8e3e445c324bc342","good":"a188a4e2a43ee7c1","got":"532b14b54d4ab6cb","sun":"0033d464592f9fbd","sea":"e8509634a1496903","run":"67b06303caf3f223","made":"64b44666dbc4057f","make":"7f3d84f009b4b5fb","mad":"24c2395149881318","big":"576eb595799c2b65","bag":"f62a5a73d66d17c0","dig":"649e9f96a0bd9c8a","boat":"756623e23a1d9e58","boot":"8708f8016b4e60d1","coat":"02d6a9adf462003f","tree":"0e307b4799e413f6","three":"66ba90fa914abe4d","free":"403469917e3081a4"},"fil":{"Pakinggan ang salita, tapos i-tap ito.":"045fa0af1fd0e499","Basahin ang bagong kuwento nang malakas.":"d3091422ced2701e","Basahin muli. Tingnan kung gaano ka na kabilis!":"1eded4abaa36a4f4","I-tap ang bawat salita para marinig.":"b9cb5f9213cf4485","Makinig at sundan ng daliri ang bawat linya.":"662a3a4e2cb32d39","Basahin nang dalawang beses. I-tap ang salitang hindi mo alam.":"a2b2b0294b41b044","Pakinggan ang isang linya, tapos sabihin ito nang malakas.":"dba71de3e08f1347","I-tap ang pinakamagandang sagot.":"1a7e61ea961f8800","Pag-isipan ito, o pag-usapan kasama ang pamilya.":"2f17a1c182f8b95a","Basahin ang kuwento nang malakas.":"9b093f585814e15c"}});
