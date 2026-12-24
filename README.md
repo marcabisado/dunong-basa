@@ -7,7 +7,7 @@ Files: `index.html` (the landing page), `bihasa/` (the reading app, see below), 
 ## Bihasa files
 
 - `bihasa/index.html`: screens, styles and app logic.
-- `bihasa/stories/month-01.js` to `month-12.js`: the stories, four lessons per file (months 5, 7, 9 and 10 are not written yet).
+- `bihasa/stories/month-01.js` to `month-12.js`: the stories, four lessons per file (months 7, 9 and 10 are not written yet).
 - `bihasa/stories-fil/`: the Filipino versions, same fields, one file per month. `bihasa/filipino.js`: the English and Filipino switch and the Filipino reading. Its results stay in their own list (`data.fil`), apart from English levels, goals and church records.
 - `bihasa/checks.js`: placement and quarterly check passages. `bihasa/skits.js`: Readers' theater.
 - `bihasa/audio.js`: the one place that speaks. It plays the recorded clip listed in `bihasa/audio/clips.js`, or uses the phone's own voice when there is none.
