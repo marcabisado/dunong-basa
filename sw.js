@@ -1,5 +1,5 @@
 // Dunong Basa offline support: keeps the app, its fonts and the story pictures on the phone.
-const CACHE='dunong-basa-v34', PICS='dunong-pics';
+const CACHE='dunong-basa-v35', PICS='dunong-pics';
 const CORE=['./','manifest.webmanifest','icon-192.png','icon-512.png','assets/install-card.js'];
 // The Bihasa app is a page plus the /bihasa/*.js?v=... files it names. The page is saved only after all its files are,
 // so the offline copy is always a complete set. Files already on the phone are not downloaded again.

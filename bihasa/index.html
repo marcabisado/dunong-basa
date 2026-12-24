@@ -187,6 +187,7 @@ addEventListener('error',e=>{const s=e.target;if(s.src&&s.src.includes('/bihasa/
 <script src="/bihasa/skits.js?v=f6399a1e"></script>
 <script src="/bihasa/audio/clips.js?v=8fdf8199"></script>
 <script src="/bihasa/audio.js?v=28436e73"></script>
+<script src="/bihasa/listen.js?v=cfd9ffe1"></script>
 <script src="/bihasa/phrasing.js?v=1d55093b"></script>
 <script src="/bihasa/expression.js?v=69f48300"></script>
 <script>
@@ -251,15 +252,11 @@ if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.ser
 window.addEventListener('online',()=>render());window.addEventListener('offline',()=>render());
 
 /* ---------- voice and listening ---------- */
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-const dict=SR?{rec:null,on:false,
-  start(){this.on=true;const r=new SR();r.lang='en-US';r.continuous=true;r.interimResults=false;
-    r.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal&&run&&run.listening)run.heard+=' '+e.results[i][0].transcript};
-    r.onend=()=>{if(this.on){try{r.start()}catch(e){}}};
-    r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){this.on=false;if(run)run.listening=false;toast('Microphone not allowed. Mark errors by tapping.')}};
-    this.rec=r;r.start();return Promise.resolve()},
-  stop(){this.on=false;const r=this.rec;return new Promise(res=>{if(!r)return res();r.onend=()=>res();try{r.stop()}catch(e){res()}setTimeout(res,1500)})}}:null;
-const canListen=()=>!!dict&&navigator.onLine;
+const dict=BIHASA.listen, canListen=()=>dict.can(); // listen.js: only where the voice stays on the device
+const listenOffer=()=>({getting:'<p class="muted">Getting automatic listening ready… You can start reading without it.</p>',
+  cannot:'<p class="muted">This device cannot listen by itself yet. Mark the words by tapping.</p>',
+  get:'<p class="muted">This computer may be able to help listen, with the voice staying on it. The first time may need a download, so use Wi-Fi. <button class="ghost" data-a="x-sc-get" style="margin-top:6px">Set up automatic listening</button></p>'}[dict.state]||'');
+dict.onchange=()=>{if(document.querySelector('[data-a="go"]'))render()};
 /* one voice for the whole app (audio.js): a recorded clip if there is one, or else the phone's own voice */
 const {say:xsay,stop:hush}=BIHASA.audio;
 const canSpeak=()=>('speechSynthesis' in window);
@@ -326,7 +323,7 @@ const go=(view,extra)=>{const prev=V;V=Object.assign({},V,{view,ask:null},extra|
   if(!sameScreen(prev,V)){HS.push(prev);try{history.pushState({d:HS.length},'')}catch(e){}}
   render();window.scrollTo(0,0)};
 function stopActivity(){hush();
-  if(run&&run.state==='on'){if(dict)dict.stop();run=newRun()}
+  if(run&&run.state==='on'){dict.stop();run=newRun()}
   if(V.xrun){V.xrun.state='ready';V.xrun=null}V.xplay=false}
 function goBack(){if(!HS.length){V={view:'home'};render();return}
   stopActivity();const from=V.view;let to=HS.pop();
@@ -470,7 +467,7 @@ function read(){
   ${r.state==='ready'?`<button class="pri" data-a="go">Start</button>`:r.state==='on'?`<button class="pri" data-a="stop">Stop</button>`:`<button class="pri" data-a="toq">Next</button>`}</div>
   ${r.state==='ready'&&V.check?`<div class="note"><b>${cpName(V.check)}: ${esc(cur_s().t)}</b> (${cur_s().r}). Read cold: no practice and no words-to-know first.</div>`:''}
   ${r.state==='ready'?`<p class="muted">Say: <i>"Basahin mo nang malakas. Kung may salitang hindi mo alam, subukan mo lang."</i> Then press Start. The timer stops by itself at 60 seconds.</p>
-    ${auto?`<label class="row muted" style="gap:8px"><input type="checkbox" id="ac" ${r.auto?'checked':''} style="width:24px;min-height:24px"> Listen while the child reads (beta, needs internet): the app marks words it may not have heard</label>`:(dict?'<p class="muted">Automatic listening needs internet. Mark errors by tapping words.</p>':'<p class="muted">Automatic listening works in Chrome on Android or a computer. Here, mark errors by tapping words.</p>')}`:''}
+    ${auto?`<label class="row muted" style="gap:8px"><input type="checkbox" id="ac" ${r.auto?'checked':''} style="width:24px;min-height:24px"> Listen while the child reads (beta; the voice stays on this device): the app marks words it may not have heard</label>`:listenOffer()+'<p class="muted">Mark errors by tapping words.</p>'}`:''}
   ${r.state==='on'?`<p class="muted">Tap a word when the child misreads or skips it. Tap again to undo. If the child says a word that is not in the story, tap <b>+ Added a word</b>. If they say a word again, tap <b>+ Repeated a word</b>.${r.listening?' Listening…':''}</p>`:''}
   ${r.state==='on'||(r.state==='done'&&r.mode==='err')?`<div class="row" style="margin:8px 0"><button data-a="ins" data-v="1">+ Added a word</button>${r.ins?`<span style="font-weight:700">${r.ins} added</span><button class="ghost" data-a="ins" data-v="-1">Undo</button>`:''}</div>
   <div class="row" style="margin:8px 0"><button data-a="rep" data-v="1">+ Repeated a word</button>${r.rep?`<span style="font-weight:700">${r.rep} repeated</span><button class="ghost" data-a="rep" data-v="-1">Undo</button>`:''}</div>`:''}
@@ -644,7 +641,7 @@ app.addEventListener('click',e=>{
   else if(a==='listen')xsay(cur_s().x,{rate:0.8});
   else if(a==='toread'){hush();run=newRun();go('read')}
   else if(a==='go'){
-    if(run.auto&&canListen()){try{dict.start();run.listening=true}catch(err){run.listening=false}}
+    if(run.auto&&canListen()){const r=run;try{dict.start(t=>{r.heard+=' '+t},()=>{r.listening=false;toast('Cannot use the microphone. Mark errors by tapping.')});r.listening=true}catch(err){r.listening=false}}
     run.state='on';run.t0=performance.now();render();requestAnimationFrame(tick)}
   else if(a==='stop')finish(false);
   else if(a==='mode'){run.mode=v;render()}
@@ -966,6 +963,7 @@ function placeEnd(x,lv){const P=V.pl;x.level=lv;x.cur=null;
 /* ---------- learner actions ---------- */
 function xAct(a,b){
   const v=b.dataset.v,x=xr();
+  if(a==='x-sc-get'){dict.get();return}
   if(a==='x-home'){hush();go('xhome');return}
   if(a==='x-new'){V.np=PICK[Math.floor(Math.random()*PICK.length)];go('xnew');return}
   if(a==='x-pic'){V.np=v;document.querySelectorAll('.pics button').forEach(e=>e.classList.toggle('on',e.dataset.v===v));return}

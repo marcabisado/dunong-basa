@@ -12,6 +12,7 @@ Files: `index.html` (the landing page), `bihasa/` (the reading app, see below), 
 - `bihasa/audio.js`: the one place that speaks. It plays the recorded clip listed in `bihasa/audio/clips.js`, or uses the phone's own voice when there is none.
 - `bihasa/phrasing.js`: works out phrases, question endings and dialogue from the text. `KEEP` and `PART` at the top hold corrections by eye.
 - `bihasa/expression.js`: echo reading, phrase marks, expression practice, skit voices and "practice my part". Nothing in it is scored or saved with the readings.
+- `bihasa/listen.js`: automatic listening, only where the voice stays on the device.
 
 After changing or adding any `.js` file here, run `python3 tools/bihasa_files.py` (it stamps each file's version into `index.html`), then bump `CACHE` in `sw.js`.
 
