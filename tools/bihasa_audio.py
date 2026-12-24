@@ -20,6 +20,8 @@ What to make is in tools/audio/run.json; anything it leaves out, such as the voi
                   an entry can have a lead_in of its own.
                   For text approved ahead of its page, such as the letters level
     say_as        optional: Filipino word -> what to send instead, when the word alone comes out wrong
+    say_after     optional: a sentence -> English words to say as if that sentence came just before, with a full stop. For words that
+                  come out in another language when sent alone ("sea", "die", "do"). The sentence is not spoken
     lead_in       optional, for lists and for one or two Filipino words alone: language -> a sentence the voice should imagine it has just said. It is not spoken.
                   It keeps very short text in the right language, because this model has no language setting
     find_voices   optional: list library voices for these languages in voices.json (costs no credits)
@@ -112,6 +114,7 @@ def plan(run, folder, stories, filipino, page):
     if foreign and run.get("lessons"):
         said = {bare(w) for n in run["lessons"] for s in stories.values() if s["n"] == n for w in s["x"].split()}
         texts["word"].setdefault("fil", []).extend(sorted((foreign & said) - set(texts["line"].get("fil", []))))
+    after = {word: sentence for sentence, words in run.get("say_after", {}).items() for word in words}
     everywhere = {bare(w) for s in stories.values() for w in s["x"].split()}
     for kind, by_lang in texts.items():
         for lang, wanted in by_lang.items():
@@ -124,7 +127,8 @@ def plan(run, folder, stories, filipino, page):
             for text in dict.fromkeys(wanted):
                 if text not in approved:
                     stop(f"Not in the published app, so not recorded: {text}")
-                add(kind, text[:40], lang, text, "word" if kind == "word" else run["line_speeds"][lang])
+                lead_in = after.get(text) if lang == "en" else None  # a line too: some answers are one word
+                add(kind, text[:40], lang, text, "word" if kind == "word" else run["line_speeds"][lang], None, lead_in, lead_in and text + ".")
     everywhere = {bare_fil(w) for s in filipino.values() for w in s["x"].split()}
     for n in run.get("lessons_fil", []):
         lesson = [s for s in filipino.values() if s["n"] == n]
