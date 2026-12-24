@@ -82,6 +82,10 @@
  "lead_in": {
   "fil": "Magandang umaga, mga bata. Basahin natin ang mga pantig at salitang Filipino."
  },
+ "say_after": {
+  "Listen and say the word.": ["a", "air", "all", "anoint", "are", "been", "before", "big", "Boaz", "but", "covet", "dew", "die", "dove", "Eden", "father", "for", "heart", "hit", "Israel", "joy", "man", "manna", "me", "misuse", "Moab", "Moses", "pity", "pole", "Sarai", "sea", "sin", "sit", "son", "sun", "ten", "the", "us"],
+  "Here is the next English word to read aloud.": ["altar", "am", "an", "ate", "can", "care", "check", "come", "do", "done", "Eliab", "Eve", "familiar", "fifteen", "goodbye", "had", "hid", "honey", "hugged", "I", "in", "it", "long", "Orpah", "put", "robe", "sad", "Saul", "seas", "shone", "Sinai", "that", "twenty", "twenty-five", "wall", "wormy", "wove"]
+ },
  "say_as": {
   "sa": "sa.",
   "ko": "ko.",
