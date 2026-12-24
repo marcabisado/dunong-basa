@@ -1,0 +1,28 @@
+name: Check single words by machine
+on:
+  push:
+    branches-ignore: [main]
+    paths: ['tools/audio/asr/check.py']
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix: {part: [0]}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.ref_name }}'}
+      - run: |
+          sudo apt-get update -q >/dev/null; sudo apt-get install -y -q espeak-ng ffmpeg >/dev/null
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q transformers phonemizer openai-whisper soundfile
+          PART=${{ matrix.part }} PARTS=4 python3 tools/audio/asr/check.py
+      - if: always()
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add tools/audio/asr; git commit -m 'Word check results' || exit 0
+          for i in $(seq 1 15); do git pull -q --rebase origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME" && exit 0; sleep $((RANDOM%8+1)); done; exit 1
